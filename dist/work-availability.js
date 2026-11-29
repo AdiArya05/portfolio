@@ -44,6 +44,7 @@
   let calendar;
 
   function updateTrigger() {
+    clock.hidden = phone.matches;
     if (phone.matches) {
       animation?.cancel();
       close();

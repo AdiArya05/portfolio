@@ -188,8 +188,8 @@ html:has(.availability-dialog[open]) { overflow: hidden; }
 
 .availability-status[hidden] { display: none; }
 
-@media (hover: none) and (pointer: coarse) and (max-height: 700px) {
-  :is(.index-toolbar, .reading-toolbar) .time-zones.clock-island { display: none; }
+@media (max-width: 700px), (hover: none) and (pointer: coarse) and (max-height: 700px) {
+  :is(.index-toolbar, .reading-toolbar) .time-zones { display: none; }
 }
 
 @media (prefers-reduced-motion: reduce) {
