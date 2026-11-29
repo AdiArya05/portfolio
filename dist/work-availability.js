@@ -7,8 +7,15 @@
 
   const phone = matchMedia('(max-width: 700px), (hover: none) and (pointer: coarse) and (max-height: 700px)');
   const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
-  const calLink = 'aditya-arya/design';
-  const calOrigin = 'https://app.cal.com';
+  const api = 'https://api.cal.com/v2';
+  const eventTypeId = 7897818;
+  const timeZone = Intl.DateTimeFormat().resolvedOptions().timeZone || 'Asia/Singapore';
+  const dayName = new Intl.DateTimeFormat('en-SG', { weekday: 'short', timeZone });
+  const shortDate = new Intl.DateTimeFormat('en-SG', { day: 'numeric', month: 'short', timeZone });
+  const fullDate = new Intl.DateTimeFormat('en-SG', { dateStyle: 'full', timeZone });
+  const timeFormat = new Intl.DateTimeFormat('en-SG', { hour: '2-digit', minute: '2-digit', hourCycle: 'h23', timeZone });
+  const zoneFormat = new Intl.DateTimeFormat('en-SG', { hour: 'numeric', timeZoneName: 'short', timeZone });
+  const pageSize = 6;
   const trigger = document.createElement('button');
   trigger.className = 'availability-trigger';
   trigger.type = 'button';
@@ -25,15 +32,60 @@
   dialog.innerHTML = `
     <div class="availability-face" aria-hidden="true">${pillFace}</div>
     <div class="availability-content" tabindex="-1">
-      <p class="availability-status" role="status">Loading calendar…</p>
-      <div class="availability-embed"></div>
+      <div class="availability-step" data-booking-step="dates">
+        <div class="availability-heading">
+          <h2>Choose a date</h2><span>30 min · Google Meet</span>
+        </div>
+        <div class="availability-choices" aria-label="Next available dates"></div>
+        <div class="availability-feedback">
+          <p role="status">Checking available dates…</p><button type="button" hidden>Retry</button>
+        </div>
+      </div>
+      <div class="availability-step" data-booking-step="times" hidden>
+        <div class="availability-heading">
+          <button class="availability-arrow" type="button" data-back="dates" aria-label="Back to dates">‹</button>
+          <h2></h2>
+          <span class="availability-zone"></span>
+          <div class="availability-paging">
+            <button class="availability-arrow" type="button" data-page="-1" aria-label="Previous times">‹</button>
+            <button class="availability-arrow" type="button" data-page="1" aria-label="Next times">›</button>
+          </div>
+        </div>
+        <div class="availability-choices" aria-label="Available times"></div>
+      </div>
+      <form class="availability-step" data-booking-step="details" hidden>
+        <div class="availability-heading">
+          <button class="availability-arrow" type="button" data-back="times" aria-label="Back to times">‹</button>
+          <h2></h2><span role="status"></span>
+        </div>
+        <div class="availability-fields">
+          <input name="name" aria-label="Name" placeholder="Name" autocomplete="name" maxlength="120" required>
+          <input name="email" type="email" aria-label="Email" placeholder="Email" autocomplete="email" maxlength="254" required>
+          <input name="notes" aria-label="Optional notes" placeholder="Notes (optional)" maxlength="1000">
+          <button type="submit">Confirm</button>
+        </div>
+      </form>
+      <div class="availability-step availability-result" data-booking-step="result" hidden>
+        <h2 role="status"></h2><p></p><button type="button">Done</button>
+      </div>
     </div>`;
   toolbar.classList.add('availability-toolbar');
   toolbar.append(dialog);
 
   const calendarContent = dialog.querySelector('.availability-content');
-  const calendarStatus = dialog.querySelector('.availability-status');
-  const calendarHost = dialog.querySelector('.availability-embed');
+  const datesStep = dialog.querySelector('[data-booking-step="dates"]');
+  const timesStep = dialog.querySelector('[data-booking-step="times"]');
+  const detailsStep = dialog.querySelector('[data-booking-step="details"]');
+  const resultStep = dialog.querySelector('[data-booking-step="result"]');
+  const feedback = datesStep.querySelector('.availability-feedback');
+  const datesGrid = datesStep.querySelector('.availability-choices');
+  const timesGrid = timesStep.querySelector('.availability-choices');
+  const timeHeading = timesStep.querySelector('h2');
+  const previousTimes = timesStep.querySelector('[data-page="-1"]');
+  const nextTimes = timesStep.querySelector('[data-page="1"]');
+  const detailsStatus = detailsStep.querySelector('[role="status"]');
+  const confirm = detailsStep.querySelector('[type="submit"]');
+  const backToTimes = detailsStep.querySelector('[data-back]');
   const islandStyle = getComputedStyle(clock);
   for (const property of ['--island-duration', '--island-ease']) {
     const value = islandStyle.getPropertyValue(property).trim();
@@ -42,7 +94,13 @@
   let closeTimer;
   let closing = false;
   let restoreTriggerFocus = true;
-  let calendar;
+  let loadingDates = false;
+  let selectedDay;
+  let timesPage = 0;
+  let selectedTime;
+  let submitting = false;
+  let bookingAttempt;
+  let dismissedResult = false;
 
   function updateTrigger() {
     clock.hidden = phone.matches;
@@ -54,99 +112,195 @@
     }
   }
 
-  function loadCalendar() {
-    if (calendar) return;
-    let fallbackFrame;
-    let timeout = setTimeout(loadDirectCalendar, 8000);
-
-    function ready() {
-      clearTimeout(timeout);
-      calendarStatus.hidden = true;
-      calendarHost.scrollTo({ top: 0, behavior: 'instant' });
+  function showStep(step, focus = true) {
+    for (const panel of [datesStep, timesStep, detailsStep, resultStep]) panel.hidden = panel !== step;
+    if (focus && dialog.open && !closing) {
+      (step.querySelector('input, button:not([hidden]):not([disabled])') || calendarContent).focus({ preventScroll: true });
     }
-
-    function loadDirectCalendar() {
-      if (fallbackFrame) return;
-      clearTimeout(timeout);
-      fallbackFrame = document.createElement('iframe');
-      fallbackFrame.title = 'Book a Discovery Call';
-      fallbackFrame.allow = 'payment';
-      fallbackFrame.src = `https://cal.com/${calLink}?theme=dark&layout=month_view`;
-      fallbackFrame.addEventListener('load', ready, { once: true });
-      calendarHost.replaceChildren(fallbackFrame);
-      timeout = setTimeout(() => {
-        calendarStatus.textContent = 'The calendar couldn’t load. Try again in a moment.';
-      }, 8000);
-    }
-
-    // Queue the official Cal.com inline commands until its embed script takes over.
-    if (!window.Cal) {
-      const cal = function (...args) {
-        if (args[0] === 'init') {
-          const namespace = args[1];
-          const queued = (...command) => queued.q.push(command);
-          queued.q = [];
-          cal.ns[namespace] = queued;
-          queued.q.push(args);
-          cal.q.push(['initNamespace', namespace]);
-        } else {
-          cal.q.push(args);
-        }
-      };
-      cal.q = [];
-      cal.ns = {};
-      cal.loaded = true;
-      window.Cal = cal;
-      const script = document.createElement('script');
-      script.src = `${calOrigin}/embed/embed.js`;
-      script.addEventListener('error', loadDirectCalendar, { once: true });
-      document.head.append(script);
-    }
-
-    window.Cal('init', 'portfolioDiscovery', { origin: calOrigin });
-    calendar = window.Cal.ns.portfolioDiscovery;
-    calendar('on', { action: 'linkReady', callback: () => {
-      if (!fallbackFrame) ready();
-    } });
-    calendar('on', { action: 'linkFailed', callback: loadDirectCalendar });
-    calendar('on', { action: '__scrollByDistance', callback: () => {
-      if (document.activeElement !== calendarHost.querySelector('iframe')) {
-        calendarHost.scrollTo({ top: 0, behavior: 'instant' });
-      }
-    } });
-    calendar('on', { action: '__escapeKeyPressed', callback: () => close() });
-    calendar('inline', {
-      elementOrSelector: calendarHost,
-      calLink,
-      config: { layout: 'month_view', theme: 'dark', 'ui.autoscroll': 'false' },
-    });
-    calendar('ui', { hideEventTypeDetails: true, layout: 'month_view' });
   }
+
+  function setFeedback(message, retry = false) {
+    feedback.hidden = !message;
+    feedback.querySelector('p').textContent = message;
+    feedback.querySelector('button').hidden = !retry;
+  }
+
+  async function loadDates() {
+    if (loadingDates) return;
+    loadingDates = true;
+    datesGrid.replaceChildren();
+    setFeedback('Checking available dates…');
+    const now = new Date();
+    const end = new Date(now.getTime() + 28 * 86400000);
+    const params = new URLSearchParams({
+      eventTypeId: String(eventTypeId),
+      start: now.toISOString(),
+      end: end.toISOString(),
+      timeZone,
+    });
+    try {
+      const response = await fetch(`${api}/slots?${params}`, {
+        headers: { 'cal-api-version': '2024-09-04' },
+        signal: AbortSignal.timeout(10000),
+      });
+      if (!response.ok) throw new Error('Availability request failed');
+      const { data } = await response.json();
+      const days = Object.entries(data || {}).sort(([left], [right]) => left.localeCompare(right))
+        .map(([, slots]) => slots.map(slot => new Date(slot.start)).filter(time => time > now))
+        .filter(day => day.length)
+        .slice(0, 3);
+      setFeedback(days.length ? '' : 'No times available in the next four weeks.', !days.length);
+      for (const day of days) {
+        const date = day[0];
+        const button = document.createElement('button');
+        button.type = 'button';
+        button.setAttribute('aria-label', fullDate.format(date));
+        const weekday = document.createElement('span');
+        weekday.textContent = dayName.format(date);
+        const label = document.createElement('strong');
+        label.textContent = shortDate.format(date);
+        button.append(weekday, label);
+        button.addEventListener('click', () => {
+          selectedDay = day;
+          timesPage = 0;
+          renderTimes();
+          showStep(timesStep);
+        });
+        datesGrid.append(button);
+      }
+    } catch {
+      setFeedback('Couldn’t load availability.', true);
+    } finally {
+      loadingDates = false;
+    }
+  }
+
+  function renderTimes() {
+    const date = selectedDay[0];
+    const zone = zoneFormat.formatToParts(date).find(part => part.type === 'timeZoneName');
+    timeHeading.textContent = `${dayName.format(date)}, ${shortDate.format(date)}`;
+    timesStep.querySelector('.availability-zone').textContent = zone?.value || timeZone;
+    timesGrid.replaceChildren();
+    const offset = timesPage * pageSize;
+    for (const slot of selectedDay.slice(offset, offset + pageSize)) {
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.textContent = timeFormat.format(slot);
+      button.addEventListener('click', () => {
+        selectedTime = slot;
+        detailsStep.querySelector('h2').textContent = `${shortDate.format(slot)} · ${timeFormat.format(slot)}`;
+        detailsStatus.textContent = '';
+        showStep(detailsStep);
+        detailsStep.elements.name.focus({ preventScroll: true });
+      });
+      timesGrid.append(button);
+    }
+    previousTimes.disabled = timesPage === 0;
+    nextTimes.disabled = offset + pageSize >= selectedDay.length;
+  }
+
+  feedback.querySelector('button').addEventListener('click', loadDates);
+  resultStep.querySelector('button').addEventListener('click', () => {
+    dismissedResult = true;
+    close();
+  });
+  timesStep.querySelector('[data-back]').addEventListener('click', () => showStep(datesStep));
+  backToTimes.addEventListener('click', () => showStep(timesStep));
+  for (const button of [previousTimes, nextTimes]) {
+    button.addEventListener('click', () => {
+      timesPage += Number(button.dataset.page);
+      renderTimes();
+      if (button.disabled) timesGrid.firstElementChild?.focus({ preventScroll: true });
+    });
+  }
+
+  detailsStep.addEventListener('submit', async event => {
+    event.preventDefault();
+    if (submitting) return;
+    const values = new FormData(detailsStep);
+    const name = values.get('name').trim();
+    const email = values.get('email').trim();
+    const notes = values.get('notes').trim();
+    if (!name) {
+      detailsStatus.textContent = 'Enter your name.';
+      detailsStep.elements.name.focus();
+      return;
+    }
+    const body = JSON.stringify({
+      eventTypeId,
+      start: selectedTime.toISOString(),
+      attendee: { name, email, timeZone },
+      ...(notes && { bookingFieldsResponses: { notes } }),
+    });
+    if (bookingAttempt?.body !== body) bookingAttempt = { body, key: crypto.randomUUID() };
+    submitting = true;
+    confirm.disabled = true;
+    backToTimes.disabled = true;
+    confirm.textContent = 'Booking…';
+    detailsStatus.textContent = '';
+    try {
+      const response = await fetch(`${api}/bookings`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'cal-api-version': '2026-02-25',
+          'Idempotency-Key': bookingAttempt.key,
+        },
+        body,
+        signal: AbortSignal.timeout(15000),
+      });
+      const result = await response.json();
+      if (!response.ok || result.status !== 'success') {
+        const message = result.error?.message?.toString() || '';
+        if (response.status === 409 || /no slot|unavailable|not available|already booked/.test(message.toLowerCase())) {
+          showStep(datesStep);
+          await loadDates();
+          setFeedback('That time was taken. Choose another.', !datesGrid.childElementCount);
+        } else {
+          detailsStatus.textContent = 'Couldn’t book. Try again.';
+        }
+        return;
+      }
+      resultStep.querySelector('h2').textContent = result.data?.status === 'pending' ? 'Request sent' : 'Booked';
+      resultStep.querySelector('p').textContent = 'Check your email for the meeting details.';
+      detailsStep.reset();
+      showStep(resultStep);
+    } catch {
+      detailsStatus.textContent = 'Couldn’t verify. Try again.';
+    } finally {
+      submitting = false;
+      confirm.disabled = false;
+      backToTimes.disabled = false;
+      confirm.textContent = 'Confirm';
+    }
+  });
 
   function layoutCalendar() {
     const from = trigger.getBoundingClientRect();
     const toolbarBounds = toolbar.getBoundingClientRect();
     const navBounds = nav.getBoundingClientRect();
     const viewportWidth = document.documentElement.clientWidth;
-    let right = Math.min(viewportWidth - 16, Math.max(clock.getBoundingClientRect().right, navBounds.right + 332));
+    let right = Math.min(viewportWidth - 16, Math.max(clock.getBoundingClientRect().right, navBounds.right + 292));
     const widthBesideNav = right - navBounds.right - 12;
-    const besideNav = widthBesideNav >= 320;
+    const besideNav = widthBesideNav >= 270;
     let top = besideNav ? from.top : navBounds.bottom + 12;
-    const width = Math.min(460, besideNav ? widthBesideNav : right - 16);
+    let width = Math.min(430, besideNav ? widthBesideNav : right - 16);
     let bottom = innerHeight - 16;
     const content = document.querySelector('[data-portfolio-panel]:not([hidden]) #intro-heading, .article-header');
     const copy = content?.getBoundingClientRect();
     if (copy && right - width < copy.right && right > copy.left && top < copy.bottom) {
-      const clearRight = copy.right + width + 12;
-      if (clearRight <= viewportWidth - 16) {
-        right = clearRight;
-      } else if (copy.top - top < 125 && bottom - copy.bottom > copy.top - top) {
+      const sideWidth = viewportWidth - copy.right - 28;
+      if (sideWidth >= 270) {
+        width = Math.min(width, sideWidth);
+        right = copy.right + width + 12;
+      } else if (copy.top - top < 118 && bottom - copy.bottom - 12 > copy.top - top - 12) {
         top = copy.bottom + 12;
       } else {
         bottom = copy.top - 12;
       }
     }
-    const height = Math.min(360, Math.max(36, bottom - top));
+    const height = Math.min(138, Math.max(72, bottom - top));
+    dialog.classList.toggle('is-tight', height < 118);
     const dimensions = {
       'compact-width': from.width,
       'compact-height': from.height,
@@ -165,7 +319,6 @@
   trigger.addEventListener('click', () => {
     if (dialog.open) return;
     layoutCalendar();
-    calendarHost.scrollTo({ top: 0, behavior: 'instant' });
     trigger.setAttribute('aria-expanded', 'true');
     dialog.show();
     dialog.getBoundingClientRect();
@@ -174,7 +327,11 @@
       dialog.classList.add('is-revealed');
       calendarContent.focus({ preventScroll: true });
     });
-    loadCalendar();
+    if (!submitting && (resultStep.hidden || dismissedResult)) {
+      dismissedResult = false;
+      showStep(datesStep, false);
+      loadDates();
+    }
   });
 
   function finishClosing() {
