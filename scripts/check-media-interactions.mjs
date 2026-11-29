@@ -96,6 +96,16 @@ assert.equal(exit.frames[0].transform,entry.frames[15].transform);
 assert.equal(exit.frames[0].clipPath,entry.frames[15].clipPath);
 staleOpen();assert.equal(opened,0);
 latestTimer();assert.equal(closed,1);assert.equal(source.style.visibility,'');
+workMorph.open(source,()=>opened++);
+const reversing=animations.at(-1);
+let reversed=false, rate=0;
+reversing.reverse=()=>{reversed=true;};
+reversing.updatePlaybackRate=value=>{rate=value;};
+workMorph.close(()=>closed++);
+assert.equal(animations.at(-1),reversing,'quick dismissal reuses the current animation');
+assert(reversed);
+assert.equal(rate,-280/220);
+latestTimer();assert.equal(opened,0);assert.equal(closed,2);assert.equal(source.style.visibility,'');
 for (const route of ['work/catch/index.html','work/soja/index.html','work/index.html']) {
  const html=fs.readFileSync(new URL(route,dist),'utf8');
  const consumer=route !== 'work/index.html'?'/work/case-study.js':'/explorations/explorations.js';

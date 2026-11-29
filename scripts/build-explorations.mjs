@@ -142,7 +142,7 @@ const html = `<!doctype html>
   <meta name="theme-color" content="#fafafa" />
   <link rel="icon" href="/media/aditya-arya-icon.png" />
   <link rel="canonical" href="https://adiarya.com/work" />
-  <script src="/media-motion.js?v=20261129-work-media" defer></script>
+  <script src="/media-motion.js?v=20261129-work-media-reverse" defer></script>
   <script src="/media-dialog.js?v=20261129-work-media" defer></script>
   <link rel="stylesheet" href="/typography.css?v=20261115-thin-cursor" />
   <link rel="stylesheet" href="/work/case-study.css?v=20261104-neutral" />

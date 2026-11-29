@@ -34,6 +34,7 @@
   const noClip = [0,0,0,0];
   const create = (panel, {openDuration = duration, closeDuration = duration, fitCover = false} = {}) => {
     let animation, sampleFrame, detailAnimation, timer, generation = 0;
+    let finishAnimation, onFinish, openingFrame;
     let source, sourceLayer, sourceVisibility, base, mediaBox;
     const details = panel.querySelector('.modal-details');
     const restoreSource = () => {
@@ -51,11 +52,13 @@
       detailAnimation?.cancel();
       animation = detailAnimation = null;
       sampleFrame = null;
+      finishAnimation = onFinish = null;
     };
     const run = (from, to, milliseconds, done) => {
       stop();
       const id = generation;
       if (reduced() || !panel.animate) { done?.(); return; }
+      onFinish = done;
       const interpolate = (start, end, progress) => ({
         x: start.x + (end.x - start.x) * progress,
         y: start.y + (end.y - start.y) * progress,
@@ -82,14 +85,12 @@
       };
       const finish = () => {
         if (id !== generation) return;
-        clearTimeout(timer);
+        const complete = onFinish;
+        stop();
         panel.classList.remove('media-morphing');
-        animation?.cancel();
-        detailAnimation?.cancel();
-        animation = detailAnimation = null;
-        sampleFrame = null;
-        done?.();
+        complete?.();
       };
+      finishAnimation = finish;
       animation.finished.then(finish,()=>{});
       timer = setTimeout(finish,milliseconds+60);
     };
@@ -129,19 +130,12 @@
         const radius = parseFloat(getComputedStyle(panel).borderRadius) || 0;
         const from = sourceFrame();
         if (!from || reduced() || !panel.animate) { done?.(); return; }
+        openingFrame = from;
         sourceLayer.style.visibility = 'hidden';
         run(from,identity(radius),openDuration,done);
         if (details) detailAnimation = details.animate([{opacity:0,transform:'translateY(6px)'},{opacity:1,transform:'translateY(0)'}],{duration:200,delay:90,easing:'cubic-bezier(.2,0,0,1)',fill:'both'});
       },
       close(done) {
-        const style = getComputedStyle(panel);
-        // Read the rendered position and keep the clip in numeric form across browsers.
-        const transform = style.transform;
-        const from = sampleFrame?.() || identity(parseFloat(style.borderRadius) || 0);
-        if (sampleFrame && transform !== 'none') {
-          const matrix = new DOMMatrixReadOnly(transform);
-          Object.assign(from, {x:matrix.e, y:matrix.f, sx:matrix.a, sy:matrix.d});
-        }
         if (!animation) {
           base = panel.getBoundingClientRect();
           const media = panel.querySelector('img:not([hidden]),video:not([hidden])') || panel;
@@ -150,6 +144,27 @@
         const to = sourceFrame();
         const finish = () => { restoreSource(); done(); };
         if (!to || reduced()) { stop(); panel.classList.remove('media-morphing'); finish(); return; }
+        const progress = animation?.effect?.getComputedTiming().progress;
+        const sameTarget = openingFrame && ['x','y','sx','sy'].every(
+          key => Math.abs(openingFrame[key] - to[key]) < .01
+        );
+        if (fitCover && sameTarget && animation?.reverse && animation.updatePlaybackRate &&
+            progress > 0 && progress < 1) {
+          // Keep the compositor's current transform and mask when dismissing during entry.
+          onFinish = finish;
+          animation.reverse();
+          animation.updatePlaybackRate(-openDuration / closeDuration);
+          clearTimeout(timer);
+          timer = setTimeout(finishAnimation, closeDuration + 60);
+          return;
+        }
+        const style = getComputedStyle(panel);
+        const transform = style.transform;
+        const from = sampleFrame?.() || identity(parseFloat(style.borderRadius) || 0);
+        if (sampleFrame && transform !== 'none') {
+          const matrix = new DOMMatrixReadOnly(transform);
+          Object.assign(from, {x:matrix.e, y:matrix.f, sx:matrix.a, sy:matrix.d});
+        }
         const detailOpacity = details ? Number(getComputedStyle(details).opacity) : 0;
         run(from,to,closeDuration,finish);
         if (details) detailAnimation = details.animate([{opacity:detailOpacity},{opacity:0}],{duration:140,easing:'ease-out',fill:'both'});
