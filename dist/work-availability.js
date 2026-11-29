@@ -35,6 +35,7 @@
     </div>`;
   document.body.append(dialog);
 
+  const dialogTitle = dialog.querySelector('#availability-title');
   const closeButton = dialog.querySelector('.availability-close');
   const calendarStatus = dialog.querySelector('.availability-status');
   const calendarHost = dialog.querySelector('.availability-embed');
@@ -141,7 +142,9 @@
     dialog.showModal();
     const opening = animatePanel(from, true);
     requestAnimationFrame(() => {
-      if (dialog.open && !closing) dialog.classList.add('is-revealed');
+      if (!dialog.open || closing) return;
+      dialog.classList.add('is-revealed');
+      dialogTitle.focus({ preventScroll: true });
     });
     opening?.finished.then(() => opening.cancel(), () => {});
     loadCalendar();
@@ -151,15 +154,21 @@
     if (closing || !dialog.open) return;
     closing = true;
     dialog.classList.remove('is-revealed');
-    if (animation?.playState === 'running') {
-      animation.reverse();
-      await animation.finished.catch(() => {});
+    let motion = animation;
+    if (motion?.playState === 'running') {
+      motion.reverse();
     } else {
-      const motion = animatePanel(trigger.getBoundingClientRect(), false);
-      await motion?.finished.catch(() => {});
+      motion = animatePanel(trigger.getBoundingClientRect(), false);
     }
-    dialog.close();
+    if (motion) {
+      // WebKit can suspend animation completion while a window is in the background.
+      await Promise.race([
+        motion.finished.catch(() => {}),
+        new Promise(resolve => setTimeout(resolve, 460)),
+      ]);
+    }
     animation?.cancel();
+    dialog.close();
     trigger.setAttribute('aria-expanded', 'false');
     trigger.focus({ preventScroll: true });
     closing = false;

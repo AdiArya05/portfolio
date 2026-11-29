@@ -79,6 +79,8 @@
   transform-origin: top left;
 }
 
+.availability-dialog:not([open]) { display: none; }
+
 .availability-dialog::backdrop {
   background: #111116;
   opacity: 0;
@@ -92,12 +94,14 @@ html:has(.availability-dialog[open]) { overflow: hidden; }
   display: grid;
   grid-template-rows: auto minmax(0, 1fr);
   height: 100%;
+  visibility: hidden;
   opacity: 0;
   transform: translateY(4px);
-  transition: opacity 85ms ease-out, transform 140ms ease-out;
+  transition: opacity 85ms ease-out, transform 140ms ease-out, visibility 0s 85ms;
 }
 
 .availability-dialog.is-revealed .availability-content {
+  visibility: visible;
   opacity: 1;
   transform: none;
   transition: opacity 220ms ease 95ms, transform 260ms cubic-bezier(.22, 1, .36, 1) 95ms;
