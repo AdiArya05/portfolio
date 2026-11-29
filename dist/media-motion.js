@@ -32,7 +32,24 @@
     };
   };
   const noClip = [0,0,0,0];
+  const curvedClip = (radius, [top, right, bottom, left]) => {
+    const l = `${left}px`, t = `${top}px`;
+    const r = `calc(100% - ${right}px)`, b = `calc(100% - ${bottom}px)`;
+    const x1 = `${left + radius}px`, y1 = `${top + radius}px`;
+    const x2 = `calc(100% - ${right + radius}px)`, y2 = `calc(100% - ${bottom + radius}px)`;
+    return `shape(from ${x1} ${t}, hline to ${x2}, curve to ${r} ${y1} with ${r} ${t} / ${r} ${t},
+      vline to ${y2}, curve to ${x2} ${b} with ${r} ${b} / ${r} ${b},
+      hline to ${x1}, curve to ${l} ${y2} with ${l} ${b} / ${l} ${b},
+      vline to ${y1}, curve to ${x1} ${t} with ${l} ${t} / ${l} ${t}, close)`;
+  };
   const create = (panel, {openDuration = duration, closeDuration = duration, fitCover = false} = {}) => {
+    const nativeCorners = fitCover && globalThis.CSS?.supports('corner-shape', 'squircle');
+    const shapeCorners = fitCover && !nativeCorners &&
+      globalThis.CSS?.supports('clip-path', 'shape(from 0 0, line to 100% 0, close)');
+    const cornerRadius = element => {
+      const style = getComputedStyle(element);
+      return parseFloat(shapeCorners ? style.getPropertyValue('--work-corner-size') : style.borderRadius);
+    };
     let animation, sampleFrame, detailAnimation, timer, generation = 0;
     let finishAnimation, onFinish, openingFrame;
     let source, sourceLayer, sourceVisibility, base, mediaBox;
@@ -67,13 +84,27 @@
         radius: Math.max(0, start.radius + (end.radius - start.radius) * progress),
         clip: start.clip.map((value, index) => Math.max(0, value + (end.clip[index] - value) * progress)),
       });
-      const geometry = Array.from({length:61}, (_, index) => interpolate(from, to, springAt(index / 60)));
+      const startRadius = from.radius * Math.min(from.sx, from.sy);
+      const endRadius = to.radius * Math.min(to.sx, to.sy);
+      const geometry = Array.from({length:61}, (_, index) => {
+        const offset = index / 60;
+        const frame = interpolate(from, to, springAt(offset));
+        if (nativeCorners || shapeCorners) {
+          const rounding = offset * offset * (3 - 2 * offset);
+          const visibleRadius = startRadius + (endRadius - startRadius) * rounding;
+          frame.radius = visibleRadius / Math.min(frame.sx, frame.sy);
+        }
+        return frame;
+      });
       const frames = geometry.map((frame, index) => {
         const clip = frame.clip.map(value => `${value}px`).join(' ');
+        // Leave the native curve visible, with a smaller radius on cropped media edges.
+        const clipRadius = nativeCorners ? frame.radius * .5 * Math.min(1, Math.max(...frame.clip) / 8) : frame.radius;
         return {
           offset: index / 60,
           transform: `translate3d(${frame.x}px,${frame.y}px,0) scale(${frame.sx},${frame.sy})`,
-          clipPath: `inset(${clip} round ${frame.radius}px)`,
+          clipPath: shapeCorners ? curvedClip(frame.radius, frame.clip) : `inset(${clip} round ${clipRadius}px)`,
+          ...(nativeCorners ? {borderRadius: `${frame.radius}px`} : {}),
         };
       });
       panel.classList.add('media-morphing');
@@ -103,7 +134,7 @@
       const offsetX = mediaBox.left-base.left, offsetY = mediaBox.top-base.top;
       const sx = rect.width/mediaBox.width, sy = rect.height/mediaBox.height;
       const frame = source.closest('.motion-stage') || source.closest('.card,.preview-open') || source;
-      const radius = parseFloat(getComputedStyle(frame).borderRadius);
+      const radius = cornerRadius(frame);
       const fillsFrame = rect.width >= bounds.width - .1 && rect.height >= bounds.height - .1;
       return {
         x: rect.left - base.left - offsetX * sx,
@@ -127,7 +158,7 @@
         base = panel.getBoundingClientRect();
         const media = panel.querySelector('img:not([hidden]),video:not([hidden])') || panel;
         mediaBox = contentBox(media);
-        const radius = parseFloat(getComputedStyle(panel).borderRadius) || 0;
+        const radius = cornerRadius(panel) || 0;
         const from = sourceFrame();
         if (!from || reduced() || !panel.animate) { done?.(); return; }
         openingFrame = from;
@@ -160,7 +191,7 @@
         }
         const style = getComputedStyle(panel);
         const transform = style.transform;
-        const from = sampleFrame?.() || identity(parseFloat(style.borderRadius) || 0);
+        const from = sampleFrame?.() || identity(cornerRadius(panel) || 0);
         if (sampleFrame && transform !== 'none') {
           const matrix = new DOMMatrixReadOnly(transform);
           Object.assign(from, {x:matrix.e, y:matrix.f, sx:matrix.a, sy:matrix.d});

@@ -44,7 +44,7 @@ assert.equal(closingCalls,1,'rapid dismissal only emits one sound');assert(dialo
 finishClose();assert(!dialog.open);assert(!classes.has('is-closing'));assert.equal(resets,1);
 motion.open();let prevented=false;events.cancel({preventDefault:()=>prevented=true});assert(prevented);finishClose();assert(!dialog.open);
 // Exercise the actual spring and its cancellation/cleanup with a lightweight WAAPI model.
-let reduce=false, latestTimer, animationProgress=0, sourceFit='contain';
+let reduce=false, squircle=false, latestTimer, animationProgress=0, sourceFit='contain';
 let sourceBox={left:800,top:200,width:200,height:150,bottom:350};
 const animations=[], source={isConnected:true,style:{visibility:''},getBoundingClientRect:()=>sourceBox,closest:()=>null};
 const panelClasses=new Set();
@@ -52,6 +52,7 @@ const panel={style:{},querySelector:()=>null,classList:{add:x=>panelClasses.add(
  getBoundingClientRect:()=>({left:200,top:80,width:800,height:600}),
  animate(frames,options){const animation={frames,options,cancelled:false,effect:{getComputedTiming:()=>({progress:animationProgress})},finished:new Promise(()=>{}),cancel(){this.cancelled=true;}};animations.push(animation);return animation;}};
 vm.runInNewContext(fs.readFileSync(new URL('media-motion.js',dist),'utf8'),{window,innerHeight:900,
+ CSS:{supports:()=>squircle},
  matchMedia:()=>({matches:reduce}),getComputedStyle:element=>({borderRadius:'20px',transform:'none',objectFit:element===source?sourceFit:'contain',objectPosition:'20% 50%'}),
  setTimeout:fn=>{latestTimer=fn;return 1;},clearTimeout(){}});
 assert.equal(window.PortfolioMediaMotion.duration,360);
@@ -106,6 +107,16 @@ assert.equal(animations.at(-1),reversing,'quick dismissal reuses the current ani
 assert(reversed);
 assert.equal(rate,-280/220);
 latestTimer();assert.equal(opened,0);assert.equal(closed,2);assert.equal(source.style.visibility,'');
+// The squircle eases in viewport pixels, independently of spring overshoot.
+squircle=true;
+const smoothMorph=window.PortfolioMediaMotion.create(panel,{openDuration:280,closeDuration:220,fitCover:true});
+smoothMorph.open(source);
+const visibleRadii=animations.at(-1).frames.map(frame => {
+  const scales=frame.transform.match(/scale\(([^,]+),([^\)]+)\)/);
+  return parseFloat(frame.borderRadius)*Math.min(Number(scales[1]),Number(scales[2]));
+});
+assert(visibleRadii.every(radius=>Math.abs(radius-20)<.0001),'screen-space rounding stays stable while the preview scales');
+smoothMorph.reset();
 for (const route of ['work/catch/index.html','work/soja/index.html','work/index.html']) {
  const html=fs.readFileSync(new URL(route,dist),'utf8');
  const consumer=route !== 'work/index.html'?'/work/case-study.js':'/explorations/explorations.js';

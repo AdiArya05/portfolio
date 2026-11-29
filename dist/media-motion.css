@@ -27,6 +27,32 @@
 /* Keep the dismiss control on the image without adding a caption bar. */
 .project-modal .modal-panel, #media-viewer { width: fit-content; overflow: hidden; }
 #media-viewer { max-width: none; border-radius: 24px; }
+@supports (corner-shape: squircle) {
+  #media-viewer { border-radius: 36px; corner-shape: squircle; }
+}
+@supports (not (corner-shape: squircle)) and (clip-path: shape(from 0 0, line to 100% 0, close)) {
+  .explorations-feed .exploration .preview-open { border-radius: 0; }
+  .explorations-feed .exploration > :is(.preview-open, .catalog-media-link, .motion-stage),
+  #media-viewer {
+    --work-corner-size: 30px;
+    border-radius: 0;
+    clip-path: shape(
+      from var(--work-corner-size) 0,
+      hline to calc(100% - var(--work-corner-size)),
+      curve to 100% var(--work-corner-size) with 100% 0 / 100% 0,
+      vline to calc(100% - var(--work-corner-size)),
+      curve to calc(100% - var(--work-corner-size)) 100% with 100% 100% / 100% 100%,
+      hline to var(--work-corner-size),
+      curve to 0 calc(100% - var(--work-corner-size)) with 0 100% / 0 100%,
+      vline to var(--work-corner-size),
+      curve to var(--work-corner-size) 0 with 0 0 / 0 0,
+      close
+    );
+  }
+  #media-viewer { --work-corner-size: 44px; }
+  .explorations-feed :is(.preview-open, .catalog-media-link):focus-visible,
+  .explorations-feed .motion-stage:has(.preview-open:focus-visible) { outline-offset: -4px; }
+}
 #media-viewer.media-morphing { border-radius: 0; }
 #media-viewer .viewer-stage { width: min(86vw, 1440px, calc((100svh - 32px) * var(--viewer-ratio, 1.3333))); }
 .project-modal .modal-close, #media-viewer .modal-close {
