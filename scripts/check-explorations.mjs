@@ -96,7 +96,9 @@ assert(page.includes('/typography.css') && page.includes('/work/reading-toolbar.
 assert(page.includes('/interface-sounds.js') && page.includes('/world-times.js'));
 const footer = page.match(/<footer class="explorations-footer"[^>]*>.*?<\/footer>/s)?.[0];
 assert(footer?.includes('Back to home') && !footer.includes('Back to top') && page.includes('/back-to-top.js'));
-assert(page.includes('<dialog') && page.includes('aria-label="Media preview"') && page.includes('id="modal-video"'));
+assert(page.includes('<dialog') && page.includes('aria-label="Media preview"'));
+const previewVideo = page.match(/<video id="modal-video"[^>]*>/)?.[0];
+assert(previewVideo && !/\scontrols(?:[\s=>])/.test(previewVideo), 'Work preview playback controls belong on the gallery tile');
 assert(page.includes('viewport-fit=cover'));
 assert(!page.includes('Previous Portfolio') && !page.includes('catch-live-board-motion') && !page.includes('soja-welcome.'));
 for (const piece of pieces) {
