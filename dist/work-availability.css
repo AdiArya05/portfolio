@@ -107,13 +107,6 @@
   box-shadow: 0 12px 32px #0003;
 }
 
-.availability-spacer {
-  block-size: 0;
-  transition: block-size var(--island-duration, 440ms) var(--island-ease, cubic-bezier(.22, 1, .36, 1));
-}
-
-.availability-spacer.is-revealed { block-size: var(--availability-clearance, 0px); }
-
 .availability-face {
   position: absolute;
   inset: 0 0 auto auto;
@@ -153,7 +146,16 @@
   height: 100%;
   overflow: auto;
   overscroll-behavior: contain;
+  overflow-anchor: none;
 }
+
+.availability-embed.cal-inline-container {
+  scrollbar-width: thin;
+  scrollbar-color: #707070 #181818;
+}
+
+.availability-embed.cal-inline-container::-webkit-scrollbar { display: block; width: 7px; }
+.availability-embed.cal-inline-container::-webkit-scrollbar-thumb { background: #707070; border-radius: 6px; }
 
 .availability-embed iframe {
   display: block;
@@ -185,7 +187,6 @@
 @media (prefers-reduced-motion: reduce) {
   .availability-trigger,
   .availability-dialog,
-  .availability-spacer,
   .availability-face,
   .availability-dialog.is-revealed .availability-face,
   .availability-content,

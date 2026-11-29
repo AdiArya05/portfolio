@@ -31,9 +31,6 @@
   toolbar.classList.add('availability-toolbar');
   toolbar.append(dialog);
 
-  const spacer = document.createElement('div');
-  spacer.className = 'availability-spacer';
-  spacer.setAttribute('aria-hidden', 'true');
   const calendarContent = dialog.querySelector('.availability-content');
   const calendarStatus = dialog.querySelector('.availability-status');
   const calendarHost = dialog.querySelector('.availability-embed');
@@ -41,7 +38,6 @@
   for (const property of ['--island-duration', '--island-ease']) {
     const value = islandStyle.getPropertyValue(property).trim();
     dialog.style.setProperty(property, value);
-    spacer.style.setProperty(property, value);
   }
   let closeTimer;
   let closing = false;
@@ -66,6 +62,7 @@
     function ready() {
       clearTimeout(timeout);
       calendarStatus.hidden = true;
+      calendarHost.scrollTo({ top: 0, behavior: 'instant' });
     }
 
     function loadDirectCalendar() {
@@ -112,6 +109,11 @@
       if (!fallbackFrame) ready();
     } });
     calendar('on', { action: 'linkFailed', callback: loadDirectCalendar });
+    calendar('on', { action: '__scrollByDistance', callback: () => {
+      if (document.activeElement !== calendarHost.querySelector('iframe')) {
+        calendarHost.scrollTo({ top: 0, behavior: 'instant' });
+      }
+    } });
     calendar('on', { action: '__escapeKeyPressed', callback: () => close() });
     calendar('inline', {
       elementOrSelector: calendarHost,
@@ -126,12 +128,25 @@
     const toolbarBounds = toolbar.getBoundingClientRect();
     const navBounds = nav.getBoundingClientRect();
     const viewportWidth = document.documentElement.clientWidth;
-    const right = Math.min(viewportWidth - 16, Math.max(clock.getBoundingClientRect().right, navBounds.right + 332));
+    let right = Math.min(viewportWidth - 16, Math.max(clock.getBoundingClientRect().right, navBounds.right + 332));
     const widthBesideNav = right - navBounds.right - 12;
     const besideNav = widthBesideNav >= 320;
-    const top = besideNav ? from.top : navBounds.bottom + 12;
+    let top = besideNav ? from.top : navBounds.bottom + 12;
     const width = Math.min(460, besideNav ? widthBesideNav : right - 16);
-    const height = Math.min(360, Math.max(160, innerHeight - top - 16));
+    let bottom = innerHeight - 16;
+    const content = document.querySelector('[data-portfolio-panel]:not([hidden]) #intro-heading, .article-header');
+    const copy = content?.getBoundingClientRect();
+    if (copy && right - width < copy.right && right > copy.left && top < copy.bottom) {
+      const clearRight = copy.right + width + 12;
+      if (clearRight <= viewportWidth - 16) {
+        right = clearRight;
+      } else if (copy.top - top < 125 && bottom - copy.bottom > copy.top - top) {
+        top = copy.bottom + 12;
+      } else {
+        bottom = copy.top - 12;
+      }
+    }
+    const height = Math.min(360, Math.max(36, bottom - top));
     const dimensions = {
       'compact-width': from.width,
       'compact-height': from.height,
@@ -145,27 +160,18 @@
     for (const [name, value] of Object.entries(dimensions)) {
       dialog.style.setProperty('--availability-' + name, `${value}px`);
     }
-
-    const main = document.querySelector('[data-portfolio-panel]:not([hidden])') || document.querySelector('main');
-    if (!main) return;
-    if (spacer.nextElementSibling !== main) main.before(spacer);
-    const content = (main.querySelector('#intro-heading') || main).getBoundingClientRect();
-    const contentTop = content.top - spacer.getBoundingClientRect().height;
-    const overlaps = right - width < content.right && right > content.left;
-    const clearance = overlaps ? Math.max(0, top + height + 12 - contentTop) : 0;
-    spacer.style.setProperty('--availability-clearance', `${clearance}px`);
   }
 
   trigger.addEventListener('click', () => {
     if (dialog.open) return;
     layoutCalendar();
+    calendarHost.scrollTo({ top: 0, behavior: 'instant' });
     trigger.setAttribute('aria-expanded', 'true');
     dialog.show();
     dialog.getBoundingClientRect();
     requestAnimationFrame(() => {
       if (!dialog.open || closing) return;
       dialog.classList.add('is-revealed');
-      spacer.classList.add('is-revealed');
       calendarContent.focus({ preventScroll: true });
     });
     loadCalendar();
@@ -174,8 +180,6 @@
   function finishClosing() {
     clearTimeout(closeTimer);
     dialog.classList.remove('is-revealed');
-    spacer.classList.remove('is-revealed');
-    spacer.remove();
     dialog.close();
     trigger.setAttribute('aria-expanded', 'false');
     if (restoreTriggerFocus && !phone.matches) trigger.focus({ preventScroll: true });
@@ -191,7 +195,6 @@
       return;
     }
     dialog.classList.remove('is-revealed');
-    spacer.classList.remove('is-revealed');
     // A hidden window can suspend transition events.
     closeTimer = setTimeout(finishClosing, 490);
   }
