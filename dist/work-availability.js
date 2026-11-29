@@ -23,7 +23,6 @@
     <div class="availability-content">
       <header class="availability-header">
         <h2 id="availability-title" tabindex="-1" autofocus><span class="availability-dot" aria-hidden="true"></span>Open for work</h2>
-        <a href="https://cal.com/${calLink}" target="_blank" rel="noopener">Open in Cal.com <span aria-hidden="true">↗</span></a>
         <button class="availability-close" type="button" aria-label="Close calendar">
           <svg viewBox="0 0 16 16" width="15" height="15" aria-hidden="true"><path d="m4 4 8 8m0-8-8 8" fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="1.6"/></svg>
         </button>
@@ -74,7 +73,7 @@
       fallbackFrame.addEventListener('load', ready, { once: true });
       calendarHost.replaceChildren(fallbackFrame);
       timeout = setTimeout(() => {
-        calendarStatus.textContent = 'The calendar couldn’t load here. Open it in Cal.com to book.';
+        calendarStatus.textContent = 'The calendar couldn’t load. Try again in a moment.';
       }, 8000);
     }
 
@@ -139,6 +138,10 @@
   trigger.addEventListener('click', () => {
     if (dialog.open) return;
     const from = trigger.getBoundingClientRect();
+    const top = Math.max(16, Math.min(from.top, innerHeight - 280));
+    const inset = Math.max(16, innerWidth - clock.getBoundingClientRect().right);
+    dialog.style.setProperty('--availability-top', `${top}px`);
+    dialog.style.setProperty('--availability-inset', `${inset}px`);
     trigger.setAttribute('aria-expanded', 'true');
     dialog.showModal();
     const opening = animatePanel(from, true);

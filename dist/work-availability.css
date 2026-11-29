@@ -12,8 +12,8 @@
   background: #000;
   color: #f5f5f5;
   box-shadow: 0 2px 5px #0002;
-  font: 600 12px/1 -apple-system, BlinkMacSystemFont, "Helvetica Neue", sans-serif;
-  letter-spacing: -.015em;
+  font: 600 15px/1 -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
+  letter-spacing: -.022em;
   white-space: nowrap;
   cursor: pointer;
   transition: background-color 160ms ease, scale 200ms ease, opacity 160ms ease,
@@ -52,7 +52,7 @@
 .availability-trigger:active { scale: .96; }
 
 .availability-trigger:focus-visible,
-.availability-dialog :is(button, a):focus-visible {
+.availability-dialog button:focus-visible {
   outline: 2px solid #4bdd82;
   outline-offset: 3px;
 }
@@ -60,13 +60,13 @@
 .availability-dialog {
   --availability-radius: 30px;
   position: fixed;
-  inset: 0;
+  inset: var(--availability-top, 20px) var(--availability-inset, 20px) auto auto;
   box-sizing: border-box;
-  width: min(1100px, calc(100% - 40px));
-  height: min(720px, calc(100dvh - 40px));
+  width: min(1100px, calc(100% - var(--availability-inset, 20px) - 16px));
+  height: min(700px, calc(100dvh - var(--availability-top, 20px) - 16px));
   max-width: none;
   max-height: none;
-  margin: auto;
+  margin: 0;
   padding: 0;
   overflow: hidden;
   border: 0;
@@ -87,7 +87,7 @@
   transition: opacity 300ms ease;
 }
 
-.availability-dialog.is-revealed::backdrop { opacity: .32; }
+.availability-dialog.is-revealed::backdrop { opacity: .19; }
 html:has(.availability-dialog[open]) { overflow: hidden; }
 
 .availability-content {
@@ -104,7 +104,7 @@ html:has(.availability-dialog[open]) { overflow: hidden; }
   visibility: visible;
   opacity: 1;
   transform: none;
-  transition: opacity 220ms ease 95ms, transform 260ms cubic-bezier(.22, 1, .36, 1) 95ms;
+  transition: opacity 190ms ease 140ms, transform 230ms cubic-bezier(.22, 1, .36, 1) 110ms;
 }
 
 .availability-header {
@@ -126,15 +126,6 @@ html:has(.availability-dialog[open]) { overflow: hidden; }
 }
 
 .availability-header h2:focus { outline: none; }
-
-.availability-header a {
-  color: #c4c4c4;
-  font-size: 12px;
-  text-decoration: none;
-  white-space: nowrap;
-}
-
-.availability-header a:hover { color: #fff; }
 
 .availability-close {
   display: grid;
