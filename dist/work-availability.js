@@ -1,7 +1,9 @@
 (() => {
   const clock = document.querySelector('.clock-island');
   const spotify = clock?.querySelector('.island-spotify');
-  if (!spotify) return;
+  const toolbar = clock?.closest('header');
+  const nav = toolbar?.querySelector('.portfolio-nav');
+  if (!spotify || !nav) return;
 
   const phone = matchMedia('(max-width: 700px), (hover: none) and (pointer: coarse) and (max-height: 700px)');
   const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
@@ -19,33 +21,31 @@
   const dialog = document.createElement('dialog');
   dialog.id = 'work-availability';
   dialog.className = 'availability-dialog';
-  dialog.setAttribute('aria-labelledby', 'availability-title');
+  dialog.setAttribute('aria-label', 'Discovery Call calendar');
   dialog.innerHTML = `
     <div class="availability-face" aria-hidden="true">${pillFace}</div>
-    <div class="availability-content">
-      <header class="availability-header">
-        <h2 id="availability-title" tabindex="-1" autofocus><span class="availability-dot" aria-hidden="true"></span>Open for work</h2>
-        <button class="availability-close" type="button" aria-label="Close calendar">
-          <svg viewBox="0 0 16 16" width="15" height="15" aria-hidden="true"><path d="m4 4 8 8m0-8-8 8" fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="1.6"/></svg>
-        </button>
-      </header>
-      <div class="availability-calendar">
-        <p class="availability-status" role="status">Loading calendar…</p>
-        <div class="availability-embed"></div>
-      </div>
+    <div class="availability-content" tabindex="-1">
+      <p class="availability-status" role="status">Loading calendar…</p>
+      <div class="availability-embed"></div>
     </div>`;
-  document.body.append(dialog);
+  toolbar.classList.add('availability-toolbar');
+  toolbar.append(dialog);
 
-  const dialogTitle = dialog.querySelector('#availability-title');
-  const closeButton = dialog.querySelector('.availability-close');
+  const spacer = document.createElement('div');
+  spacer.className = 'availability-spacer';
+  spacer.setAttribute('aria-hidden', 'true');
+  const calendarContent = dialog.querySelector('.availability-content');
   const calendarStatus = dialog.querySelector('.availability-status');
   const calendarHost = dialog.querySelector('.availability-embed');
   const islandStyle = getComputedStyle(clock);
   for (const property of ['--island-duration', '--island-ease']) {
-    dialog.style.setProperty(property, islandStyle.getPropertyValue(property).trim());
+    const value = islandStyle.getPropertyValue(property).trim();
+    dialog.style.setProperty(property, value);
+    spacer.style.setProperty(property, value);
   }
   let closeTimer;
   let closing = false;
+  let restoreTriggerFocus = true;
   let calendar;
 
   function updateTrigger() {
@@ -112,35 +112,61 @@
       if (!fallbackFrame) ready();
     } });
     calendar('on', { action: 'linkFailed', callback: loadDirectCalendar });
-    calendar('on', { action: '__escapeKeyPressed', callback: close });
+    calendar('on', { action: '__escapeKeyPressed', callback: () => close() });
     calendar('inline', {
       elementOrSelector: calendarHost,
       calLink,
       config: { layout: 'month_view', theme: 'dark' },
     });
+    calendar('ui', { hideEventTypeDetails: true, layout: 'month_view' });
   }
 
-  function updateCompactBounds(bounds) {
-    dialog.style.setProperty('--availability-compact-width', `${bounds.width}px`);
-    dialog.style.setProperty('--availability-compact-height', `${bounds.height}px`);
-    dialog.style.setProperty('--availability-compact-inset', `${document.documentElement.clientWidth - bounds.right}px`);
+  function layoutCalendar() {
+    const from = trigger.getBoundingClientRect();
+    const toolbarBounds = toolbar.getBoundingClientRect();
+    const navBounds = nav.getBoundingClientRect();
+    const viewportWidth = document.documentElement.clientWidth;
+    const right = Math.min(viewportWidth - 16, Math.max(clock.getBoundingClientRect().right, navBounds.right + 332));
+    const widthBesideNav = right - navBounds.right - 12;
+    const besideNav = widthBesideNav >= 320;
+    const top = besideNav ? from.top : navBounds.bottom + 12;
+    const width = Math.min(460, besideNav ? widthBesideNav : right - 16);
+    const height = Math.min(360, Math.max(160, innerHeight - top - 16));
+    const dimensions = {
+      'compact-width': from.width,
+      'compact-height': from.height,
+      'compact-top': from.top - toolbarBounds.top,
+      'compact-inset': toolbarBounds.right - from.right,
+      width,
+      height,
+      top: top - toolbarBounds.top,
+      inset: toolbarBounds.right - right,
+    };
+    for (const [name, value] of Object.entries(dimensions)) {
+      dialog.style.setProperty('--availability-' + name, `${value}px`);
+    }
+
+    const main = document.querySelector('[data-portfolio-panel]:not([hidden])') || document.querySelector('main');
+    if (!main) return;
+    if (spacer.nextElementSibling !== main) main.before(spacer);
+    const content = (main.querySelector('#intro-heading') || main).getBoundingClientRect();
+    const contentTop = content.top - spacer.getBoundingClientRect().height;
+    const overlaps = right - width < content.right && right > content.left;
+    const clearance = overlaps ? Math.max(0, top + height + 12 - contentTop) : 0;
+    spacer.style.setProperty('--availability-clearance', `${clearance}px`);
   }
 
   trigger.addEventListener('click', () => {
     if (dialog.open) return;
-    const from = trigger.getBoundingClientRect();
-    const top = Math.max(16, Math.min(from.top, innerHeight - 280));
-    const inset = Math.max(16, document.documentElement.clientWidth - clock.getBoundingClientRect().right);
-    updateCompactBounds(from);
-    dialog.style.setProperty('--availability-top', `${top}px`);
-    dialog.style.setProperty('--availability-inset', `${inset}px`);
+    layoutCalendar();
     trigger.setAttribute('aria-expanded', 'true');
-    dialog.showModal();
+    dialog.show();
     dialog.getBoundingClientRect();
     requestAnimationFrame(() => {
       if (!dialog.open || closing) return;
       dialog.classList.add('is-revealed');
-      dialogTitle.focus({ preventScroll: true });
+      spacer.classList.add('is-revealed');
+      calendarContent.focus({ preventScroll: true });
     });
     loadCalendar();
   });
@@ -148,21 +174,24 @@
   function finishClosing() {
     clearTimeout(closeTimer);
     dialog.classList.remove('is-revealed');
+    spacer.classList.remove('is-revealed');
+    spacer.remove();
     dialog.close();
     trigger.setAttribute('aria-expanded', 'false');
-    if (!phone.matches) trigger.focus({ preventScroll: true });
+    if (restoreTriggerFocus && !phone.matches) trigger.focus({ preventScroll: true });
     closing = false;
   }
 
-  function close() {
+  function close(restoreFocus = true) {
     if (closing || !dialog.open) return;
     closing = true;
+    restoreTriggerFocus = restoreFocus;
     if (phone.matches || reducedMotion.matches) {
       finishClosing();
       return;
     }
-    updateCompactBounds(trigger.getBoundingClientRect());
     dialog.classList.remove('is-revealed');
+    spacer.classList.remove('is-revealed');
     // A hidden window can suspend transition events.
     closeTimer = setTimeout(finishClosing, 490);
   }
@@ -170,18 +199,17 @@
   dialog.addEventListener('transitionend', event => {
     if (closing && event.target === dialog && event.propertyName === 'width') finishClosing();
   });
-  closeButton.addEventListener('click', close);
-  dialog.addEventListener('cancel', event => {
-    event.preventDefault();
-    close();
+  document.addEventListener('keydown', event => {
+    if (dialog.open && event.key === 'Escape' && !event.defaultPrevented) {
+      event.preventDefault();
+      close();
+    }
   });
-  let backdropPressed = false;
-  dialog.addEventListener('pointerdown', event => {
-    backdropPressed = event.target === dialog;
+  document.addEventListener('pointerdown', event => {
+    if (dialog.open && !dialog.contains(event.target) && !trigger.contains(event.target)) close(false);
   });
-  dialog.addEventListener('click', event => {
-    if (backdropPressed && event.target === dialog) close();
-    backdropPressed = false;
+  window.addEventListener('resize', () => {
+    if (dialog.open && !closing && !phone.matches) layoutCalendar();
   });
 
   updateTrigger();
