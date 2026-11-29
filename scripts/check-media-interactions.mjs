@@ -81,7 +81,7 @@ sourceFit='cover';
 source.width=1920;source.height=1080;
 sourceBox={left:800,top:200,width:300,height:225,bottom:425};
 fittedVideo.width=1920;fittedVideo.height=1080;
-const workMorph=window.PortfolioMediaMotion.create(panel,{openDuration:280,closeDuration:360,fitCover:true});
+const workMorph=window.PortfolioMediaMotion.create(panel,{openDuration:280,closeDuration:220,fitCover:true});
 let opened=0, closed=0;
 workMorph.open(source,()=>opened++);
 const entry=animations.at(-1);
@@ -92,7 +92,7 @@ const staleOpen=latestTimer;
 animationProgress=.25;
 workMorph.close(()=>closed++);
 const exit=animations.at(-1);
-assert.equal(exit.options.duration,360);
+assert.equal(exit.options.duration,220);
 assert.equal(exit.frames[0].transform,entry.frames[15].transform);
 assert.equal(exit.frames[0].clipPath,entry.frames[15].clipPath);
 staleOpen();assert.equal(opened,0);
@@ -105,11 +105,11 @@ reversing.updatePlaybackRate=value=>{rate=value;};
 workMorph.close(()=>closed++);
 assert.equal(animations.at(-1),reversing,'quick dismissal reuses the current animation');
 assert(reversed);
-assert.equal(rate,-280/360);
+assert.equal(rate,-280/220);
 latestTimer();assert.equal(opened,0);assert.equal(closed,2);assert.equal(source.style.visibility,'');
 // The squircle eases in viewport pixels, independently of spring overshoot.
 squircle=true;
-const smoothMorph=window.PortfolioMediaMotion.create(panel,{openDuration:280,closeDuration:360,fitCover:true});
+const smoothMorph=window.PortfolioMediaMotion.create(panel,{openDuration:280,closeDuration:220,fitCover:true});
 smoothMorph.open(source);
 const visibleRadii=animations.at(-1).frames.map(frame => {
   const scales=frame.transform.match(/scale\(([^,]+),([^\)]+)\)/);
@@ -117,7 +117,7 @@ const visibleRadii=animations.at(-1).frames.map(frame => {
 });
 assert(visibleRadii.every(radius=>Math.abs(radius-20)<.0001),'screen-space rounding stays stable while the preview scales');
 smoothMorph.reset();
-// A settled Work preview moves through the whole exit and holds its landing until dialog removal.
+// Keep the original spring and preserve its last frame through native dialog removal.
 source.tagName='VIDEO';
 let sourceTime=2, seeks=0, dismissed=0;
 Object.defineProperty(source,'currentTime',{get:()=>sourceTime,set:value=>{sourceTime=value;seeks++;}});
@@ -129,8 +129,8 @@ const landing=animations.at(-1);
 const x=landing.frames.map(frame=>parseFloat(frame.transform.split('(')[1]));
 const distance=x.at(-1)-x[0];
 const progress=x.map(position=>(position-x[0])/distance);
-assert(progress[15]>.25 && progress[15]<.4 && progress[45]<.93);
-assert(progress.every((value,index)=>index===0 || value>=progress[index-1]),'settled return should not overshoot');
+assert(progress.every((value,index)=>Math.abs(value-window.PortfolioMediaMotion.springAt(index/60))<.0001),
+  'settled return follows the thumbnail spring');
 smoothMorph.prepareReturn();
 assert.equal(sourceTime,6);
 assert.equal(source.style.visibility,'hidden');

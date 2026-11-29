@@ -13,7 +13,6 @@
     const angle = frequency * root * time;
     return 1 - Math.exp(-damping * frequency * time) * (Math.cos(angle) + damping / root * Math.sin(angle));
   };
-  const returnAt = progress => progress * (1 + progress * (1 - progress));
   const reduced = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
   const contentBox = (element, rect = element.getBoundingClientRect(), fitCover = false) => {
     const width = element.videoWidth || element.naturalWidth || element.width;
@@ -84,7 +83,6 @@
       if (reduced() || !panel.animate) { done?.(); return; }
       onFinish = done;
       returning = fitCover && isReturn;
-      const ease = returning ? returnAt : springAt;
       const interpolate = (start, end, progress) => ({
         x: start.x + (end.x - start.x) * progress,
         y: start.y + (end.y - start.y) * progress,
@@ -97,7 +95,7 @@
       const endRadius = to.radius * Math.min(to.sx, to.sy);
       const geometry = Array.from({length:61}, (_, index) => {
         const offset = index / 60;
-        const frame = interpolate(from, to, ease(offset));
+        const frame = interpolate(from, to, springAt(offset));
         if (nativeCorners || shapeCorners) {
           const rounding = offset * offset * (3 - 2 * offset);
           const visibleRadius = startRadius + (endRadius - startRadius) * rounding;
@@ -143,11 +141,11 @@
       timer = setTimeout(finish,milliseconds+60);
     };
     const identity = radius => ({x:0,y:0,sx:1,sy:1,radius,clip:noClip});
-    const sourceFrame = (allowOffscreen = false) => {
+    const sourceFrame = () => {
       if (!source?.isConnected || !base?.width || !base.height || !mediaBox?.width || !mediaBox.height) return null;
       const bounds = source.getBoundingClientRect();
       const rect = contentBox(source, bounds, fitCover);
-      if (!rect.width || !rect.height || (!allowOffscreen && (bounds.bottom <= 0 || bounds.top >= innerHeight))) return null;
+      if (!rect.width || !rect.height || bounds.bottom <= 0 || bounds.top >= innerHeight) return null;
       const offsetX = mediaBox.left-base.left, offsetY = mediaBox.top-base.top;
       const sx = rect.width/mediaBox.width, sy = rect.height/mediaBox.height;
       const frame = source.closest('.motion-stage') || source.closest('.card,.preview-open') || source;
@@ -189,7 +187,7 @@
           const media = panel.querySelector('img:not([hidden]),video:not([hidden])') || panel;
           mediaBox = contentBox(media);
         }
-        const to = sourceFrame(fitCover);
+        const to = sourceFrame();
         const finish = () => { restoreSource(); done(); };
         if (!to || reduced()) { stop(); panel.classList.remove('media-morphing'); finish(); return; }
         const progress = animation?.effect?.getComputedTiming().progress;

@@ -14,7 +14,7 @@
   backdrop-filter: none;
   -webkit-backdrop-filter: none;
 }
-#media-viewer.animated-media-dialog.is-closing::backdrop { opacity: 0; transition-duration: 285ms; }
+#media-viewer.animated-media-dialog.is-closing::backdrop { opacity: 0; }
 @starting-style {
   #media-viewer.animated-media-dialog[open]::backdrop { opacity: 0; }
 }
@@ -73,8 +73,6 @@
   cursor: pointer;
 }
 .project-modal .modal-close svg, #media-viewer .modal-close svg { width: 18px; height: 18px; }
-#media-viewer .modal-close { transition: opacity 110ms ease-out; }
-#media-viewer.is-closing .modal-close { opacity: 0; }
 
 .dismiss-key { display: none; }
 @media (min-width: 701px) and (pointer: fine) {

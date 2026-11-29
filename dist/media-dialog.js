@@ -5,7 +5,7 @@
     const panel = dialog.classList.contains('lightbox') ? dialog.querySelector('img') : dialog;
     const workPreview = dialog.id === 'media-viewer';
     const motion = window.PortfolioMediaMotion.create(panel, workPreview
-      ? { openDuration: 280, closeDuration: 360, fitCover: true }
+      ? { openDuration: 280, closeDuration: 220, fitCover: true }
       : undefined);
     const close = () => {
       if (!dialog.open || closing) return;
