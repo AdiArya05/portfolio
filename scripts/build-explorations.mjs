@@ -153,12 +153,12 @@ const html = `<!doctype html>
   <script src="/media-sounds.js?v=20261021-v28" defer></script>
   <script src="/interface-sounds.js?v=20261022-v28" defer></script>
   <script src="/world-times.js?v=20261116-last-played-loading" defer></script>
-  <script src="/explorations/explorations.js?v=20261129-work-media" defer></script>
+  <script src="/explorations/explorations.js?v=20261129-preview-focus" defer></script>
   <script src="/motion-gallery.js?v=20261129-work-media" defer></script>
   <script src="/story-glass.js?v=20261019-v22" defer></script>
   <link rel="stylesheet" href="/media-dialog.css?v=20261022-v1" />
   <link rel="stylesheet" href="/media-motion.css?v=20261129-work-corners" />
-  <link rel="stylesheet" href="/portfolio-pages.css?v=20261129-work-corners" />
+  <link rel="stylesheet" href="/portfolio-pages.css?v=20261129-preview-focus" />
   <script src="/back-to-top.js?v=3" defer></script>
   <script src="/portfolio-nav.js?v=20261117-name-visibility" defer></script>
   <script src="/fluid-buttons.js?v=5" defer></script>

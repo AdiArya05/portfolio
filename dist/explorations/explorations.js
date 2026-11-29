@@ -31,6 +31,9 @@
   phone.addEventListener('change', updatePhonePreviews);
   updatePhonePreviews();
   previews.forEach(button => {
+    const clearPointerFocus = () => button.removeAttribute('data-preview-pointer-focus');
+    button.addEventListener('blur', clearPointerFocus);
+    button.addEventListener('keydown', clearPointerFocus);
     button.addEventListener('click', () => {
       if (phone.matches || viewer.open) return;
       const piece = button.closest('.exploration');
@@ -75,10 +78,16 @@
       sound('open');
     });
   });
-  viewer.querySelector('.modal-close').addEventListener('click', () => dialogMotion.close());
+  function dismissPreview(event) {
+    if (event.detail > 0 && !viewer.classList.contains('is-closing')) {
+      opener?.setAttribute('data-preview-pointer-focus', '');
+    }
+    dialogMotion.close();
+  }
+  viewer.querySelector('.modal-close').addEventListener('click', dismissPreview);
   viewer.addEventListener('click', event => { if (event.target === viewer) {
     const box = viewer.getBoundingClientRect();
-    if (event.clientX < box.left || event.clientX > box.right || event.clientY < box.top || event.clientY > box.bottom) dialogMotion.close();
+    if (event.clientX < box.left || event.clientX > box.right || event.clientY < box.top || event.clientY > box.bottom) dismissPreview(event);
   } });
   viewer.addEventListener('close', () => {
     stopPreview();
