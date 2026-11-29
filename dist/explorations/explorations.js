@@ -12,7 +12,8 @@
     }
     if (phone.matches && viewer.open) dialogMotion.close();
   }
-  let opener;
+  let opener, priorFocus;
+  let pointerDismissal = false;
   let previewRequest = 0;
   let playbackFrame = 0;
   function stopPreview() {
@@ -40,6 +41,8 @@
       const media = piece.querySelector('.card-media');
       const motion = media.tagName === 'VIDEO';
       opener = button;
+      priorFocus = document.activeElement;
+      pointerDismissal = false;
       const request = ++previewRequest;
       const isCurrent = () => request === previewRequest && viewer.open;
       const width = (motion ? media.videoWidth : media.naturalWidth) || Number(media.getAttribute('width'));
@@ -79,7 +82,8 @@
     });
   });
   function dismissPreview(event) {
-    if (event.detail > 0 && !viewer.classList.contains('is-closing')) {
+    if ((event.detail > 0 || event.pointerType) && !viewer.classList.contains('is-closing')) {
+      pointerDismissal = true;
       opener?.setAttribute('data-preview-pointer-focus', '');
     }
     dialogMotion.close();
@@ -94,6 +98,12 @@
     image.removeAttribute('src');
     image.alt = '';
     window.dispatchEvent(new CustomEvent('portfolio-media-state',{detail:{open:false}}));
-    opener?.focus({preventScroll:true});
+    const active = document.activeElement;
+    // Native dialog focus may already have been restored or moved by the user.
+    const restoreFocus = active !== opener && (active === priorFocus || active === document.body || viewer.contains(active));
+    if (opener) {
+      opener.toggleAttribute('data-preview-pointer-focus', pointerDismissal && (active === opener || restoreFocus));
+      if (restoreFocus) opener.focus({preventScroll:true});
+    }
   });
 })();
