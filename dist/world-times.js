@@ -354,7 +354,7 @@
   }
 
   function isIslandGestureTarget(event) {
-    if (phone.matches || event.target.closest('.island-globe, .island-zone')) return false;
+    if (phone.matches || event.target.closest('.island-globe, .island-zone, .availability-trigger')) return false;
     if (widget.contains(event.target)) return true;
     const activePill = widget.classList.contains('is-spotify-open') ? spotify : button;
     const primary = activePill.getBoundingClientRect();

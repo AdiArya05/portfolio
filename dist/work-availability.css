@@ -1,0 +1,224 @@
+.availability-trigger {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  flex: none;
+  box-sizing: border-box;
+  height: 37px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: 999px;
+  background: #000;
+  color: #f5f5f5;
+  box-shadow: 0 2px 5px #0002;
+  font: 600 12px/1 -apple-system, BlinkMacSystemFont, "Helvetica Neue", sans-serif;
+  letter-spacing: -.015em;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background-color 160ms ease, scale 200ms ease, opacity 160ms ease,
+    visibility 160ms, inset-inline-end 440ms var(--island-ease, ease);
+}
+
+.availability-dot {
+  flex: none;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #4bdd82;
+}
+
+.clock-island .availability-trigger {
+  position: absolute;
+  inset-block-start: 0;
+  inset-inline-end: calc(100% + var(--island-compact-height) + 12px + var(--availability-wave-width, 0px));
+  height: var(--island-compact-height);
+}
+
+.clock-island:has(.island-spotify.is-playing) { --availability-wave-width: 19px; }
+
+.clock-island:is(.is-open, .is-spotify-open) .availability-trigger,
+.availability-trigger[aria-expanded="true"] {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.clock-island:is(.is-open, .is-spotify-open) .availability-trigger { visibility: hidden; }
+
+@media (hover: hover) {
+  .availability-trigger:hover { background: #232323; }
+}
+
+.availability-trigger:active { scale: .96; }
+
+.availability-trigger:focus-visible,
+.availability-dialog :is(button, a):focus-visible {
+  outline: 2px solid #4bdd82;
+  outline-offset: 3px;
+}
+
+.availability-dialog {
+  --availability-radius: 30px;
+  position: fixed;
+  inset: 0;
+  box-sizing: border-box;
+  width: min(1100px, calc(100% - 40px));
+  height: min(720px, calc(100dvh - 40px));
+  max-width: none;
+  max-height: none;
+  margin: auto;
+  padding: 0;
+  overflow: hidden;
+  border: 0;
+  border-radius: var(--availability-radius);
+  background: #101010;
+  color: #f5f5f5;
+  color-scheme: dark;
+  box-shadow: inset 0 0 0 1px #ffffff14, 0 20px 80px #0005;
+  font: 14px/1.3 -apple-system, BlinkMacSystemFont, "Helvetica Neue", sans-serif;
+  transform-origin: top left;
+}
+
+.availability-dialog::backdrop {
+  background: #111116;
+  opacity: 0;
+  transition: opacity 300ms ease;
+}
+
+.availability-dialog.is-revealed::backdrop { opacity: .32; }
+html:has(.availability-dialog[open]) { overflow: hidden; }
+
+.availability-content {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
+  height: 100%;
+  opacity: 0;
+  transform: translateY(4px);
+  transition: opacity 85ms ease-out, transform 140ms ease-out;
+}
+
+.availability-dialog.is-revealed .availability-content {
+  opacity: 1;
+  transform: none;
+  transition: opacity 220ms ease 95ms, transform 260ms cubic-bezier(.22, 1, .36, 1) 95ms;
+}
+
+.availability-header {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 12px 14px 12px 20px;
+  border-bottom: 1px solid #ffffff14;
+}
+
+.availability-header h2 {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0 auto 0 0;
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 1.2;
+}
+
+.availability-header h2:focus { outline: none; }
+.availability-header small { display: none; }
+
+.availability-header a {
+  color: #c4c4c4;
+  font-size: 12px;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.availability-header a:hover { color: #fff; }
+
+.availability-close {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: #2a2a2a;
+  color: #f5f5f5;
+  cursor: pointer;
+}
+
+.availability-close:hover { background: #3c3c3c; }
+
+.availability-calendar {
+  position: relative;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.availability-embed {
+  width: 100%;
+  height: 100%;
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+
+.availability-embed iframe {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border: 0;
+  border-radius: 8px 8px 0 0;
+}
+
+.availability-status {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  margin: 0;
+  padding: 24px;
+  color: #b2b2b2;
+  text-align: center;
+  pointer-events: none;
+}
+
+.availability-status[hidden] { display: none; }
+
+@media (max-width: 700px) {
+  .availability-mobile-host > .availability-trigger {
+    height: 34px;
+    margin-inline-start: auto;
+  }
+
+  .explorations-header.availability-mobile-host {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .availability-dialog {
+    --availability-radius: 22px;
+    width: calc(100% - 16px);
+    height: calc(100dvh - max(16px, env(safe-area-inset-top)) - env(safe-area-inset-bottom));
+  }
+
+  .availability-header { gap: 9px; padding: 8px 9px 8px 12px; }
+  .availability-header h2 { gap: 6px; font-size: 14px; }
+  .availability-header small {
+    display: block;
+    margin-top: 2px;
+    color: #aaa;
+    font-size: 11px;
+    font-weight: 500;
+  }
+  .availability-close { position: relative; }
+  .availability-close::after { content: ""; position: absolute; inset: -5px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .availability-trigger,
+  .availability-dialog::backdrop,
+  .availability-content,
+  .availability-dialog.is-revealed .availability-content { transition: none; }
+}
