@@ -5,7 +5,7 @@
     const panel = dialog.classList.contains('lightbox') ? dialog.querySelector('img') : dialog;
     const workPreview = dialog.id === 'media-viewer';
     const motion = window.PortfolioMediaMotion.create(panel, workPreview
-      ? { openDuration: 280, closeDuration: 220, fitCover: true }
+      ? { openDuration: 280, closeDuration: 360, fitCover: true }
       : undefined);
     const close = () => {
       if (!dialog.open || closing) return;
@@ -13,6 +13,7 @@
       motion.close(() => dialog.close());
       if (dialog.open) dialog.classList.add('is-closing');
       onClosing?.();
+      if (workPreview && dialog.open) motion.prepareReturn();
     };
     dialog.classList.add('animated-media-dialog');
     dialog.addEventListener('cancel', event => { event.preventDefault(); close(); });

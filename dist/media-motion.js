@@ -13,6 +13,7 @@
     const angle = frequency * root * time;
     return 1 - Math.exp(-damping * frequency * time) * (Math.cos(angle) + damping / root * Math.sin(angle));
   };
+  const returnAt = progress => progress * (1 + progress * (1 - progress));
   const reduced = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
   const contentBox = (element, rect = element.getBoundingClientRect(), fitCover = false) => {
     const width = element.videoWidth || element.naturalWidth || element.width;
@@ -51,13 +52,18 @@
       return parseFloat(shapeCorners ? style.getPropertyValue('--work-corner-size') : style.borderRadius);
     };
     let animation, sampleFrame, detailAnimation, timer, generation = 0;
-    let finishAnimation, onFinish, openingFrame;
+    let finishAnimation, onFinish, openingFrame, returning = false;
     let source, sourceLayer, sourceVisibility, base, mediaBox;
     const details = panel.querySelector('.modal-details');
+    const syncSourceVideo = () => {
+      if (source?.tagName !== 'VIDEO') return;
+      const video = panel.querySelector('video:not([hidden])');
+      if (!video || (fitCover && Math.abs(source.currentTime - video.currentTime) < .04)) return;
+      try { source.currentTime = video.currentTime; } catch {}
+    };
     const restoreSource = () => {
       if (source) {
-        const video = panel.querySelector('video:not([hidden])');
-        if (source.tagName === 'VIDEO' && video) { try { source.currentTime = video.currentTime; } catch {} }
+        syncSourceVideo();
         sourceLayer.style.visibility = sourceVisibility;
       }
       source = sourceLayer = null;
@@ -70,12 +76,15 @@
       animation = detailAnimation = null;
       sampleFrame = null;
       finishAnimation = onFinish = null;
+      returning = false;
     };
-    const run = (from, to, milliseconds, done) => {
+    const run = (from, to, milliseconds, done, isReturn = false) => {
       stop();
       const id = generation;
       if (reduced() || !panel.animate) { done?.(); return; }
       onFinish = done;
+      returning = fitCover && isReturn;
+      const ease = returning ? returnAt : springAt;
       const interpolate = (start, end, progress) => ({
         x: start.x + (end.x - start.x) * progress,
         y: start.y + (end.y - start.y) * progress,
@@ -88,7 +97,7 @@
       const endRadius = to.radius * Math.min(to.sx, to.sy);
       const geometry = Array.from({length:61}, (_, index) => {
         const offset = index / 60;
-        const frame = interpolate(from, to, springAt(offset));
+        const frame = interpolate(from, to, ease(offset));
         if (nativeCorners || shapeCorners) {
           const rounding = offset * offset * (3 - 2 * offset);
           const visibleRadius = startRadius + (endRadius - startRadius) * rounding;
@@ -117,6 +126,14 @@
       const finish = () => {
         if (id !== generation) return;
         const complete = onFinish;
+        if (returning) {
+          // Keep the landing frame applied until the native dialog has left the top layer.
+          generation++;
+          clearTimeout(timer);
+          onFinish = null;
+          complete?.();
+          return;
+        }
         stop();
         panel.classList.remove('media-morphing');
         complete?.();
@@ -126,11 +143,11 @@
       timer = setTimeout(finish,milliseconds+60);
     };
     const identity = radius => ({x:0,y:0,sx:1,sy:1,radius,clip:noClip});
-    const sourceFrame = () => {
+    const sourceFrame = (allowOffscreen = false) => {
       if (!source?.isConnected || !base?.width || !base.height || !mediaBox?.width || !mediaBox.height) return null;
       const bounds = source.getBoundingClientRect();
       const rect = contentBox(source, bounds, fitCover);
-      if (!rect.width || !rect.height || bounds.bottom <= 0 || bounds.top >= innerHeight) return null;
+      if (!rect.width || !rect.height || (!allowOffscreen && (bounds.bottom <= 0 || bounds.top >= innerHeight))) return null;
       const offsetX = mediaBox.left-base.left, offsetY = mediaBox.top-base.top;
       const sx = rect.width/mediaBox.width, sy = rect.height/mediaBox.height;
       const frame = source.closest('.motion-stage') || source.closest('.card,.preview-open') || source;
@@ -172,7 +189,7 @@
           const media = panel.querySelector('img:not([hidden]),video:not([hidden])') || panel;
           mediaBox = contentBox(media);
         }
-        const to = sourceFrame();
+        const to = sourceFrame(fitCover);
         const finish = () => { restoreSource(); done(); };
         if (!to || reduced()) { stop(); panel.classList.remove('media-morphing'); finish(); return; }
         const progress = animation?.effect?.getComputedTiming().progress;
@@ -183,6 +200,7 @@
             progress > 0 && progress < 1) {
           // Keep the compositor's current transform and mask when dismissing during entry.
           onFinish = finish;
+          returning = true;
           animation.reverse();
           animation.updatePlaybackRate(-openDuration / closeDuration);
           clearTimeout(timer);
@@ -197,9 +215,10 @@
           Object.assign(from, {x:matrix.e, y:matrix.f, sx:matrix.a, sy:matrix.d});
         }
         const detailOpacity = details ? Number(getComputedStyle(details).opacity) : 0;
-        run(from,to,closeDuration,finish);
+        run(from,to,closeDuration,finish,true);
         if (details) detailAnimation = details.animate([{opacity:detailOpacity},{opacity:0}],{duration:140,easing:'ease-out',fill:'both'});
       },
+      prepareReturn: syncSourceVideo,
       reset() { stop(); restoreSource(); panel.classList.remove('media-morphing'); },
     };
   };
