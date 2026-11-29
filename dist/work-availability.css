@@ -64,6 +64,12 @@
 
 .availability-toolbar { position: relative; }
 
+.portfolio-index:has(.availability-dialog[open]) .footer-discover {
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+}
+
 /* The shell grows around the calendar at the same pace as the clock. */
 .availability-dialog {
   --availability-motion: var(--island-duration, 440ms) var(--island-ease, cubic-bezier(.22, 1, .36, 1));

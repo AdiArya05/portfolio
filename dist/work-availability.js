@@ -116,7 +116,7 @@
     calendar('inline', {
       elementOrSelector: calendarHost,
       calLink,
-      config: { layout: 'month_view', theme: 'dark' },
+      config: { layout: 'month_view', theme: 'dark', 'ui.autoscroll': 'false' },
     });
     calendar('ui', { hideEventTypeDetails: true, layout: 'month_view' });
   }
