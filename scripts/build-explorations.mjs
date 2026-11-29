@@ -142,8 +142,8 @@ const html = `<!doctype html>
   <meta name="theme-color" content="#fafafa" />
   <link rel="icon" href="/media/aditya-arya-icon.png" />
   <link rel="canonical" href="https://adiarya.com/work" />
-  <script src="/media-motion.js?v=20261105-tabs" defer></script>
-  <script src="/media-dialog.js?v=20261107-shared-preview" defer></script>
+  <script src="/media-motion.js?v=20261129-work-media" defer></script>
+  <script src="/media-dialog.js?v=20261129-work-media" defer></script>
   <link rel="stylesheet" href="/typography.css?v=20261115-thin-cursor" />
   <link rel="stylesheet" href="/work/case-study.css?v=20261104-neutral" />
   <link rel="stylesheet" href="/world-times.css?v=20261019-v17" />
@@ -153,12 +153,12 @@ const html = `<!doctype html>
   <script src="/media-sounds.js?v=20261021-v28" defer></script>
   <script src="/interface-sounds.js?v=20261022-v28" defer></script>
   <script src="/world-times.js?v=20261116-last-played-loading" defer></script>
-  <script src="/explorations/explorations.js?v=20261120-full-resolution" defer></script>
-  <script src="/motion-gallery.js?v=20261123-slider-refresh" defer></script>
+  <script src="/explorations/explorations.js?v=20261129-work-media" defer></script>
+  <script src="/motion-gallery.js?v=20261129-work-media" defer></script>
   <script src="/story-glass.js?v=20261019-v22" defer></script>
   <link rel="stylesheet" href="/media-dialog.css?v=20261022-v1" />
-  <link rel="stylesheet" href="/media-motion.css?v=20261105-escape" />
-  <link rel="stylesheet" href="/portfolio-pages.css?v=20261129-sano-4x3" />
+  <link rel="stylesheet" href="/media-motion.css?v=20261129-work-media" />
+  <link rel="stylesheet" href="/portfolio-pages.css?v=20261129-work-media" />
   <script src="/back-to-top.js?v=3" defer></script>
   <script src="/portfolio-nav.js?v=20261117-name-visibility" defer></script>
   <script src="/fluid-buttons.js?v=5" defer></script>

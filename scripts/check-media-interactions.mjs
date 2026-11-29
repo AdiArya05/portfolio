@@ -44,15 +44,16 @@ assert.equal(closingCalls,1,'rapid dismissal only emits one sound');assert(dialo
 finishClose();assert(!dialog.open);assert(!classes.has('is-closing'));assert.equal(resets,1);
 motion.open();let prevented=false;events.cancel({preventDefault:()=>prevented=true});assert(prevented);finishClose();assert(!dialog.open);
 // Exercise the actual spring and its cancellation/cleanup with a lightweight WAAPI model.
-let reduce=false, latestTimer, sourceBox={left:800,top:200,width:200,height:150,bottom:350};
+let reduce=false, latestTimer, animationProgress=0, sourceFit='contain';
+let sourceBox={left:800,top:200,width:200,height:150,bottom:350};
 const animations=[], source={isConnected:true,style:{visibility:''},getBoundingClientRect:()=>sourceBox,closest:()=>null};
 const panelClasses=new Set();
 const panel={style:{},querySelector:()=>null,classList:{add:x=>panelClasses.add(x),remove:x=>panelClasses.delete(x)},
  getBoundingClientRect:()=>({left:200,top:80,width:800,height:600}),
- animate(frames,options){const animation={frames,options,cancelled:false,finished:new Promise(()=>{}),cancel(){this.cancelled=true;}};animations.push(animation);return animation;}};
+ animate(frames,options){const animation={frames,options,cancelled:false,effect:{getComputedTiming:()=>({progress:animationProgress})},finished:new Promise(()=>{}),cancel(){this.cancelled=true;}};animations.push(animation);return animation;}};
 vm.runInNewContext(fs.readFileSync(new URL('media-motion.js',dist),'utf8'),{window,innerHeight:900,
- matchMedia:()=>({matches:reduce}),getComputedStyle:()=>({transform:'none',borderRadius:'20px',clipPath:'none',objectFit:'contain'}),
- DOMMatrixReadOnly:function(){return {a:1,d:1,e:0,f:0};},setTimeout:fn=>{latestTimer=fn;return 1;},clearTimeout(){}});
+ matchMedia:()=>({matches:reduce}),getComputedStyle:element=>({borderRadius:'20px',transform:'none',objectFit:element===source?sourceFit:'contain',objectPosition:'20% 50%'}),
+ setTimeout:fn=>{latestTimer=fn;return 1;},clearTimeout(){}});
 assert.equal(window.PortfolioMediaMotion.duration,360);
 assert.equal(window.PortfolioMediaMotion.springAt(0),0);assert.equal(window.PortfolioMediaMotion.springAt(1),1);
 assert(window.PortfolioMediaMotion.springAt(.2)>.3,'respond immediately rather than easing in slowly');
@@ -74,6 +75,27 @@ const videoMorph=window.PortfolioMediaMotion.create(panel);videoMorph.open(sourc
 const scales=animations.at(-1).frames[0].transform.match(/scale\(([^,]+),([^\)]+)\)/);
 assert(Math.abs(Number(scales[1])-Number(scales[2]))<1e-10,'letterboxed video retains its aspect ratio at the thumbnail');
 videoMorph.reset();assert.equal(source.style.visibility,'');
+// Closing a cropped Work preview mid-flight keeps its exact transform and mask.
+sourceFit='cover';
+source.width=1920;source.height=1080;
+sourceBox={left:800,top:200,width:300,height:225,bottom:425};
+fittedVideo.width=1920;fittedVideo.height=1080;
+const workMorph=window.PortfolioMediaMotion.create(panel,{openDuration:280,closeDuration:220,fitCover:true});
+let opened=0, closed=0;
+workMorph.open(source,()=>opened++);
+const entry=animations.at(-1);
+assert.equal(entry.options.duration,280);
+const coverScales=entry.frames[0].transform.match(/scale\(([^,]+),([^\)]+)\)/);
+assert(Math.abs(Number(coverScales[1])-Number(coverScales[2]))<1e-10,'cropped thumbnail must not stretch');
+const staleOpen=latestTimer;
+animationProgress=.25;
+workMorph.close(()=>closed++);
+const exit=animations.at(-1);
+assert.equal(exit.options.duration,220);
+assert.equal(exit.frames[0].transform,entry.frames[15].transform);
+assert.equal(exit.frames[0].clipPath,entry.frames[15].clipPath);
+staleOpen();assert.equal(opened,0);
+latestTimer();assert.equal(closed,1);assert.equal(source.style.visibility,'');
 for (const route of ['work/catch/index.html','work/soja/index.html','work/index.html']) {
  const html=fs.readFileSync(new URL(route,dist),'utf8');
  const consumer=route !== 'work/index.html'?'/work/case-study.js':'/explorations/explorations.js';

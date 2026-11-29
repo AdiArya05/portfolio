@@ -1,10 +1,10 @@
 (() => {
   window.PortfolioMotionVideo = {
-    prepare(video, source) {
+    prepare(video, source, {captureFrame = true} = {}) {
       video.width = Number(source.getAttribute('width')) || source.videoWidth;
       video.height = Number(source.getAttribute('height')) || source.videoHeight;
       video.poster = source.poster;
-      if (source.readyState >= 2 && source.videoWidth) {
+      if (captureFrame && source.readyState >= 2 && source.videoWidth) {
         const frame = document.createElement('canvas');
         frame.width = Math.min(540, source.videoWidth);
         frame.height = Math.round(frame.width * source.videoHeight / source.videoWidth);

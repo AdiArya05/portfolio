@@ -13,7 +13,17 @@
     if (phone.matches && viewer.open) dialogMotion.close();
   }
   let opener;
-  const dialogMotion = window.PortfolioDialogMotion(viewer, () => { video.pause(); sound('close'); });
+  let previewRequest = 0;
+  let playbackFrame = 0;
+  function stopPreview() {
+    previewRequest++;
+    cancelAnimationFrame(playbackFrame);
+    video.pause();
+  }
+  const dialogMotion = window.PortfolioDialogMotion(viewer, () => {
+    stopPreview();
+    sound('close');
+  });
   function sound(direction) {
     window.PortfolioSounds?.play('image', direction);
   }
@@ -27,30 +37,41 @@
       const media = piece.querySelector('.card-media');
       const motion = media.tagName === 'VIDEO';
       opener = button;
+      const request = ++previewRequest;
+      const isCurrent = () => request === previewRequest && viewer.open;
       const width = (motion ? media.videoWidth : media.naturalWidth) || Number(media.getAttribute('width'));
       const height = (motion ? media.videoHeight : media.naturalHeight) || Number(media.getAttribute('height'));
       viewer.querySelector('.viewer-stage').style.setProperty('--viewer-ratio', width && height ? String(width / height) : '4/3');
       image.hidden = motion;
       video.hidden = !motion;
+      let onOpened;
       if (motion) {
-        window.PortfolioMotionVideo.prepare(video, media);
+        window.PortfolioMotionVideo.prepare(video, media, {captureFrame:false});
       } else {
         image.width = width;
         image.height = height;
-        const preview = media.currentSrc || media.src;
+        const fullSource = media.src;
+        const preview = media.currentSrc || fullSource;
         image.src = preview;
         image.alt = media.alt;
-        if (preview !== media.src) {
-          const fullSize = new Image();
-          fullSize.src = media.src;
-          fullSize.decode().then(() => {
-            if (viewer.open && opener === button && image.src === preview) image.src = fullSize.src;
-          }).catch(() => {});
+        if (preview !== fullSource) {
+          onOpened = () => {
+            if (!isCurrent()) return;
+            const fullSize = new Image();
+            fullSize.src = fullSource;
+            fullSize.decode().then(() => {
+              if (isCurrent() && image.src === preview) image.src = fullSize.src;
+            }).catch(() => {});
+          };
         }
       }
+      dialogMotion.open(media, onOpened);
       window.dispatchEvent(new CustomEvent('portfolio-media-state',{detail:{open:true}}));
-      dialogMotion.open(media);
-      if (motion) video.play().catch(() => {});
+      if (motion) {
+        playbackFrame = requestAnimationFrame(() => {
+          if (isCurrent()) video.play().catch(() => {});
+        });
+      }
       sound('open');
     });
   });
@@ -60,7 +81,7 @@
     if (event.clientX < box.left || event.clientX > box.right || event.clientY < box.top || event.clientY > box.bottom) dialogMotion.close();
   } });
   viewer.addEventListener('close', () => {
-    video.pause();
+    stopPreview();
     image.removeAttribute('src');
     image.alt = '';
     window.dispatchEvent(new CustomEvent('portfolio-media-state',{detail:{open:false}}));

@@ -90,7 +90,7 @@ body.portfolio-index .story {
   gap: clamp(16px, 3vw, 38px);
   align-items: start;
 }
-.explorations-feed :is(.preview-open, .catalog-media-link, .motion-stage) { border-radius: 8px; }
+.explorations-feed .exploration :is(.preview-open, .catalog-media-link, .motion-stage) { border-radius: 16px; }
 .explorations-feed :is(.preview-open, .catalog-media-link):focus-visible { outline: 2px solid #005fd1; outline-offset: 4px; }
 .explorations-feed .catalog-media-link { display: block; overflow: hidden; }
 .explorations-feed .motion-toggle { opacity: 1; }

@@ -14,26 +14,35 @@
     return 1 - Math.exp(-damping * frequency * time) * (Math.cos(angle) + damping / root * Math.sin(angle));
   };
   const reduced = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const contentBox = element => {
-    const rect = element.getBoundingClientRect();
+  const contentBox = (element, rect = element.getBoundingClientRect(), fitCover = false) => {
     const width = element.videoWidth || element.naturalWidth || element.width;
     const height = element.videoHeight || element.naturalHeight || element.height;
-    if (getComputedStyle(element).objectFit !== 'contain' || !width || !height) return rect;
-    const scale = Math.min(rect.width / width,rect.height / height);
+    const style = getComputedStyle(element);
+    const cover = fitCover && style.objectFit === 'cover';
+    if ((!cover && style.objectFit !== 'contain') || !width || !height) return rect;
+    const scale = (cover ? Math.max : Math.min)(rect.width / width, rect.height / height);
     const fittedWidth = width * scale, fittedHeight = height * scale;
-    return {left:rect.left+(rect.width-fittedWidth)/2,top:rect.top+(rect.height-fittedHeight)/2,width:fittedWidth,height:fittedHeight,bottom:rect.top+(rect.height+fittedHeight)/2};
+    const position = cover ? style.objectPosition.split(/\s+/) : [];
+    const offset = (space, value) => value?.endsWith('%') ? space * parseFloat(value) / 100 : space / 2;
+    return {
+      left: rect.left + offset(rect.width - fittedWidth, position[0]),
+      top: rect.top + offset(rect.height - fittedHeight, position[1]),
+      width: fittedWidth,
+      height: fittedHeight,
+    };
   };
   const noClip = [0,0,0,0];
-  const create = panel => {
-    let animation, detailAnimation, timer, generation = 0, source, sourceVisibility, base, mediaBox;
+  const create = (panel, {openDuration = duration, closeDuration = duration, fitCover = false} = {}) => {
+    let animation, sampleFrame, detailAnimation, timer, generation = 0;
+    let source, sourceLayer, sourceVisibility, base, mediaBox;
     const details = panel.querySelector('.modal-details');
     const restoreSource = () => {
       if (source) {
         const video = panel.querySelector('video:not([hidden])');
         if (source.tagName === 'VIDEO' && video) { try { source.currentTime = video.currentTime; } catch {} }
-        source.style.visibility = sourceVisibility;
+        sourceLayer.style.visibility = sourceVisibility;
       }
-      source = null;
+      source = sourceLayer = null;
     };
     const stop = () => {
       generation++;
@@ -41,19 +50,36 @@
       animation?.cancel();
       detailAnimation?.cancel();
       animation = detailAnimation = null;
+      sampleFrame = null;
     };
-    const run = (from, to, clipFrom, clipTo, done) => {
+    const run = (from, to, milliseconds, done) => {
       stop();
       const id = generation;
       if (reduced() || !panel.animate) { done?.(); return; }
-      const frames = Array.from({length:61}, (_,index) => {
-        const offset = index / 60, progress = springAt(offset);
-        const mix = (start,end) => start + (end-start) * progress;
-        const clip = clipFrom.map((value,i) => Math.max(0,mix(value,clipTo[i])));
-        return {offset, transform:`translate3d(${mix(from.x,to.x)}px,${mix(from.y,to.y)}px,0) scale(${mix(from.sx,to.sx)},${mix(from.sy,to.sy)})`,clipPath:`inset(${clip.map(value=>`${value}px`).join(' ')} round ${mix(from.radius,to.radius)}px)`};
+      const interpolate = (start, end, progress) => ({
+        x: start.x + (end.x - start.x) * progress,
+        y: start.y + (end.y - start.y) * progress,
+        sx: start.sx + (end.sx - start.sx) * progress,
+        sy: start.sy + (end.sy - start.sy) * progress,
+        radius: Math.max(0, start.radius + (end.radius - start.radius) * progress),
+        clip: start.clip.map((value, index) => Math.max(0, value + (end.clip[index] - value) * progress)),
+      });
+      const geometry = Array.from({length:61}, (_, index) => interpolate(from, to, springAt(index / 60)));
+      const frames = geometry.map((frame, index) => {
+        const clip = frame.clip.map(value => `${value}px`).join(' ');
+        return {
+          offset: index / 60,
+          transform: `translate3d(${frame.x}px,${frame.y}px,0) scale(${frame.sx},${frame.sy})`,
+          clipPath: `inset(${clip} round ${frame.radius}px)`,
+        };
       });
       panel.classList.add('media-morphing');
-      animation = panel.animate(frames,{duration,easing:'linear',fill:'both'});
+      animation = panel.animate(frames,{duration:milliseconds,easing:'linear',fill:'both'});
+      sampleFrame = () => {
+        const index = (animation.effect?.getComputedTiming().progress ?? 0) * 60;
+        const step = Math.floor(index);
+        return interpolate(geometry[step], geometry[Math.min(60, step + 1)], index - step);
+      };
       const finish = () => {
         if (id !== generation) return;
         clearTimeout(timer);
@@ -61,46 +87,61 @@
         animation?.cancel();
         detailAnimation?.cancel();
         animation = detailAnimation = null;
+        sampleFrame = null;
         done?.();
       };
       animation.finished.then(finish,()=>{});
-      timer = setTimeout(finish,duration+60);
+      timer = setTimeout(finish,milliseconds+60);
     };
-    const identity = radius => ({x:0,y:0,sx:1,sy:1,radius});
+    const identity = radius => ({x:0,y:0,sx:1,sy:1,radius,clip:noClip});
     const sourceFrame = () => {
-      if (!source?.isConnected || !base?.width || !base.height) return null;
-      const rect = contentBox(source);
-      if (!rect.width || !rect.height || rect.bottom <= 0 || rect.top >= innerHeight) return null;
+      if (!source?.isConnected || !base?.width || !base.height || !mediaBox?.width || !mediaBox.height) return null;
+      const bounds = source.getBoundingClientRect();
+      const rect = contentBox(source, bounds, fitCover);
+      if (!rect.width || !rect.height || bounds.bottom <= 0 || bounds.top >= innerHeight) return null;
       const offsetX = mediaBox.left-base.left, offsetY = mediaBox.top-base.top;
       const sx = rect.width/mediaBox.width, sy = rect.height/mediaBox.height;
-      const radius = parseFloat(getComputedStyle(source.closest('.card,.preview-open') || source).borderRadius) || 4;
-      return {x:rect.left-base.left-offsetX*sx,y:rect.top-base.top-offsetY*sy,sx,sy,radius:radius/Math.min(sx,sy),clip:[offsetY,base.width-offsetX-mediaBox.width,base.height-offsetY-mediaBox.height,offsetX]};
+      const frame = source.closest('.motion-stage') || source.closest('.card,.preview-open') || source;
+      const radius = parseFloat(getComputedStyle(frame).borderRadius);
+      const fillsFrame = rect.width >= bounds.width - .1 && rect.height >= bounds.height - .1;
+      return {
+        x: rect.left - base.left - offsetX * sx,
+        y: rect.top - base.top - offsetY * sy,
+        sx, sy,
+        radius: fitCover && !fillsFrame ? 0 : (Number.isFinite(radius) ? radius : 4) / Math.min(sx, sy),
+        clip: [
+          offsetY + Math.max(0, bounds.top - rect.top) / sy,
+          base.width - offsetX - mediaBox.width + Math.max(0, rect.left + rect.width - bounds.left - bounds.width) / sx,
+          base.height - offsetY - mediaBox.height + Math.max(0, rect.top + rect.height - bounds.top - bounds.height) / sy,
+          offsetX + Math.max(0, bounds.left - rect.left) / sx,
+        ],
+      };
     };
     return {
-      open(origin) {
+      open(origin, done) {
         stop(); restoreSource();
         source = origin;
-        sourceVisibility = source?.style.visibility || '';
+        sourceLayer = source?.closest('.preview-open') || source;
+        sourceVisibility = sourceLayer?.style.visibility || '';
         base = panel.getBoundingClientRect();
         const media = panel.querySelector('img:not([hidden]),video:not([hidden])') || panel;
         mediaBox = contentBox(media);
         const radius = parseFloat(getComputedStyle(panel).borderRadius) || 0;
         const from = sourceFrame();
-        if (!from || reduced()) return;
-        source.style.visibility = 'hidden';
-        run(from,identity(radius),from.clip,noClip);
+        if (!from || reduced() || !panel.animate) { done?.(); return; }
+        sourceLayer.style.visibility = 'hidden';
+        run(from,identity(radius),openDuration,done);
         if (details) detailAnimation = details.animate([{opacity:0,transform:'translateY(6px)'},{opacity:1,transform:'translateY(0)'}],{duration:200,delay:90,easing:'cubic-bezier(.2,0,0,1)',fill:'both'});
       },
       close(done) {
         const style = getComputedStyle(panel);
-        const matrix = new DOMMatrixReadOnly(style.transform === 'none' ? undefined : style.transform);
-        const from = {x:matrix.e,y:matrix.f,sx:matrix.a,sy:matrix.d,radius:parseFloat(style.borderRadius)||0};
-        // A close during entry starts at the currently rendered frame.
-        const currentRadius = style.clipPath.match(/round\s+([\d.]+)px/);
-        if (currentRadius) from.radius = Number(currentRadius[1]);
-        const clipMatch = style.clipPath.match(/^inset\(([^)]+?) round/);
-        const clipValues = clipMatch ? clipMatch[1].trim().split(/\s+/).map(parseFloat) : noClip;
-        const clipFrom = clipValues.length === 4 ? clipValues : [clipValues[0]||0,clipValues[1]||0,clipValues[2]||clipValues[0]||0,clipValues[3]||clipValues[1]||0];
+        // Read the rendered position and keep the clip in numeric form across browsers.
+        const transform = style.transform;
+        const from = sampleFrame?.() || identity(parseFloat(style.borderRadius) || 0);
+        if (sampleFrame && transform !== 'none') {
+          const matrix = new DOMMatrixReadOnly(transform);
+          Object.assign(from, {x:matrix.e, y:matrix.f, sx:matrix.a, sy:matrix.d});
+        }
         if (!animation) {
           base = panel.getBoundingClientRect();
           const media = panel.querySelector('img:not([hidden]),video:not([hidden])') || panel;
@@ -110,7 +151,7 @@
         const finish = () => { restoreSource(); done(); };
         if (!to || reduced()) { stop(); panel.classList.remove('media-morphing'); finish(); return; }
         const detailOpacity = details ? Number(getComputedStyle(details).opacity) : 0;
-        run(from,to,clipFrom,to.clip,finish);
+        run(from,to,closeDuration,finish);
         if (details) detailAnimation = details.animate([{opacity:detailOpacity},{opacity:0}],{duration:140,easing:'ease-out',fill:'both'});
       },
       reset() { stop(); restoreSource(); panel.classList.remove('media-morphing'); },
