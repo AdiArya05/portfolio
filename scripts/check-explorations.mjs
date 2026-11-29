@@ -29,10 +29,10 @@ assert.deepEqual(iconFiles, [
 ]);
 for (const icon of iconFiles) assert(fs.existsSync(path.join(dist, icon)), 'Missing icon ' + icon);
 assert.deepEqual(pieces.map(title), [
-  'Dot In The Dynamic Island',
-  'Sano',
   'Catch Live Activity',
+  'Sano',
   'Model Picker',
+  'Dot In The Dynamic Island',
   'Liquid Glass Water Slider',
   'Sailorfy',
   'Catch Live Board',
@@ -50,7 +50,8 @@ assert.deepEqual(pieces.map(title), [
   'Soja Recovery Overview',
   'Soja Welcome Screen',
 ]);
-assert(pieces[0].includes('width="3840" height="2880"') && pieces[0].includes('/media/dot-iphone-assistant-4k.mp4'));
+const dot = pieces.find(piece => title(piece) === 'Dot In The Dynamic Island');
+assert(dot.includes('width="3840" height="2880"') && dot.includes('/media/dot-iphone-assistant-4k.mp4'));
 assert.equal(title(cards[1]),'Income slider','Keep the separate desktop reel order');
 assert(pieces.every(piece => piece.includes('class="catalog-title') && piece.includes('<time datetime=')), 'Each Work tile has a preview title and year');
 const portfolioRepo = 'https://github.com/AdiArya05/portfolio';

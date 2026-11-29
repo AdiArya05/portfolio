@@ -8,7 +8,7 @@ const story = await fs.readFile(path.join(dist, 'work/catch/index.html'), 'utf8'
 const toolbar = story.match(/<header class="reading-toolbar"[\s\S]*?<\/header>/)[0];
 const cards = [...catalog.matchAll(/<article class="card"[\s\S]*?<\/article>/g)].map(match => match[0]);
 const attribute = (card, name) => card.match(new RegExp(`${name}="([^"]*)"`))?.[1] || '';
-// Phone visitors start with motion, then Catch's Live Activity. The desktop reel keeps its own order.
+// Pull these cards out for explicit placement in Work. The desktop reel keeps its own order.
 const phoneLeadTitles = ['Income slider', 'Catch Live Activity'];
 const phoneCards = [
   ...phoneLeadTitles.map(title => cards.find(card => attribute(card, 'data-title') === title)),
@@ -33,7 +33,7 @@ const motionTile = (title, attributes, video, href = '') => {
   const previewVideo = video.replace('<video ', `<video data-phone-src="${phoneSource}"${autoplayOnOpen} `);
   return `<article class="exploration" ${attributes}>
         <div class="motion-stage">
-          <button class="preview-open" type="button" aria-haspopup="dialog" aria-label="Open ${title} preview">${previewVideo}<picture><source media="(max-width: 700px)" srcset="${phonePoster}"><img class="motion-poster" src="${attribute(video, 'poster')}" alt="" loading="${title === dotTitle ? 'eager' : 'lazy'}" decoding="async" /></picture></button>
+          <button class="preview-open" type="button" aria-haspopup="dialog" aria-label="Open ${title} preview">${previewVideo}<picture><source media="(max-width: 700px)" srcset="${phonePoster}"><img class="motion-poster" src="${attribute(video, 'poster')}" alt="" loading="lazy" decoding="async" /></picture></button>
           <button class="motion-toggle" type="button" aria-label="Play ${attribute(video, 'data-name')} preview" data-playing="false"><svg class="motion-play" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 5.5c0-1.1 1.2-1.8 2.15-1.23l11 6.5a1.43 1.43 0 0 1 0 2.46l-11 6.5C8.2 20.3 7 19.6 7 18.5v-13Z" fill="currentColor" /></svg><svg class="motion-pause" viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 4h2.25c.83 0 1.5.67 1.5 1.5v13c0 .83-.67 1.5-1.5 1.5H6.5c-.83 0-1.5-.67-1.5-1.5v-13c0-.83.67-1.5 1.5-1.5Zm8.75 0h2.25c.83 0 1.5.67 1.5 1.5v13c0 .83-.67 1.5-1.5 1.5h-2.25c-.83 0-1.5-.67-1.5-1.5v-13c0-.83.67-1.5 1.5-1.5Z" fill="currentColor" /></svg></button>
         </div>
         ${caption(title, href)}
@@ -123,13 +123,13 @@ const musicPlayer = landscapeMotionTile(
   '/media/spotify-player-motion.mp4?v=4k-stream',
   `${portfolioSource}/world-times.js`,
 );
-const [incomeSlider, ...remainingFeed] = catalogFeed.filter((_, index) => index !== recoveryIndex);
+const [incomeSlider, catchLiveActivity, ...remainingFeed] = catalogFeed.filter((_, index) => index !== recoveryIndex);
 const liveBoard = remainingFeed.find(card => attribute(card, 'data-title') === 'Catch Live Board');
 const sojaWebsite = remainingFeed.find(card => attribute(card, 'data-title') === 'Soja Website');
-const workFeed = [dot, sano, ...remainingFeed.filter(card => card !== liveBoard && card !== sojaWebsite)];
+const workFeed = [catchLiveActivity, sano, modelPicker, dot, ...remainingFeed.filter(card => card !== liveBoard && card !== sojaWebsite)];
 const sailorfyIndex = workFeed.findIndex(card => attribute(card, 'data-title') === 'Sailorfy');
 const sailorfy = workFeed[sailorfyIndex];
-workFeed.splice(sailorfyIndex, 1, modelPicker, liquidWaterSlider, sailorfy, liveBoard, dotSplitScreen, liquidGlass, incomeSlider, chatHomeConcept, codexUsage, scrollControls, musicPlayer);
+workFeed.splice(sailorfyIndex, 1, liquidWaterSlider, sailorfy, liveBoard, dotSplitScreen, liquidGlass, incomeSlider, chatHomeConcept, codexUsage, scrollControls, musicPlayer);
 workFeed.push(catalogFeed[recoveryIndex], sojaWebsite, ...restoredFeed);
 
 const html = `<!doctype html>
@@ -138,7 +138,6 @@ const html = `<!doctype html>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
   <title>Work — Aditya Arya</title>
-  <link rel="preload" as="image" href="${dotPoster}" />
   <meta name="description" content="Interfaces, websites and motion studies by Aditya Arya." />
   <meta name="theme-color" content="#fafafa" />
   <link rel="icon" href="/media/aditya-arya-icon.png" />
@@ -159,7 +158,7 @@ const html = `<!doctype html>
   <script src="/story-glass.js?v=20261019-v22" defer></script>
   <link rel="stylesheet" href="/media-dialog.css?v=20261022-v1" />
   <link rel="stylesheet" href="/media-motion.css?v=20261105-escape" />
-  <link rel="stylesheet" href="/portfolio-pages.css?v=20261129-sano" />
+  <link rel="stylesheet" href="/portfolio-pages.css?v=20261129-sano-native" />
   <script src="/back-to-top.js?v=3" defer></script>
   <script src="/portfolio-nav.js?v=20261117-name-visibility" defer></script>
   <script src="/fluid-buttons.js?v=5" defer></script>
@@ -217,7 +216,7 @@ const panels = await Promise.all([
     .replaceAll('loading="eager" fetchpriority="high"', 'loading="lazy"');
   if (name !== 'work') return main;
   const dialog = page.match(/<dialog\b[\s\S]*?<\/dialog>/)[0].replaceAll('id="modal-', 'id="work-modal-');
-  return `${main.replace('loading="eager"', 'loading="lazy"')}\n    ${dialog}`;
+  return `${main}\n    ${dialog}`;
 }));
 await fs.writeFile(indexPath, index.replace(
   /<!-- portfolio-tabs:start -->[\s\S]*?<!-- portfolio-tabs:end -->/,
