@@ -31,9 +31,9 @@ for (const icon of iconFiles) assert(fs.existsSync(path.join(dist, icon)), 'Miss
 assert.deepEqual(pieces.map(title), [
   'Catch Live Activity',
   'Sano',
-  'Model Picker',
-  'Dot In The Dynamic Island',
   'Liquid Glass Water Slider',
+  'Dot In The Dynamic Island',
+  'Model Picker',
   'Sailorfy',
   'Catch Live Board',
   'Split Screen on iPhone',
@@ -65,7 +65,7 @@ const destinations = {
   'Dot In The Dynamic Island': 'https://x.com/adiarya05/status/2119647006507598210',
   'Split Screen on iPhone': 'https://x.com/adiarya05/status/2120347912890892565',
   'Catch Live Activity': catchApp,
-  'Sano': '/media/sano-7680.webp',
+  'Sano': '/media/sano-4x3-7680.webp',
   'Codex Usage Menu Bar': 'https://github.com/AdiArya05/codex-usage-menu-bar',
   'Music Player': `${portfolioRepo}/blob/main/dist/world-times.js`,
   'Sailorfy': 'https://sailorfy.framer.website/',
@@ -107,13 +107,13 @@ for (const piece of pieces) {
     assert.equal(Number(image.match(/width="(\d+)"/)[1]),metadata.width);
     assert.equal(Number(image.match(/height="(\d+)"/)[1]),metadata.height);
     if (title(piece) === 'Sano') {
-      assert.deepEqual([metadata.width, metadata.height], [7680, 4320]);
+      assert.deepEqual([metadata.width, metadata.height], [7680, 5760]);
       const variants = image.match(/srcset="([^"]+)"/)[1].split(', ');
       for (const variant of variants) {
         const [src, descriptor] = variant.split(' ');
         const {width, height} = await sharp(path.join(dist, src)).metadata();
         assert.equal(descriptor, `${width}w`);
-        assert.equal(width * 9, height * 16);
+        assert.equal(width * 3, height * 4);
       }
     }
     assert(!piece.includes('max-width:700px'),'Visible phone images must load real media');

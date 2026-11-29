@@ -60,14 +60,14 @@ const catalogFeed = phoneCards.map((card, index) => {
       </article>`;
 });
 
-const sanoImage = '/media/sano-7680.webp';
+const sanoImage = '/media/sano-4x3-7680.webp';
 const extraMedia = [
   [
     'Sano',
     sanoImage,
     sanoImage,
     'White Sano wordmark over a painted sunset framed by a stone arcade',
-    '/media/sano-768.webp 768w, /media/sano-1280.webp 1280w, /media/sano-1920.webp 1920w',
+    '/media/sano-4x3-768.webp 768w, /media/sano-4x3-1280.webp 1280w, /media/sano-4x3-1920.webp 1920w',
   ],
   [
     'ChatGPT Home Concept',
@@ -126,10 +126,10 @@ const musicPlayer = landscapeMotionTile(
 const [incomeSlider, catchLiveActivity, ...remainingFeed] = catalogFeed.filter((_, index) => index !== recoveryIndex);
 const liveBoard = remainingFeed.find(card => attribute(card, 'data-title') === 'Catch Live Board');
 const sojaWebsite = remainingFeed.find(card => attribute(card, 'data-title') === 'Soja Website');
-const workFeed = [catchLiveActivity, sano, modelPicker, dot, ...remainingFeed.filter(card => card !== liveBoard && card !== sojaWebsite)];
+const workFeed = [catchLiveActivity, sano, liquidWaterSlider, dot, ...remainingFeed.filter(card => card !== liveBoard && card !== sojaWebsite)];
 const sailorfyIndex = workFeed.findIndex(card => attribute(card, 'data-title') === 'Sailorfy');
 const sailorfy = workFeed[sailorfyIndex];
-workFeed.splice(sailorfyIndex, 1, liquidWaterSlider, sailorfy, liveBoard, dotSplitScreen, liquidGlass, incomeSlider, chatHomeConcept, codexUsage, scrollControls, musicPlayer);
+workFeed.splice(sailorfyIndex, 1, modelPicker, sailorfy, liveBoard, dotSplitScreen, liquidGlass, incomeSlider, chatHomeConcept, codexUsage, scrollControls, musicPlayer);
 workFeed.push(catalogFeed[recoveryIndex], sojaWebsite, ...restoredFeed);
 
 const html = `<!doctype html>
@@ -158,7 +158,7 @@ const html = `<!doctype html>
   <script src="/story-glass.js?v=20261019-v22" defer></script>
   <link rel="stylesheet" href="/media-dialog.css?v=20261022-v1" />
   <link rel="stylesheet" href="/media-motion.css?v=20261105-escape" />
-  <link rel="stylesheet" href="/portfolio-pages.css?v=20261129-sano-native" />
+  <link rel="stylesheet" href="/portfolio-pages.css?v=20261129-sano-4x3" />
   <script src="/back-to-top.js?v=3" defer></script>
   <script src="/portfolio-nav.js?v=20261117-name-visibility" defer></script>
   <script src="/fluid-buttons.js?v=5" defer></script>
