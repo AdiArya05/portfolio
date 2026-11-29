@@ -3,9 +3,8 @@
   const spotify = clock?.querySelector('.island-spotify');
   if (!spotify) return;
 
-  const mobile = matchMedia('(max-width: 700px)');
+  const phone = matchMedia('(max-width: 700px), (hover: none) and (pointer: coarse) and (max-height: 700px)');
   const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
-  const mobileHeader = document.querySelector('.portfolio-identity, .explorations-header');
   const calLink = 'aditya-arya/design';
   const calOrigin = 'https://app.cal.com';
   const trigger = document.createElement('button');
@@ -23,7 +22,7 @@
   dialog.innerHTML = `
     <div class="availability-content">
       <header class="availability-header">
-        <h2 id="availability-title" tabindex="-1" autofocus><span class="availability-dot" aria-hidden="true"></span><span>Open for work<small>Discovery Call</small></span></h2>
+        <h2 id="availability-title" tabindex="-1" autofocus><span class="availability-dot" aria-hidden="true"></span>Open for work</h2>
         <a href="https://cal.com/${calLink}" target="_blank" rel="noopener">Open in Cal.com <span aria-hidden="true">↗</span></a>
         <button class="availability-close" type="button" aria-label="Close calendar">
           <svg viewBox="0 0 16 16" width="15" height="15" aria-hidden="true"><path d="m4 4 8 8m0-8-8 8" fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="1.6"/></svg>
@@ -43,18 +42,14 @@
   let closing = false;
   let calendar;
 
-  function placeTrigger() {
-    if (mobile.matches && mobileHeader) {
-      mobileHeader.classList.add('availability-mobile-host');
-      mobileHeader.append(trigger);
-    } else {
+  function updateTrigger() {
+    if (phone.matches) {
+      animation?.cancel();
+      close();
+      trigger.remove();
+    } else if (!trigger.isConnected) {
       spotify.before(trigger);
     }
-    updateCalendarLayout();
-  }
-
-  function updateCalendarLayout() {
-    calendar?.('ui', { layout: 'month_view', hideEventTypeDetails: mobile.matches });
   }
 
   function loadCalendar() {
@@ -117,11 +112,10 @@
       calLink,
       config: { layout: 'month_view', theme: 'dark' },
     });
-    updateCalendarLayout();
   }
 
   function animatePanel(from, opening) {
-    if (reducedMotion.matches) return;
+    if (phone.matches || reducedMotion.matches) return;
     animation?.cancel();
     const to = dialog.getBoundingClientRect();
     const scaleX = from.width / to.width;
@@ -185,6 +179,6 @@
     backdropPressed = false;
   });
 
-  placeTrigger();
-  mobile.addEventListener('change', placeTrigger);
+  updateTrigger();
+  phone.addEventListener('change', updateTrigger);
 })();

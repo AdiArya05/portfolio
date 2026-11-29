@@ -122,7 +122,6 @@ html:has(.availability-dialog[open]) { overflow: hidden; }
 }
 
 .availability-header h2:focus { outline: none; }
-.availability-header small { display: none; }
 
 .availability-header a {
   color: #c4c4c4;
@@ -185,35 +184,8 @@ html:has(.availability-dialog[open]) { overflow: hidden; }
 
 .availability-status[hidden] { display: none; }
 
-@media (max-width: 700px) {
-  .availability-mobile-host > .availability-trigger {
-    height: 34px;
-    margin-inline-start: auto;
-  }
-
-  .explorations-header.availability-mobile-host {
-    display: flex;
-    align-items: center;
-    gap: 12px;
-  }
-
-  .availability-dialog {
-    --availability-radius: 22px;
-    width: calc(100% - 16px);
-    height: calc(100dvh - max(16px, env(safe-area-inset-top)) - env(safe-area-inset-bottom));
-  }
-
-  .availability-header { gap: 9px; padding: 8px 9px 8px 12px; }
-  .availability-header h2 { gap: 6px; font-size: 14px; }
-  .availability-header small {
-    display: block;
-    margin-top: 2px;
-    color: #aaa;
-    font-size: 11px;
-    font-weight: 500;
-  }
-  .availability-close { position: relative; }
-  .availability-close::after { content: ""; position: absolute; inset: -5px; }
+@media (hover: none) and (pointer: coarse) and (max-height: 700px) {
+  :is(.index-toolbar, .reading-toolbar) .time-zones.clock-island { display: none; }
 }
 
 @media (prefers-reduced-motion: reduce) {
