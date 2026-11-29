@@ -36,7 +36,7 @@ let finishClose, closingCalls=0, resets=0;
 const events={},classes=new Set();
 const dialog={open:false,classList:{add:x=>classes.add(x),remove:x=>classes.delete(x),contains:x=>classes.has(x)},addEventListener:(name,fn)=>events[name]=fn,
  showModal(){this.open=true;},close(){this.open=false;events.close();}};
-const window={PortfolioMediaMotion:{create:()=>({open(){},close(done){finishClose=done;},reset(){resets++;}})}};
+const window={addEventListener(){},removeEventListener(){},PortfolioMediaMotion:{create:()=>({open(){},close(done){finishClose=done;},reset(){resets++;}})}};
 vm.runInNewContext(fs.readFileSync(new URL('media-dialog.js',dist),'utf8'),{window});
 const motion=window.PortfolioDialogMotion(dialog,()=>closingCalls++);
 motion.open();motion.close();motion.close();
@@ -51,7 +51,9 @@ const panelClasses=new Set();
 const panel={style:{},querySelector:()=>null,classList:{add:x=>panelClasses.add(x),remove:x=>panelClasses.delete(x)},
  getBoundingClientRect:()=>({left:200,top:80,width:800,height:600}),
  animate(frames,options){const animation={frames,options,cancelled:false,effect:{getComputedTiming:()=>({progress:animationProgress})},finished:new Promise(()=>{}),cancel(){this.cancelled=true;}};animations.push(animation);return animation;}};
+const cover={style:{},setAttribute(){},removed:false,remove(){this.removed=true;},getContext:()=>({drawImage(){}})};
 vm.runInNewContext(fs.readFileSync(new URL('media-motion.js',dist),'utf8'),{window,innerHeight:900,
+ document:{createElement:()=>cover},
  CSS:{supports:()=>squircle},
  matchMedia:()=>({matches:reduce}),getComputedStyle:element=>({borderRadius:'20px',transform:'none',objectFit:element===source?sourceFit:'contain',objectPosition:'20% 50%'}),
  setTimeout:fn=>{latestTimer=fn;return 1;},clearTimeout(){}});
@@ -140,6 +142,34 @@ assert.equal(seeks,1,'prepare the hidden video early and avoid seeking again on 
 assert.equal(source.style.visibility,'');
 smoothMorph.reset();
 assert(landing.cancelled);
+// A slow decoder uses the preview's last frame without keeping the dialog open.
+source.currentSrc='/media/model-picker.mp4';
+source.readyState=1;source.seeking=true;
+fittedVideo.readyState=2;fittedVideo.currentTime=9;fittedVideo.videoWidth=1920;fittedVideo.videoHeight=1080;
+const frameEvents=new Map();
+source.addEventListener=(event,listener)=>frameEvents.set(event,listener);
+source.removeEventListener=event=>frameEvents.delete(event);
+const thumbnailLayer={style:{visibility:''},append(frame){this.frame=frame;}};
+source.closest=selector=>selector==='.preview-open'?thumbnailLayer:null;
+smoothMorph.open(source);
+latestTimer();
+let delayedDismissals=0;
+smoothMorph.close(()=>delayedDismissals++);
+const docked=animations.at(-1);
+smoothMorph.prepareReturn();
+latestTimer();
+assert.equal(delayedDismissals,1);
+assert.equal(thumbnailLayer.frame,cover);
+assert.equal(cover.width,1280);
+assert.equal(cover.height,720);
+assert(!docked.cancelled);
+smoothMorph.reset();
+assert(docked.cancelled);
+assert(!cover.removed,'preserve the cover after native dialog cleanup');
+source.seeking=false;source.readyState=2;
+frameEvents.get('seeked')();
+assert(cover.removed);
+assert.equal(frameEvents.size,0);
 for (const route of ['work/catch/index.html','work/soja/index.html','work/index.html']) {
  const html=fs.readFileSync(new URL(route,dist),'utf8');
  const consumer=route !== 'work/index.html'?'/work/case-study.js':'/explorations/explorations.js';

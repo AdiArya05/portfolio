@@ -67,6 +67,61 @@
       }
       source = sourceLayer = null;
     };
+    const frameCovers = new WeakMap();
+    const coverPendingVideoFrame = () => {
+      const thumbnail = source;
+      if (thumbnail?.tagName !== 'VIDEO' || !thumbnail.currentSrc || sourceLayer === thumbnail) return;
+      frameCovers.get(thumbnail)?.();
+      const video = panel.querySelector('video:not([hidden])');
+      const ready = () => !thumbnail.seeking && thumbnail.readyState >= 2;
+      if (thumbnail.error || !(video?.readyState >= 2) || !video.videoWidth || ready()) return;
+      // Leave the paused preview frame on the tile until its own player can present it.
+      const frame = document.createElement('canvas');
+      frame.width = Math.min(video.videoWidth, 1280);
+      frame.height = Math.round(frame.width * video.videoHeight / video.videoWidth);
+      const context = frame.getContext('2d');
+      if (!context) return;
+      try { context.drawImage(video, 0, 0, frame.width, frame.height); } catch { return; }
+      const style = getComputedStyle(thumbnail);
+      frame.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;z-index:1;pointer-events:none';
+      frame.style.objectFit = style.objectFit;
+      frame.style.objectPosition = style.objectPosition;
+      frame.style.maskImage = style.maskImage;
+      frame.setAttribute('aria-hidden', 'true');
+      frame.setAttribute('data-preview-frame', '');
+      sourceLayer.append(frame);
+      let frameRequest;
+      const cleanup = () => {
+        if (frameCovers.get(thumbnail) !== cleanup) return;
+        if (frameRequest !== undefined) thumbnail.cancelVideoFrameCallback(frameRequest);
+        thumbnail.removeEventListener('seeked', onSeeked);
+        thumbnail.removeEventListener('loadeddata', onSeeked);
+        thumbnail.removeEventListener('emptied', cleanup);
+        thumbnail.removeEventListener('error', cleanup);
+        window.removeEventListener('portfolio-work-leave', cleanup);
+        window.removeEventListener('pagehide', cleanup);
+        frame.remove();
+        frameCovers.delete(thumbnail);
+      };
+      const onSeeked = () => { if (ready()) cleanup(); };
+      frameCovers.set(thumbnail, cleanup);
+      thumbnail.addEventListener('emptied', cleanup);
+      thumbnail.addEventListener('error', cleanup);
+      window.addEventListener('portfolio-work-leave', cleanup);
+      window.addEventListener('pagehide', cleanup);
+      if (thumbnail.requestVideoFrameCallback) {
+        const checkFrame = (_, metadata) => {
+          if (frameCovers.get(thumbnail) !== cleanup) return;
+          frameRequest = undefined;
+          if (ready() && Math.abs(metadata.mediaTime - thumbnail.currentTime) < .1) cleanup();
+          else frameRequest = thumbnail.requestVideoFrameCallback(checkFrame);
+        };
+        frameRequest = thumbnail.requestVideoFrameCallback(checkFrame);
+      } else {
+        thumbnail.addEventListener('seeked', onSeeked);
+        thumbnail.addEventListener('loadeddata', onSeeked);
+      }
+    };
     const stop = () => {
       generation++;
       clearTimeout(timer);
@@ -129,6 +184,7 @@
           generation++;
           clearTimeout(timer);
           onFinish = null;
+          coverPendingVideoFrame();
           complete?.();
           return;
         }
