@@ -13,13 +13,15 @@
   trigger.setAttribute('aria-haspopup', 'dialog');
   trigger.setAttribute('aria-controls', 'work-availability');
   trigger.setAttribute('aria-expanded', 'false');
-  trigger.innerHTML = '<span class="availability-dot" aria-hidden="true"></span>2 slots open';
+  const pillFace = '<span class="availability-dot" aria-hidden="true"></span>2 slots open';
+  trigger.innerHTML = pillFace;
 
   const dialog = document.createElement('dialog');
   dialog.id = 'work-availability';
   dialog.className = 'availability-dialog';
   dialog.setAttribute('aria-labelledby', 'availability-title');
   dialog.innerHTML = `
+    <div class="availability-face" aria-hidden="true">${pillFace}</div>
     <div class="availability-content">
       <header class="availability-header">
         <h2 id="availability-title" tabindex="-1" autofocus><span class="availability-dot" aria-hidden="true"></span>Open for work</h2>
@@ -38,15 +40,18 @@
   const closeButton = dialog.querySelector('.availability-close');
   const calendarStatus = dialog.querySelector('.availability-status');
   const calendarHost = dialog.querySelector('.availability-embed');
-  let animation;
+  const islandStyle = getComputedStyle(clock);
+  for (const property of ['--island-duration', '--island-ease']) {
+    dialog.style.setProperty(property, islandStyle.getPropertyValue(property).trim());
+  }
+  let closeTimer;
   let closing = false;
   let calendar;
 
   function updateTrigger() {
     clock.hidden = phone.matches;
     if (phone.matches) {
-      animation?.cancel();
-      close();
+      if (dialog.open) finishClosing();
       trigger.remove();
     } else if (!trigger.isConnected) {
       spotify.before(trigger);
@@ -115,69 +120,56 @@
     });
   }
 
-  function animatePanel(from, opening) {
-    if (phone.matches || reducedMotion.matches) return;
-    animation?.cancel();
-    const to = dialog.getBoundingClientRect();
-    const scaleX = from.width / to.width;
-    const scaleY = from.height / to.height;
-    const radius = from.height / 2;
-    const pill = {
-      transform: `translate(${from.left - to.left}px, ${from.top - to.top}px) scale(${scaleX}, ${scaleY})`,
-      borderRadius: `${radius / scaleX}px / ${radius / scaleY}px`,
-    };
-    const panel = { transform: 'none', borderRadius: 'var(--availability-radius)' };
-    animation = dialog.animate(opening ? [pill, panel] : [panel, pill], {
-      duration: opening ? 420 : 340,
-      easing: opening ? 'cubic-bezier(.2, .84, .25, 1)' : 'cubic-bezier(.45, 0, .18, 1)',
-      fill: 'both',
-    });
-    return animation;
+  function updateCompactBounds(bounds) {
+    dialog.style.setProperty('--availability-compact-width', `${bounds.width}px`);
+    dialog.style.setProperty('--availability-compact-height', `${bounds.height}px`);
+    dialog.style.setProperty('--availability-compact-inset', `${document.documentElement.clientWidth - bounds.right}px`);
   }
 
   trigger.addEventListener('click', () => {
     if (dialog.open) return;
     const from = trigger.getBoundingClientRect();
     const top = Math.max(16, Math.min(from.top, innerHeight - 280));
-    const inset = Math.max(16, innerWidth - clock.getBoundingClientRect().right);
+    const inset = Math.max(16, document.documentElement.clientWidth - clock.getBoundingClientRect().right);
+    updateCompactBounds(from);
     dialog.style.setProperty('--availability-top', `${top}px`);
     dialog.style.setProperty('--availability-inset', `${inset}px`);
     trigger.setAttribute('aria-expanded', 'true');
     dialog.showModal();
-    const opening = animatePanel(from, true);
+    dialog.getBoundingClientRect();
     requestAnimationFrame(() => {
       if (!dialog.open || closing) return;
       dialog.classList.add('is-revealed');
       dialogTitle.focus({ preventScroll: true });
     });
-    opening?.finished.then(() => opening.cancel(), () => {});
     loadCalendar();
   });
 
-  async function close() {
-    if (closing || !dialog.open) return;
-    closing = true;
+  function finishClosing() {
+    clearTimeout(closeTimer);
     dialog.classList.remove('is-revealed');
-    let motion = animation;
-    if (motion?.playState === 'running') {
-      motion.reverse();
-    } else {
-      motion = animatePanel(trigger.getBoundingClientRect(), false);
-    }
-    if (motion) {
-      // WebKit can suspend animation completion while a window is in the background.
-      await Promise.race([
-        motion.finished.catch(() => {}),
-        new Promise(resolve => setTimeout(resolve, 460)),
-      ]);
-    }
-    animation?.cancel();
     dialog.close();
     trigger.setAttribute('aria-expanded', 'false');
-    trigger.focus({ preventScroll: true });
+    if (!phone.matches) trigger.focus({ preventScroll: true });
     closing = false;
   }
 
+  function close() {
+    if (closing || !dialog.open) return;
+    closing = true;
+    if (phone.matches || reducedMotion.matches) {
+      finishClosing();
+      return;
+    }
+    updateCompactBounds(trigger.getBoundingClientRect());
+    dialog.classList.remove('is-revealed');
+    // A hidden window can suspend transition events.
+    closeTimer = setTimeout(finishClosing, 490);
+  }
+
+  dialog.addEventListener('transitionend', event => {
+    if (closing && event.target === dialog && event.propertyName === 'width') finishClosing();
+  });
   closeButton.addEventListener('click', close);
   dialog.addEventListener('cancel', event => {
     event.preventDefault();
