@@ -13,7 +13,6 @@
     if (phone.matches && viewer.open) dialogMotion.close();
   }
   let opener, priorFocus;
-  let pointerDismissal = false;
   let previewRequest = 0;
   let playbackFrame = 0;
   function stopPreview() {
@@ -22,6 +21,7 @@
     video.pause();
   }
   const dialogMotion = window.PortfolioDialogMotion(viewer, () => {
+    opener?.setAttribute('data-preview-return-focus', '');
     stopPreview();
     sound('close');
   });
@@ -32,9 +32,9 @@
   phone.addEventListener('change', updatePhonePreviews);
   updatePhonePreviews();
   previews.forEach(button => {
-    const clearPointerFocus = () => button.removeAttribute('data-preview-pointer-focus');
-    button.addEventListener('blur', clearPointerFocus);
-    button.addEventListener('keydown', clearPointerFocus);
+    const clearReturnFocus = () => button.removeAttribute('data-preview-return-focus');
+    button.addEventListener('blur', clearReturnFocus);
+    button.addEventListener('keydown', clearReturnFocus);
     button.addEventListener('click', () => {
       if (phone.matches || viewer.open) return;
       const piece = button.closest('.exploration');
@@ -42,7 +42,6 @@
       const motion = media.tagName === 'VIDEO';
       opener = button;
       priorFocus = document.activeElement;
-      pointerDismissal = false;
       const request = ++previewRequest;
       const isCurrent = () => request === previewRequest && viewer.open;
       const width = (motion ? media.videoWidth : media.naturalWidth) || Number(media.getAttribute('width'));
@@ -81,17 +80,10 @@
       sound('open');
     });
   });
-  function dismissPreview(event) {
-    if ((event.detail > 0 || event.pointerType) && !viewer.classList.contains('is-closing')) {
-      pointerDismissal = true;
-      opener?.setAttribute('data-preview-pointer-focus', '');
-    }
-    dialogMotion.close();
-  }
-  viewer.querySelector('.modal-close').addEventListener('click', dismissPreview);
+  viewer.querySelector('.modal-close').addEventListener('click', dialogMotion.close);
   viewer.addEventListener('click', event => { if (event.target === viewer) {
     const box = viewer.getBoundingClientRect();
-    if (event.clientX < box.left || event.clientX > box.right || event.clientY < box.top || event.clientY > box.bottom) dismissPreview(event);
+    if (event.clientX < box.left || event.clientX > box.right || event.clientY < box.top || event.clientY > box.bottom) dialogMotion.close();
   } });
   viewer.addEventListener('close', () => {
     stopPreview();
@@ -102,7 +94,7 @@
     // Native dialog focus may already have been restored or moved by the user.
     const restoreFocus = active !== opener && (active === priorFocus || active === document.body || viewer.contains(active));
     if (opener) {
-      opener.toggleAttribute('data-preview-pointer-focus', pointerDismissal && (active === opener || restoreFocus));
+      opener.toggleAttribute('data-preview-return-focus', active === opener || restoreFocus);
       if (restoreFocus) opener.focus({preventScroll:true});
     }
   });
