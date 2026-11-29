@@ -60,8 +60,22 @@ const catalogFeed = phoneCards.map((card, index) => {
       </article>`;
 });
 
+const sanoImage = '/media/sano-7680.webp';
 const extraMedia = [
-  ['ChatGPT Home Concept', '/media/chatgpt-home-concept-3840.webp', 'https://x.com/adiarya05/status/2123719176288374971?a=tBvr7WMoqc8e53GH3nY&amp;s=20', 'ChatGPT home interface concept with a blue gradient, translucent controls, and Ready when you are on a neutral gray background'],
+  [
+    'Sano',
+    sanoImage,
+    sanoImage,
+    'White Sano wordmark over a painted sunset framed by a stone arcade',
+    '/media/sano-768.webp 768w, /media/sano-1280.webp 1280w, /media/sano-1920.webp 1920w',
+  ],
+  [
+    'ChatGPT Home Concept',
+    '/media/chatgpt-home-concept-3840.webp',
+    'https://x.com/adiarya05/status/2123719176288374971?a=tBvr7WMoqc8e53GH3nY&amp;s=20',
+    'ChatGPT home interface concept with a blue gradient, translucent controls, and Ready when you are on a neutral gray background',
+    '/media/chatgpt-home-concept-960.webp 960w, /media/chatgpt-home-concept-1920.webp 1920w, /media/chatgpt-home-concept-3840.webp 3840w',
+  ],
   ['Scroll Controls', '/media/scroll-controls.webp', `${portfolioSource}/media/scroll-controls.webp`, 'Orange Back to top and clear glass Scroll down buttons on a gray background'],
   ['Codex Usage Menu Bar', '/media/codex-usage-menu-bar.webp', 'https://github.com/AdiArya05/codex-usage-menu-bar', 'Codex Usage in the macOS menu bar, showing weekly usage and reset credits in a glass popover'],
 ];
@@ -72,10 +86,10 @@ const restoredMedia = [
   ['Soja Recovery Overview', '/work/soja/media/final-overview.webp', sojaSite, 'Soja’s daily recovery timeline with scheduled wake-up, bright light and first meal times'],
   ['Soja Welcome Screen', '/work/soja/media/final-welcome.webp', sojaSite, 'Soja’s welcome screen with the sleep tagline and sign-in options'],
 ];
-const stillTile = async ([title, src, href, alt]) => {
+const stillTile = async ([title, src, href, alt, srcset]) => {
   const {width, height} = await sharp(path.join(dist, src)).metadata();
-  const responsive = title === 'ChatGPT Home Concept'
-    ? ' srcset="/media/chatgpt-home-concept-960.webp 960w, /media/chatgpt-home-concept-1920.webp 1920w, /media/chatgpt-home-concept-3840.webp 3840w" sizes="(max-width: 700px) 100vw, 600px"'
+  const responsive = srcset
+    ? ` srcset="${srcset}" sizes="(max-width: 700px) 100vw, 600px"`
     : '';
   const image = `<img class="card-media" src="${src}" width="${width}" height="${height}" alt="${alt}" loading="lazy" decoding="async"${responsive}>`;
   return `<article class="exploration" data-title="${title}">
@@ -87,7 +101,7 @@ const extraFeed = await Promise.all(extraMedia.map(stillTile));
 const restoredFeed = await Promise.all(restoredMedia.map(stillTile));
 
 const recoveryIndex = phoneCards.findIndex(card => attribute(card, 'data-title') === 'Soja Recovery');
-const [chatHomeConcept, scrollControls, codexUsage] = extraFeed;
+const [sano, chatHomeConcept, scrollControls, codexUsage] = extraFeed;
 const landscapeMotionTile = (title, poster, source, href, width = 3840, height = 2880) => {
   const compatibility = title === 'Liquid Glass Water Slider' ? ' data-fallback-src="/media/liquid-glass-water-slider-updated-4k60.mp4" data-codec="hvc1"' : '';
   const video = `<video${compatibility} class="card-media" width="${width}" height="${height}" poster="${poster}" data-src="${source}" data-name="${title}" preload="none" muted loop playsinline disablepictureinpicture tabindex="-1" aria-hidden="true"></video>`;
@@ -103,19 +117,19 @@ const liquidGlass = landscapeMotionTile(
   '/media/liquid-glass-button-interaction-4k60.mp4?v=matched-background',
   'https://x.com/adiarya05/status/2122124177226481913',
 );
-const [worldClock, musicPlayer] = [
-  ['World Clock', 'world-clock-motion', portfolioRepo],
-  ['Music Player', 'spotify-player-motion', `${portfolioSource}/world-times.js`],
-].map(([title, filename, href]) =>
-  landscapeMotionTile(title, `/media/${filename}-4k.webp`, `/media/${filename}.mp4?v=4k-stream`, href)
+const musicPlayer = landscapeMotionTile(
+  'Music Player',
+  '/media/spotify-player-motion-4k.webp',
+  '/media/spotify-player-motion.mp4?v=4k-stream',
+  `${portfolioSource}/world-times.js`,
 );
 const [incomeSlider, ...remainingFeed] = catalogFeed.filter((_, index) => index !== recoveryIndex);
 const liveBoard = remainingFeed.find(card => attribute(card, 'data-title') === 'Catch Live Board');
 const sojaWebsite = remainingFeed.find(card => attribute(card, 'data-title') === 'Soja Website');
-const workFeed = [dot, ...remainingFeed.filter(card => card !== liveBoard && card !== sojaWebsite)];
+const workFeed = [dot, sano, ...remainingFeed.filter(card => card !== liveBoard && card !== sojaWebsite)];
 const sailorfyIndex = workFeed.findIndex(card => attribute(card, 'data-title') === 'Sailorfy');
 const sailorfy = workFeed[sailorfyIndex];
-workFeed.splice(sailorfyIndex, 1, worldClock, modelPicker, liquidWaterSlider, sailorfy, liveBoard, dotSplitScreen, liquidGlass, incomeSlider, chatHomeConcept, codexUsage, scrollControls, musicPlayer);
+workFeed.splice(sailorfyIndex, 1, modelPicker, liquidWaterSlider, sailorfy, liveBoard, dotSplitScreen, liquidGlass, incomeSlider, chatHomeConcept, codexUsage, scrollControls, musicPlayer);
 workFeed.push(catalogFeed[recoveryIndex], sojaWebsite, ...restoredFeed);
 
 const html = `<!doctype html>
@@ -145,7 +159,7 @@ const html = `<!doctype html>
   <script src="/story-glass.js?v=20261019-v22" defer></script>
   <link rel="stylesheet" href="/media-dialog.css?v=20261022-v1" />
   <link rel="stylesheet" href="/media-motion.css?v=20261105-escape" />
-  <link rel="stylesheet" href="/portfolio-pages.css?v=20261126-soja-tile" />
+  <link rel="stylesheet" href="/portfolio-pages.css?v=20261129-sano" />
   <script src="/back-to-top.js?v=3" defer></script>
   <script src="/portfolio-nav.js?v=20261117-name-visibility" defer></script>
   <script src="/fluid-buttons.js?v=5" defer></script>
