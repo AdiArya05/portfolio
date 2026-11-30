@@ -61,6 +61,7 @@ const catalogFeed = phoneCards.map((card, index) => {
 });
 
 const sanoImage = '/media/sano-4x3-7680.webp';
+const sanoWebsite = '/media/sano-web-design-7680.webp';
 const extraMedia = [
   [
     'Sano',
@@ -68,6 +69,14 @@ const extraMedia = [
     sanoImage,
     'White Sano wordmark over a painted sunset framed by a stone arcade',
     '/media/sano-4x3-768.webp 768w, /media/sano-4x3-1280.webp 1280w, /media/sano-4x3-1920.webp 1920w',
+  ],
+  [
+    'Web Design for Sano',
+    '/media/sano-web-design-3072.webp',
+    sanoWebsite,
+    'Sano website design with a Golden Gate Bridge hero and an introduction to sourced product facts',
+    '/media/sano-web-design-768.webp 768w, /media/sano-web-design-1280.webp 1280w, /media/sano-web-design-1920.webp 1920w',
+    true,
   ],
   [
     'ChatGPT Home Concept',
@@ -86,12 +95,13 @@ const restoredMedia = [
   ['Soja Recovery Overview', '/work/soja/media/final-overview.webp', sojaSite, 'Soja’s daily recovery timeline with scheduled wake-up, bright light and first meal times'],
   ['Soja Welcome Screen', '/work/soja/media/final-welcome.webp', sojaSite, 'Soja’s welcome screen with the sleep tagline and sign-in options'],
 ];
-const stillTile = async ([title, src, href, alt, srcset]) => {
+const stillTile = async ([title, src, href, alt, srcset, cropToTop]) => {
   const {width, height} = await sharp(path.join(dist, src)).metadata();
   const responsive = srcset
     ? ` srcset="${srcset}" sizes="(max-width: 700px) 100vw, 600px"`
     : '';
-  const image = `<img class="card-media" src="${src}" width="${width}" height="${height}" alt="${alt}" loading="lazy" decoding="async"${responsive}>`;
+  const position = cropToTop ? ' style="object-fit:cover;object-position:50% 0%"' : '';
+  const image = `<img class="card-media" src="${src}" width="${width}" height="${height}" alt="${alt}" loading="lazy" decoding="async"${responsive}${position}>`;
   return `<article class="exploration" data-title="${title}">
     <button class="preview-open" type="button" aria-haspopup="dialog" aria-label="Open ${title} preview">${image}</button>
     ${caption(title, href)}
@@ -101,7 +111,7 @@ const extraFeed = await Promise.all(extraMedia.map(stillTile));
 const restoredFeed = await Promise.all(restoredMedia.map(stillTile));
 
 const recoveryIndex = phoneCards.findIndex(card => attribute(card, 'data-title') === 'Soja Recovery');
-const [sano, chatHomeConcept, scrollControls, codexUsage] = extraFeed;
+const [sano, sanoWebDesign, chatHomeConcept, scrollControls, codexUsage] = extraFeed;
 const landscapeMotionTile = (title, poster, source, href, width = 3840, height = 2880) => {
   const compatibility = title === 'Liquid Glass Water Slider' ? ' data-fallback-src="/media/liquid-glass-water-slider-updated-4k60.mp4" data-codec="hvc1"' : '';
   const video = `<video${compatibility} class="card-media" width="${width}" height="${height}" poster="${poster}" data-src="${source}" data-name="${title}" preload="none" muted loop playsinline disablepictureinpicture tabindex="-1" aria-hidden="true"></video>`;
@@ -126,7 +136,7 @@ const musicPlayer = landscapeMotionTile(
 const [incomeSlider, catchLiveActivity, ...remainingFeed] = catalogFeed.filter((_, index) => index !== recoveryIndex);
 const liveBoard = remainingFeed.find(card => attribute(card, 'data-title') === 'Catch Live Board');
 const sojaWebsite = remainingFeed.find(card => attribute(card, 'data-title') === 'Soja Website');
-const workFeed = [catchLiveActivity, sano, liquidWaterSlider, dot, ...remainingFeed.filter(card => card !== liveBoard && card !== sojaWebsite)];
+const workFeed = [catchLiveActivity, sano, sanoWebDesign, liquidWaterSlider, dot, ...remainingFeed.filter(card => card !== liveBoard && card !== sojaWebsite)];
 const sailorfyIndex = workFeed.findIndex(card => attribute(card, 'data-title') === 'Sailorfy');
 const sailorfy = workFeed[sailorfyIndex];
 workFeed.splice(sailorfyIndex, 1, modelPicker, sailorfy, liveBoard, dotSplitScreen, liquidGlass, incomeSlider, chatHomeConcept, codexUsage, scrollControls, musicPlayer);
@@ -153,14 +163,14 @@ const html = `<!doctype html>
   <script src="/media-sounds.js?v=20261021-v28" defer></script>
   <script src="/interface-sounds.js?v=20261022-v28" defer></script>
   <script src="/world-times.js?v=20261129-availability" defer></script>
-  <script src="/work-availability.js?v=20261130-booking-details" defer></script>
+  <script src="/work-availability.js?v=20261130-island-design" defer></script>
   <script src="/explorations/explorations.js?v=20261129-preview-return-ring" defer></script>
   <script src="/motion-gallery.js?v=20261129-work-media" defer></script>
   <script src="/story-glass.js?v=20261019-v22" defer></script>
   <link rel="stylesheet" href="/media-dialog.css?v=20261022-v1" />
   <link rel="stylesheet" href="/media-motion.css?v=20261129-work-spring-handoff" />
   <link rel="stylesheet" href="/portfolio-pages.css?v=20261129-preview-return-ring" />
-  <link rel="stylesheet" href="/work-availability.css?v=20261130-booking-details" />
+  <link rel="stylesheet" href="/work-availability.css?v=20261130-island-design" />
   <script src="/back-to-top.js?v=3" defer></script>
   <script src="/portfolio-nav.js?v=20261117-name-visibility" defer></script>
   <script src="/fluid-buttons.js?v=5" defer></script>

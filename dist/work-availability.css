@@ -86,7 +86,7 @@
   overflow: clip;
   border: 0;
   border-radius: calc(var(--availability-compact-height) / 2);
-  background: #0a0a0b;
+  background: #000;
   color: #f5f5f5;
   color-scheme: dark;
   box-shadow: 0 2px 5px #0002;
@@ -104,7 +104,7 @@
   width: var(--availability-width);
   height: var(--availability-height);
   border-radius: 29px;
-  box-shadow: inset 0 0 0 1px #fff1, 0 12px 32px #0003;
+  box-shadow: 0 12px 32px #0003;
 }
 
 .availability-face {
@@ -124,6 +124,7 @@
 
 .availability-content {
   position: absolute;
+  container-type: inline-size;
   inset: 0 0 auto auto;
   width: var(--availability-width);
   height: var(--availability-height);
@@ -142,6 +143,8 @@
 
 .availability-step {
   --booking-row: 35px;
+  --booking-accent: #83e6ad;
+  --booking-surface: #19191b;
   box-sizing: border-box;
   display: grid;
   grid-template-rows: 25px minmax(0, 1fr);
@@ -192,12 +195,63 @@
   white-space: nowrap;
 }
 
+.availability-heading > .availability-calendar-icon {
+  position: relative;
+  display: grid;
+  place-items: center;
+  flex: 0 0 23px;
+  height: 23px;
+  margin: 0;
+  border-radius: 8px;
+  background: #10251a;
+  color: var(--booking-accent);
+}
+
+.availability-calendar-icon::before {
+  content: "";
+  width: 10px;
+  height: 8px;
+  border: 1px solid currentColor;
+  border-radius: 3px;
+}
+
+.availability-calendar-icon::after {
+  content: "";
+  position: absolute;
+  inset: 10px 7px auto;
+  border-top: 1px solid currentColor;
+}
+
+.availability-heading > .availability-progress {
+  display: inline-flex;
+  align-items: center;
+  flex: none;
+  gap: 3px;
+  margin: 0 0 0 3px;
+}
+
+.availability-progress i {
+  display: block;
+  width: 10px;
+  height: 3px;
+  border-radius: 999px;
+  background: #333338;
+}
+
+.availability-progress i:first-child,
+.availability-progress:is([data-progress="2"], [data-progress="3"]) i:nth-child(2),
+.availability-progress[data-progress="3"] i:last-child { background: var(--booking-accent); }
+
+@container (max-width: 355px) {
+  .availability-heading > .availability-progress { display: none; }
+}
+
 .availability-step :is(button, input) {
   min-width: 0;
   box-sizing: border-box;
   border: 0;
   border-radius: 10px;
-  background: #222224;
+  background: var(--booking-surface);
   box-shadow: inset 0 0 0 1px #fff0;
   color: inherit;
   font: inherit;
@@ -208,12 +262,12 @@
   transition: background-color 150ms ease, box-shadow 150ms ease, scale 160ms ease-out;
 }
 .availability-step button:hover:not(:disabled) {
-  background: #303034;
+  background: #26262a;
   box-shadow: inset 0 0 0 1px #fff1;
 }
 .availability-step button:active:not(:disabled) { scale: .96; }
 .availability-step button:disabled { opacity: .35; cursor: default; }
-.availability-step :is(button, input):focus-visible { outline: 2px solid #4bdd82; outline-offset: -2px; }
+.availability-step :is(button, input):focus-visible { outline: 2px solid var(--booking-accent); outline-offset: -2px; }
 
 .availability-paging {
   display: flex;
@@ -222,6 +276,8 @@
   border-radius: 999px;
   background: #19191b;
 }
+.availability-paging[hidden] { display: none; }
+
 .availability-step .availability-arrow {
   flex: none;
   width: 23px;
@@ -274,8 +330,14 @@
   gap: 4px;
   padding: 5px;
   border-radius: 14px;
-  background: linear-gradient(155deg, #29292d, #1c1c1f);
+  background: var(--booking-surface);
   box-shadow: inset 0 0 0 1px #fff1;
+}
+
+.availability-choices button[aria-pressed="true"] {
+  background: #11291c;
+  color: var(--booking-accent);
+  box-shadow: inset 0 0 0 1px #83e6ad44;
 }
 
 .availability-choices span { color: #b2b2b9; font-size: 11px; }
@@ -285,7 +347,7 @@
 .availability-details .availability-heading > h2 { font-size: 16px; }
 
 .availability-details .availability-arrow {
-  background: #242427;
+  background: var(--booking-surface);
   box-shadow: inset 0 0 0 1px #fff1;
 }
 
@@ -295,7 +357,7 @@
   gap: 7px;
   padding: 4px 8px;
   border-radius: 999px;
-  background: #202023;
+  background: #16161a;
   color: #c4c4cc;
   box-shadow: inset 0 0 0 1px #fff1;
   font-variant-numeric: tabular-nums;
@@ -304,7 +366,7 @@
 .availability-selection time {
   padding-inline-start: 7px;
   border-inline-start: 1px solid #fff2;
-  color: #f2f2f7;
+  color: var(--booking-accent);
   font-weight: 650;
 }
 
@@ -327,7 +389,7 @@
   min-height: 0;
   padding: 3px 10px;
   border-radius: 13px;
-  background: linear-gradient(180deg, #252528, #1d1d20);
+  background: var(--booking-surface);
   box-shadow: inset 0 0 0 1px #fff1;
   cursor: text;
   transition: background-color 150ms ease, box-shadow 150ms ease;
@@ -364,7 +426,7 @@
 .availability-field:hover { box-shadow: inset 0 0 0 1px #fff3; }
 .availability-field:focus-within {
   background: #27272b;
-  box-shadow: inset 0 0 0 1px #c6d6ffcc, 0 0 0 2px #b7c8ff24;
+  box-shadow: inset 0 0 0 1px #83e6adbb, 0 0 0 2px #83e6ad20;
 }
 .availability-field:has(input[aria-invalid="true"]) { box-shadow: inset 0 0 0 1px #ffa095aa; }
 
@@ -375,16 +437,16 @@
   gap: 8px;
   padding: 0 11px;
   border-radius: 13px;
-  background: linear-gradient(180deg, #fff, #e5e5ed);
-  color: #17171b;
+  background: #13432a;
+  color: #acfac9;
   font-size: 13px;
   font-weight: 650;
 }
 
 .availability-fields .availability-confirm span[aria-hidden] { font-size: 16px; }
 .availability-fields .availability-confirm:hover:not(:disabled) {
-  background: #fff;
-  box-shadow: inset 0 0 0 1px #fff9, 0 2px 8px #0003;
+  background: #1a5736;
+  box-shadow: inset 0 0 0 1px #83e6ad4a;
 }
 
 .availability-dialog.is-tight .availability-field {
@@ -414,7 +476,7 @@
   position: absolute;
   right: 14px;
   top: 13px;
-  background: #0a0a0a;
+  background: #000;
 }
 
 .availability-feedback p, .availability-result p { margin: 0; }

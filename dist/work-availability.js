@@ -24,6 +24,7 @@
   const pillFace = '<span class="availability-dot" aria-hidden="true"></span>2 slots open';
   trigger.innerHTML = pillFace;
 
+  const stepProgress = step => `<span class="availability-progress" role="img" aria-label="Step ${step} of 3" data-progress="${step}"><i></i><i></i><i></i></span>`;
   const dialog = document.createElement('dialog');
   dialog.id = 'work-availability';
   dialog.className = 'availability-dialog';
@@ -33,7 +34,8 @@
     <div class="availability-content" tabindex="-1">
       <div class="availability-step" data-booking-step="dates">
         <div class="availability-heading">
-          <h2>Choose a date</h2><span>30 min · Google Meet</span>
+          <span class="availability-calendar-icon" aria-hidden="true"></span>
+          <h2>Choose a date</h2>${stepProgress(1)}<span>30 min · Google Meet</span>
         </div>
         <div class="availability-choices" aria-label="Next available dates"></div>
         <div class="availability-feedback">
@@ -43,7 +45,7 @@
       <div class="availability-step" data-booking-step="times" hidden>
         <div class="availability-heading">
           <button class="availability-arrow" type="button" data-back="dates" aria-label="Back to dates">‹</button>
-          <h2></h2>
+          <h2></h2>${stepProgress(2)}
           <span class="availability-zone"></span>
           <div class="availability-paging">
             <button class="availability-arrow" type="button" data-page="-1" aria-label="Previous times">‹</button>
@@ -55,7 +57,7 @@
       <form class="availability-step availability-details" data-booking-step="details" novalidate hidden>
         <div class="availability-heading">
           <button class="availability-arrow" type="button" data-back="times" aria-label="Back to times">‹</button>
-          <h2>Your details</h2>
+          <h2>Your details</h2>${stepProgress(3)}
           <span class="availability-selection"><span></span> <time></time></span>
           <span class="availability-details-status" id="availability-details-status" role="status"></span>
         </div>
@@ -128,7 +130,8 @@
   function showStep(step, focus = true) {
     for (const panel of [datesStep, timesStep, detailsStep, resultStep]) panel.hidden = panel !== step;
     if (focus && dialog.open && !closing) {
-      const control = step.querySelector('input') || step.querySelector('button:not([hidden]):not([disabled])');
+      const control = step.querySelector('input, .availability-choices button[aria-pressed="true"]')
+        || step.querySelector('.availability-choices button, button:not([hidden]):not([disabled])');
       (control || calendarContent).focus({ preventScroll: true });
     }
   }
@@ -169,14 +172,20 @@
         const button = document.createElement('button');
         button.type = 'button';
         button.setAttribute('aria-label', fullDate.format(date));
+        button.setAttribute('aria-pressed', 'false');
         const weekday = document.createElement('span');
         weekday.textContent = dayName.format(date);
         const label = document.createElement('strong');
         label.textContent = shortDate.format(date);
         button.append(weekday, label);
         button.addEventListener('click', () => {
+          datesGrid.querySelector('[aria-pressed="true"]')?.setAttribute('aria-pressed', 'false');
+          button.setAttribute('aria-pressed', 'true');
+          if (selectedDay !== day) {
+            selectedTime = undefined;
+            timesPage = 0;
+          }
           selectedDay = day;
-          timesPage = 0;
           renderTimes();
           showStep(timesStep);
         });
@@ -200,7 +209,10 @@
       const button = document.createElement('button');
       button.type = 'button';
       button.textContent = timeFormat.format(slot);
+      button.setAttribute('aria-pressed', String(selectedTime?.getTime() === slot.getTime()));
       button.addEventListener('click', () => {
+        timesGrid.querySelector('[aria-pressed="true"]')?.setAttribute('aria-pressed', 'false');
+        button.setAttribute('aria-pressed', 'true');
         selectedTime = slot;
         selectionDate.textContent = shortDate.format(slot);
         selectionTime.textContent = timeFormat.format(slot);
@@ -212,6 +224,7 @@
     }
     previousTimes.disabled = timesPage === 0;
     nextTimes.disabled = offset + pageSize >= selectedDay.length;
+    nextTimes.parentElement.hidden = previousTimes.disabled && nextTimes.disabled;
   }
 
   feedback.querySelector('button').addEventListener('click', loadDates);
