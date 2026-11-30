@@ -64,8 +64,9 @@
 
 .availability-toolbar { position: relative; }
 
-.availability-toolbar:has(.availability-dialog[open]) .clock-island {
+.availability-toolbar:has(.availability-dialog[open]) .clock-island :is(.island-spotify, .time-zone-toggle, .time-zone-dropdown) {
   visibility: hidden;
+  opacity: 0;
   pointer-events: none;
 }
 
