@@ -66,7 +66,7 @@ const catalogFeed = phoneCards.map((card, index) => {
 
 const sanoImage = '/media/sano-4x3-7680.webp';
 const sanoWebsite = '/media/sano-web-design-hero-2560.webp';
-const daymarkImage = '/media/daymark-7680.webp';
+const daymarkImage = '/media/daymark-4x3-7680.webp';
 const extraMedia = [
   [
     'Sano',
@@ -88,8 +88,7 @@ const extraMedia = [
     daymarkImage,
     null,
     'White Daymark wordmark over an illustrated sunset landscape with cypress trees',
-    '/media/daymark-768.webp 768w, /media/daymark-1280.webp 1280w, /media/daymark-1920.webp 1920w',
-    '8/5',
+    '/media/daymark-4x3-768.webp 768w, /media/daymark-4x3-1280.webp 1280w, /media/daymark-4x3-1920.webp 1920w',
   ],
   [
     'ChatGPT Home Concept',

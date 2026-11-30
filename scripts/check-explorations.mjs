@@ -120,8 +120,8 @@ for (const piece of pieces) {
     assert.equal(Number(image.match(/width="(\d+)"/)[1]),metadata.width);
     assert.equal(Number(image.match(/height="(\d+)"/)[1]),metadata.height);
     if (['Sano', 'Daymark'].includes(title(piece))) {
-      assert.deepEqual([metadata.width, metadata.height], [7680, title(piece) === 'Sano' ? 5760 : 4800]);
-      if (title(piece) === 'Daymark') assert(piece.includes('style="aspect-ratio:8/5"'), 'Keep the full Daymark composition visible');
+      assert.deepEqual([metadata.width, metadata.height], [7680, 5760]);
+      if (title(piece) === 'Daymark') assert(!piece.includes('style="aspect-ratio:'), 'Use the same gallery frame for Daymark and Catch Live Activity');
       const variants = image.match(/srcset="([^"]+)"/)[1].split(', ');
       for (const variant of variants) {
         const [src, descriptor] = variant.split(' ');
