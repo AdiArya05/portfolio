@@ -120,12 +120,13 @@ const buttonHandlers = new Map();
 const classes = new Set();
 const toggles = {toggle(name, enabled) { enabled ? classes.add(name) : classes.delete(name); }, add(name) {classes.add(name);}, remove(name) {classes.delete(name);}};
 const scrollCalls = [];
+const footerFocusCalls = [];
 const signals = [];
 const timers = new Map();
 let nextTimer = 0;
 let footerVisibility;
 const controller = {
-  document: {documentElement:{classList:toggles},querySelector: selector => selector === '#footer-discover' ? {classList:toggles,addEventListener:(name,fn)=>buttonHandlers.set(name,fn)} : {scrollIntoView:options=>scrollCalls.push(options)}},
+  document: {documentElement:{classList:toggles},querySelector: selector => selector === '#footer-discover' ? {classList:toggles,addEventListener:(name,fn)=>buttonHandlers.set(name,fn)} : {scrollIntoView:options=>scrollCalls.push(options),focus:options=>footerFocusCalls.push(options)}},
   matchMedia: query => ({matches:!query.includes('reduced-motion'),addEventListener(){}}),
   window:{IntersectionObserver:true,addEventListener:(name,fn)=>handlers.set(name,fn),dispatchEvent:event=>signals.push(event.type)},
   IntersectionObserver:class { constructor(callback) { footerVisibility=callback; } observe() {} },
@@ -139,7 +140,8 @@ footerVisibility([{isIntersecting:true,intersectionRatio:.5}]);
 assert(classes.has('is-footer-visible'),'Soften the reel boundary while the footer is visible');
 footerVisibility([{isIntersecting:false,intersectionRatio:0}]);
 assert(!classes.has('is-footer-visible'),'Restore the original reel when returning to the top');
-buttonHandlers.get('click')();
+buttonHandlers.get('click')({ detail: 0 });
+assert.equal(footerFocusCalls[0].preventScroll, true, 'Keyboard scroll should move focus to the footer without skipping the scroll');
 assert.equal(scrollCalls[0].behavior,'smooth');
 assert(classes.has('is-page-scrolling'));
 handlers.get('scroll')();

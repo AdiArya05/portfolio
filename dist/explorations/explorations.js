@@ -13,6 +13,7 @@
     if (phone.matches && viewer.open) dialogMotion.close();
   }
   let opener, priorFocus;
+  let keyboardDismissal = false;
   let previewRequest = 0;
   let playbackFrame = 0;
   function stopPreview() {
@@ -20,8 +21,9 @@
     cancelAnimationFrame(playbackFrame);
     video.pause();
   }
-  const dialogMotion = window.PortfolioDialogMotion(viewer, () => {
-    opener?.setAttribute('data-preview-return-focus', '');
+  const dialogMotion = window.PortfolioDialogMotion(viewer, event => {
+    keyboardDismissal = event?.type === 'cancel' || (event?.type === 'click' && event.detail === 0);
+    opener?.toggleAttribute('data-preview-return-focus', !keyboardDismissal);
     stopPreview();
     sound('close');
   });
@@ -42,6 +44,7 @@
       const motion = media.tagName === 'VIDEO';
       opener = button;
       priorFocus = document.activeElement;
+      keyboardDismissal = false;
       const request = ++previewRequest;
       const isCurrent = () => request === previewRequest && viewer.open;
       const width = (motion ? media.videoWidth : media.naturalWidth) || Number(media.getAttribute('width'));
@@ -83,7 +86,7 @@
   viewer.querySelector('.modal-close').addEventListener('click', dialogMotion.close);
   viewer.addEventListener('click', event => { if (event.target === viewer) {
     const box = viewer.getBoundingClientRect();
-    if (event.clientX < box.left || event.clientX > box.right || event.clientY < box.top || event.clientY > box.bottom) dialogMotion.close();
+    if (event.clientX < box.left || event.clientX > box.right || event.clientY < box.top || event.clientY > box.bottom) dialogMotion.close(event);
   } });
   viewer.addEventListener('close', () => {
     stopPreview();
@@ -94,7 +97,7 @@
     // Native dialog focus may already have been restored or moved by the user.
     const restoreFocus = active !== opener && (active === priorFocus || active === document.body || viewer.contains(active));
     if (opener) {
-      opener.toggleAttribute('data-preview-return-focus', active === opener || restoreFocus);
+      opener.toggleAttribute('data-preview-return-focus', !keyboardDismissal && (active === opener || restoreFocus));
       if (restoreFocus) opener.focus({preventScroll:true});
     }
   });

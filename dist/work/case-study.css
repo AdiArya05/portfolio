@@ -27,7 +27,8 @@ h1 { margin:0; }
 .subtitle { margin:8px 0 0; color:var(--muted); }
 .draft-note { margin:8px 0 0; color:var(--muted); font-size:11px; }
 figure { margin:0; }
-.image-button { display:block; width:100%; padding:0; overflow:hidden; border:0; border-radius:5px; background:var(--line); cursor:zoom-in; }
+.image-button { display:block; width:100%; padding:0; overflow:hidden; border:0; border-radius:5px; background:var(--line); }
+button.image-button { cursor:zoom-in; }
 .image-button img { display:block; width:100%; height:auto; }
 figcaption { margin-top:9px; color:var(--muted); font-size:12px; line-height:1.6; }
 .prose { margin:44px 0 0; }

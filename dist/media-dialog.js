@@ -7,16 +7,16 @@
     const motion = window.PortfolioMediaMotion.create(panel, workPreview
       ? { openDuration: 280, closeDuration: 220, fitCover: true }
       : undefined);
-    const close = () => {
+    const close = (event) => {
       if (!dialog.open || closing) return;
       closing = true;
       motion.close(() => dialog.close());
       if (dialog.open) dialog.classList.add('is-closing');
-      onClosing?.();
+      onClosing?.(event);
       if (workPreview && dialog.open) motion.prepareReturn();
     };
     dialog.classList.add('animated-media-dialog');
-    dialog.addEventListener('cancel', event => { event.preventDefault(); close(); });
+    dialog.addEventListener('cancel', event => { event.preventDefault(); close(event); });
     dialog.addEventListener('close', () => {
       motion.reset();
       closing = false;

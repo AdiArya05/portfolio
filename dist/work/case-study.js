@@ -6,11 +6,25 @@
   });
   const lightbox = document.querySelector('.lightbox');
   const enlarged = lightbox.querySelector('img');
+  const phone = matchMedia('(max-width:700px)');
   let opener;
   const dialogMotion = window.PortfolioDialogMotion(lightbox, () => window.PortfolioSounds?.play('image', 'close'));
-  document.querySelectorAll('.image-button').forEach(button => {
+  phone.addEventListener('change', () => {
+    if (phone.matches && lightbox.open) dialogMotion.close();
+  });
+  document.querySelectorAll('button.image-button').forEach(button => {
+    const still = document.createElement('div');
+    still.className = button.className;
+    function updateImage() {
+      const [current, next] = phone.matches ? [button, still] : [still, button];
+      if (!current.isConnected) return;
+      next.append(...current.childNodes);
+      current.replaceWith(next);
+    }
+    phone.addEventListener('change', updateImage);
+    updateImage();
     button.addEventListener('click', () => {
-      if (matchMedia('(max-width:700px)').matches || lightbox.open) return;
+      if (lightbox.open) return;
       const image = button.querySelector('img');
       const width = Number(image.getAttribute('width')) || image.naturalWidth;
       enlarged.width = width;

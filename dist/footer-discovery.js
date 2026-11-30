@@ -32,8 +32,9 @@
   }
 
   // Native scrolling stays untouched: no wheel interception or hold gesture.
-  button.addEventListener('click', () => {
+  button.addEventListener('click', (event) => {
     if (!desktop.matches) return;
+    if (event.detail === 0) footer.focus({ preventScroll: true });
     if (!reduced.matches) beginScroll();
     footer.scrollIntoView({ behavior: reduced.matches ? 'instant' : 'smooth', block: 'start' });
   });
