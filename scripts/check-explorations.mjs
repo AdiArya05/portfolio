@@ -30,11 +30,11 @@ assert.deepEqual(iconFiles, [
 for (const icon of iconFiles) assert(fs.existsSync(path.join(dist, icon)), 'Missing icon ' + icon);
 assert.deepEqual(pieces.map(title), [
   'Catch Live Activity',
-  'Sano',
+  'Daymark',
   'Model Picker',
   'Web Design for Startup',
   'Dot In The Dynamic Island',
-  'Daymark',
+  'Sano',
   'Liquid Glass Water Slider',
   'Sailorfy',
   'Catch Live Board',
@@ -74,8 +74,6 @@ const destinations = {
   'Dot In The Dynamic Island': 'https://x.com/adiarya05/status/2119647006507598210',
   'Split Screen on iPhone': 'https://x.com/adiarya05/status/2120347912890892565',
   'Catch Live Activity': catchApp,
-  'Sano': '/media/sano-4x3-7680.webp',
-  'Daymark': '/media/daymark-7680.webp',
   'Web Design for Startup': '/media/sano-web-design-hero-2560.webp',
   'Codex Usage Menu Bar': 'https://github.com/AdiArya05/codex-usage-menu-bar',
   'Music Player': `${portfolioRepo}/blob/main/dist/world-times.js`,
@@ -91,7 +89,9 @@ const destinations = {
 };
 for (const piece of pieces) {
   const name = title(piece);
-  if (name === 'Income Slider') {
+  if (name === 'Daymark' || name === 'Sano') {
+    assert(piece.includes(`<div class="catalog-caption"><span class="catalog-title">${name}</span><time`), `Use a plain caption for ${name}`);
+  } else if (name === 'Income Slider') {
     assert(piece.includes('<button class="catalog-title preview-label"'));
   } else {
     const link = piece.match(/<a class="catalog-title" href="([^"]+)"/)?.[1];
@@ -121,6 +121,7 @@ for (const piece of pieces) {
     assert.equal(Number(image.match(/height="(\d+)"/)[1]),metadata.height);
     if (['Sano', 'Daymark'].includes(title(piece))) {
       assert.deepEqual([metadata.width, metadata.height], [7680, title(piece) === 'Sano' ? 5760 : 4800]);
+      if (title(piece) === 'Daymark') assert(piece.includes('style="aspect-ratio:8/5"'), 'Keep the full Daymark composition visible');
       const variants = image.match(/srcset="([^"]+)"/)[1].split(', ');
       for (const variant of variants) {
         const [src, descriptor] = variant.split(' ');

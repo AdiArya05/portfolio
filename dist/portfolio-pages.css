@@ -118,7 +118,7 @@ body.portfolio-index .story {
   border-radius: 0;
 }
 .explorations-page .explorations-feed .exploration[data-title="Sano"] .preview-open { background: transparent; }
-.explorations-feed .exploration:is([data-title="Soja Website"], [data-title="Daymark"]) .card-media { object-fit: cover; }
+.explorations-feed .exploration[data-title="Soja Website"] .card-media { object-fit: cover; }
 :is(.explorations-view, .explorations-page) .explorations-feed .motion-stage { aspect-ratio: 4 / 3; }
 :is(.explorations-view, .explorations-page) .motion-stage .preview-open { background: #e4e4e4; }
 
@@ -137,6 +137,7 @@ body.portfolio-index .story {
   text-underline-offset: 2px;
 }
 button.catalog-title { display: block; padding: 0; border: 0; background: none; cursor: pointer; text-align: left; }
+.catalog-caption span.catalog-title { text-decoration: none; }
 .catalog-caption .catalog-title:hover { text-decoration-color: currentColor; }
 .catalog-title:focus-visible { outline: 2px solid #005fd1; outline-offset: 4px; }
 .catalog-caption, .story-entry { font-size: 1rem; line-height: 1.5; font-weight: 400; }

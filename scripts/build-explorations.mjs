@@ -19,9 +19,12 @@ const portfolioSource = `${portfolioRepo}/blob/main/dist`;
 const catchApp = 'https://apps.apple.com/sg/app/catch-sg-buses/id6777373130';
 const sojaSite = 'https://soja.framer.website/';
 const caption = (title, href) => {
-  const control = href
-    ? `<a class="catalog-title" href="${href}" target="_blank" rel="noopener">${title}</a>`
-    : `<button class="catalog-title preview-label" type="button" aria-haspopup="dialog">${title}</button>`;
+  let control = `<span class="catalog-title">${title}</span>`;
+  if (href) {
+    control = `<a class="catalog-title" href="${href}" target="_blank" rel="noopener">${title}</a>`;
+  } else if (href !== null) {
+    control = `<button class="catalog-title preview-label" type="button" aria-haspopup="dialog">${title}</button>`;
+  }
   return `<div class="catalog-caption">${control}<time datetime="2026">2026</time></div>`;
 };
 const dotTitle = 'Dot In The Dynamic Island';
@@ -68,7 +71,7 @@ const extraMedia = [
   [
     'Sano',
     sanoImage,
-    sanoImage,
+    null,
     'White Sano wordmark over a painted sunset framed by a stone arcade',
     '/media/sano-4x3-768.webp 768w, /media/sano-4x3-1280.webp 1280w, /media/sano-4x3-1920.webp 1920w',
   ],
@@ -83,9 +86,10 @@ const extraMedia = [
   [
     'Daymark',
     daymarkImage,
-    daymarkImage,
+    null,
     'White Daymark wordmark over an illustrated sunset landscape with cypress trees',
     '/media/daymark-768.webp 768w, /media/daymark-1280.webp 1280w, /media/daymark-1920.webp 1920w',
+    '8/5',
   ],
   [
     'ChatGPT Home Concept',
@@ -145,7 +149,7 @@ const musicPlayer = landscapeMotionTile(
 const [incomeSlider, catchLiveActivity, ...remainingFeed] = catalogFeed.filter((_, index) => index !== recoveryIndex);
 const liveBoard = remainingFeed.find(card => attribute(card, 'data-title') === 'Catch Live Board');
 const sojaWebsite = remainingFeed.find(card => attribute(card, 'data-title') === 'Soja Website');
-const workFeed = [catchLiveActivity, sano, modelPicker, startupWebDesign, dot, daymark, liquidWaterSlider, ...remainingFeed.filter(card => card !== liveBoard && card !== sojaWebsite)];
+const workFeed = [catchLiveActivity, daymark, modelPicker, startupWebDesign, dot, sano, liquidWaterSlider, ...remainingFeed.filter(card => card !== liveBoard && card !== sojaWebsite)];
 const sailorfyIndex = workFeed.findIndex(card => attribute(card, 'data-title') === 'Sailorfy');
 const sailorfy = workFeed[sailorfyIndex];
 workFeed.splice(sailorfyIndex, 1, sailorfy, liveBoard, dotSplitScreen, liquidGlass, incomeSlider, chatHomeConcept, codexUsage, scrollControls, musicPlayer);
@@ -187,7 +191,7 @@ const html = `<!doctype html>
   <script src="/story-glass.js?v=20261019-v22" defer></script>
   <link rel="stylesheet" href="/media-dialog.css?v=20261022-v1" />
   <link rel="stylesheet" href="/media-motion.css?v=20261129-work-spring-handoff" />
-  <link rel="stylesheet" href="/portfolio-pages.css?v=20261130-daymark" />
+  <link rel="stylesheet" href="/portfolio-pages.css?v=20261130-daymark-full" />
   <link rel="stylesheet" href="/work-availability.css?v=20261130-matching-pill" />
   <script src="/back-to-top.js?v=3" defer></script>
   <script src="/portfolio-nav.js?v=20261117-name-visibility" defer></script>
