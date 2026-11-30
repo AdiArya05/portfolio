@@ -24,7 +24,6 @@
   const pillFace = '<span class="availability-dot" aria-hidden="true"></span>2 slots open';
   trigger.innerHTML = pillFace;
 
-  const stepProgress = step => `<span class="availability-progress" role="img" aria-label="Step ${step} of 3" data-progress="${step}"><i></i><i></i><i></i></span>`;
   const dialog = document.createElement('dialog');
   dialog.id = 'work-availability';
   dialog.className = 'availability-dialog';
@@ -34,8 +33,7 @@
     <div class="availability-content" tabindex="-1">
       <div class="availability-step" data-booking-step="dates">
         <div class="availability-heading">
-          <span class="availability-calendar-icon" aria-hidden="true"></span>
-          <h2>Choose a date</h2>${stepProgress(1)}<span>30 min · Google Meet</span>
+          <h2>Choose a date</h2><span>30 min · Google Meet</span>
         </div>
         <div class="availability-choices" aria-label="Next available dates"></div>
         <div class="availability-feedback">
@@ -45,7 +43,7 @@
       <div class="availability-step" data-booking-step="times" hidden>
         <div class="availability-heading">
           <button class="availability-arrow" type="button" data-back="dates" aria-label="Back to dates">‹</button>
-          <h2></h2>${stepProgress(2)}
+          <h2></h2>
           <span class="availability-zone"></span>
           <div class="availability-paging">
             <button class="availability-arrow" type="button" data-page="-1" aria-label="Previous times">‹</button>
@@ -57,7 +55,7 @@
       <form class="availability-step availability-details" data-booking-step="details" novalidate hidden>
         <div class="availability-heading">
           <button class="availability-arrow" type="button" data-back="times" aria-label="Back to times">‹</button>
-          <h2>Your details</h2>${stepProgress(3)}
+          <h2>Your details</h2>
           <span class="availability-selection"><span></span> <time></time></span>
           <span class="availability-details-status" id="availability-details-status" role="status"></span>
         </div>
@@ -71,7 +69,7 @@
           <label class="availability-field">
             <span>Notes <small>Optional</small></span><input name="notes" maxlength="1000">
           </label>
-          <button class="availability-confirm" type="submit"><span>Book call</span><span aria-hidden="true">→</span></button>
+          <button class="availability-confirm" type="submit">Book call</button>
         </div>
       </form>
       <div class="availability-step availability-result" data-booking-step="result" hidden>
@@ -94,7 +92,6 @@
   const nextTimes = timesStep.querySelector('[data-page="1"]');
   const detailsStatus = detailsStep.querySelector('[role="status"]');
   const confirm = detailsStep.querySelector('[type="submit"]');
-  const confirmLabel = confirm.firstElementChild;
   const [nameField, emailField, notesField] = detailsStep.querySelectorAll('input');
   const selection = detailsStep.querySelector('.availability-selection');
   const selectionDate = selection.querySelector('span');
@@ -287,7 +284,7 @@
     for (const field of [nameField, emailField, notesField]) field.readOnly = true;
     confirm.disabled = true;
     backToTimes.disabled = true;
-    confirmLabel.textContent = 'Booking…';
+    confirm.textContent = 'Booking…';
     try {
       const response = await fetch(`${api}/bookings`, {
         method: 'POST',
@@ -323,7 +320,7 @@
       for (const field of [nameField, emailField, notesField]) field.readOnly = false;
       confirm.disabled = false;
       backToTimes.disabled = false;
-      confirmLabel.textContent = 'Book call';
+      confirm.textContent = 'Book call';
     }
   });
 
