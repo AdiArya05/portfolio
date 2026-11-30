@@ -570,7 +570,7 @@ body.reading-page .reading-toolbar { position: relative; height: auto; }
   .portfolio-index .intro { --intro-paragraph-gap: .46em; line-height: 1.42; }
 }
 
-@media (max-width: 700px) {
+@media (max-width: 700px), (hover: none) and (pointer: coarse) and (max-height: 700px) {
   .mobile-availability {
     display: inline-flex;
     align-items: center;
@@ -592,7 +592,9 @@ body.reading-page .reading-toolbar { position: relative; height: auto; }
   }
   .mobile-availability:focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; }
   .mobile-availability:active { opacity: .7; }
+}
 
+@media (max-width: 700px) {
   .portfolio-content:has([data-portfolio-panel="index"]:not([hidden])),
   body.portfolio-index .shell:not([hidden]),
   .portfolio-index .story-inner,
