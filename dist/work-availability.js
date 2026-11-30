@@ -379,6 +379,13 @@
     }
   });
 
+  function setCompactBounds(from, toolbarBounds) {
+    dialog.style.setProperty('--availability-compact-width', `${from.width}px`);
+    dialog.style.setProperty('--availability-compact-height', `${from.height}px`);
+    dialog.style.setProperty('--availability-compact-top', `${from.top - toolbarBounds.top}px`);
+    dialog.style.setProperty('--availability-compact-inset', `${toolbarBounds.right - from.right}px`);
+  }
+
   function layoutCalendar() {
     const from = trigger.getBoundingClientRect();
     const toolbarBounds = toolbar.getBoundingClientRect();
@@ -420,11 +427,8 @@
       pageSize = slotsPerPage;
       if (selectedDay && !timesStep.hidden) renderTimes();
     }
+    setCompactBounds(from, toolbarBounds);
     const dimensions = {
-      'compact-width': from.width,
-      'compact-height': from.height,
-      'compact-top': from.top - toolbarBounds.top,
-      'compact-inset': toolbarBounds.right - from.right,
       width,
       height,
       top: top - toolbarBounds.top,
@@ -437,6 +441,7 @@
 
   trigger.addEventListener('click', () => {
     if (dialog.open) return;
+    toolbar.removeAttribute('data-availability-handoff');
     layoutCalendar();
     trigger.setAttribute('aria-expanded', 'true');
     dialog.show();
@@ -455,14 +460,19 @@
 
   function finishClosing() {
     clearTimeout(closeTimer);
+    toolbar.setAttribute('data-availability-handoff', '');
+    trigger.setAttribute('aria-expanded', 'false');
     dialog.close();
     dialog.classList.remove('is-revealed', 'is-closing');
-    trigger.setAttribute('aria-expanded', 'false');
-    if (restoreTriggerFocus && !phone.matches) {
-      requestAnimationFrame(() => {
-        if (!dialog.open && trigger.isConnected) trigger.focus({ preventScroll: true });
-      });
-    }
+    // Commit the collapsed toolbar before restoring its hover and press transitions.
+    getComputedStyle(trigger).opacity;
+    requestAnimationFrame(() => {
+      if (dialog.open) return;
+      toolbar.removeAttribute('data-availability-handoff');
+      if (restoreTriggerFocus && trigger.isConnected && !phone.matches) {
+        trigger.focus({ preventScroll: true });
+      }
+    });
     closing = false;
   }
 
@@ -474,6 +484,7 @@
       finishClosing();
       return;
     }
+    setCompactBounds(trigger.getBoundingClientRect(), toolbar.getBoundingClientRect());
     dialog.classList.add('is-closing');
     dialog.classList.remove('is-revealed');
     // Let the closing transition finish even if the tab is backgrounded.

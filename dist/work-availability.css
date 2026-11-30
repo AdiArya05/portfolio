@@ -20,8 +20,8 @@
 
 .availability-trigger {
   cursor: pointer;
-  transition: background-color 160ms ease, scale 160ms ease-out, opacity 160ms ease,
-    visibility 160ms, inset-inline-end var(--island-duration, 440ms) var(--island-ease, ease);
+  transition: background-color 160ms ease, scale 160ms ease-out,
+    inset-inline-end var(--island-duration, 440ms) var(--island-ease, ease);
 }
 
 .availability-dot {
@@ -47,12 +47,10 @@
   pointer-events: none;
 }
 
-.availability-trigger[aria-expanded="true"] { transition: none; }
-
 .clock-island:is(.is-open, .is-spotify-open) .availability-trigger { visibility: hidden; }
 
 @media (hover: hover) {
-  .availability-trigger:hover { background: #232323; }
+  .availability-trigger:hover { background: #18181a; }
 }
 
 .availability-trigger:active { scale: .96; }
@@ -69,6 +67,14 @@
   opacity: 0;
   pointer-events: none;
 }
+
+/* The animated shell and the live toolbar switch on the same paint. */
+.availability-toolbar:has(.availability-dialog[open]) .clock-island :is(.island-spotify, .time-zone-toggle, .time-zone-dropdown),
+.availability-toolbar[data-availability-handoff] .clock-island :is(.island-spotify, .time-zone-toggle, .time-zone-dropdown, .availability-trigger) {
+  transition: none;
+}
+
+.availability-toolbar[data-availability-handoff] .availability-trigger { background: #000; }
 
 .portfolio-index:has(.availability-dialog[open]) .footer-discover {
   opacity: 0;
@@ -126,6 +132,8 @@
   width: var(--availability-compact-width);
   height: var(--availability-compact-height);
   opacity: 1;
+  background: transparent;
+  box-shadow: none;
   pointer-events: none;
   transition: opacity 100ms ease 115ms;
 }
@@ -334,7 +342,14 @@
 .availability-choices strong { font-size: 17px; font-weight: 650; letter-spacing: -.025em; }
 .availability-dialog.is-roomy .availability-choices strong { font-size: 20px; }
 
-.availability-details .availability-heading > h2 { font-size: 16px; }
+.availability-details .availability-heading > h2 {
+  font-size: 16px;
+  letter-spacing: -.025em;
+}
+
+.availability-details .availability-arrow[data-back] {
+  background: #1d1d20;
+}
 
 .availability-heading > .availability-selection {
   display: inline-flex;
@@ -355,7 +370,8 @@
 
 .availability-fields {
   display: grid;
-  grid-template: repeat(2, minmax(0, 1fr)) / minmax(0, 1.6fr) minmax(90px, 1fr);
+  grid-template: repeat(2, minmax(0, 44px)) / minmax(0, 1.6fr) minmax(90px, 1fr);
+  align-content: center;
   gap: 7px;
   min-height: 0;
 }
@@ -366,8 +382,8 @@
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   overflow: hidden;
-  border-radius: 12px;
-  background: var(--booking-surface);
+  border-radius: 14px;
+  background: #19191b;
 }
 
 .availability-identity .availability-field {
@@ -391,8 +407,8 @@
   min-width: 0;
   min-height: 0;
   padding: 3px 12px;
-  border-radius: 12px;
-  background: var(--booking-surface);
+  border-radius: 14px;
+  background: #19191b;
   cursor: text;
   transition: background-color 150ms ease, box-shadow 150ms ease;
 }
@@ -454,7 +470,7 @@
 
 .availability-fields .availability-confirm {
   padding: 0 10px;
-  border-radius: 12px;
+  border-radius: 999px;
   background: #f1f1f3;
   color: #111113;
   font-size: 13px;
@@ -472,7 +488,6 @@
 .availability-dialog.is-tight .availability-identity { border-radius: 9px; }
 .availability-dialog.is-tight .availability-identity .availability-field { border-radius: 0; }
 .availability-dialog.is-tight .availability-field small { display: none; }
-.availability-dialog.is-tight .availability-confirm { border-radius: 9px; }
 
 .availability-feedback button,
 .availability-result button { padding: 0 12px; font-weight: 650; }
