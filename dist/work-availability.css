@@ -1,5 +1,6 @@
 .availability-trigger,
-.availability-face {
+.availability-face,
+.availability-badge {
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -50,15 +51,20 @@
 .clock-island:is(.is-open, .is-spotify-open) .availability-trigger { visibility: hidden; }
 
 @media (hover: hover) {
-  .availability-trigger:hover { background: #18181a; }
+  .availability-trigger:hover,
+  .mobile-availability:hover .availability-badge { background: #18181a; }
 }
 
-.availability-trigger:active { scale: .96; }
+.availability-trigger:active,
+.mobile-availability:active .availability-badge { scale: .96; }
 
-.availability-trigger:focus-visible {
+.availability-trigger:focus-visible,
+.mobile-availability:focus-visible .availability-badge {
   outline: 2px solid #4bdd82;
   outline-offset: 3px;
 }
+
+.mobile-availability:focus-visible { outline: none; }
 
 .availability-toolbar { position: relative; }
 
