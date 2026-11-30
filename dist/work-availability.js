@@ -52,16 +52,24 @@
         </div>
         <div class="availability-choices" aria-label="Available times"></div>
       </div>
-      <form class="availability-step" data-booking-step="details" hidden>
+      <form class="availability-step availability-details" data-booking-step="details" novalidate hidden>
         <div class="availability-heading">
           <button class="availability-arrow" type="button" data-back="times" aria-label="Back to times">‹</button>
-          <h2>Your details</h2><span class="availability-selection"></span><span role="status"></span>
+          <h2>Your details</h2>
+          <span class="availability-selection"><span></span> <time></time></span>
+          <span class="availability-details-status" id="availability-details-status" role="status"></span>
         </div>
         <div class="availability-fields">
-          <input name="name" aria-label="Name" placeholder="Name" autocomplete="name" maxlength="120" required>
-          <input name="email" type="email" aria-label="Email" placeholder="Email" autocomplete="email" maxlength="254" required>
-          <input name="notes" aria-label="Optional notes" placeholder="Notes (optional)" maxlength="1000">
-          <button type="submit">Confirm</button>
+          <label class="availability-field">
+            <span>Name</span><input name="name" autocomplete="name" maxlength="120" required>
+          </label>
+          <label class="availability-field">
+            <span>Email</span><input name="email" type="email" autocomplete="email" inputmode="email" autocapitalize="none" maxlength="254" required>
+          </label>
+          <label class="availability-field">
+            <span>Notes <small>Optional</small></span><input name="notes" maxlength="1000">
+          </label>
+          <button class="availability-confirm" type="submit"><span>Book call</span><span aria-hidden="true">→</span></button>
         </div>
       </form>
       <div class="availability-step availability-result" data-booking-step="result" hidden>
@@ -84,6 +92,11 @@
   const nextTimes = timesStep.querySelector('[data-page="1"]');
   const detailsStatus = detailsStep.querySelector('[role="status"]');
   const confirm = detailsStep.querySelector('[type="submit"]');
+  const confirmLabel = confirm.firstElementChild;
+  const [nameField, emailField, notesField] = detailsStep.querySelectorAll('input');
+  const selection = detailsStep.querySelector('.availability-selection');
+  const selectionDate = selection.querySelector('span');
+  const selectionTime = selection.querySelector('time');
   const backToTimes = detailsStep.querySelector('[data-back]');
   const islandStyle = getComputedStyle(clock);
   for (const property of ['--island-duration', '--island-ease']) {
@@ -115,7 +128,8 @@
   function showStep(step, focus = true) {
     for (const panel of [datesStep, timesStep, detailsStep, resultStep]) panel.hidden = panel !== step;
     if (focus && dialog.open && !closing) {
-      (step.querySelector('input, button:not([hidden]):not([disabled])') || calendarContent).focus({ preventScroll: true });
+      const control = step.querySelector('input') || step.querySelector('button:not([hidden]):not([disabled])');
+      (control || calendarContent).focus({ preventScroll: true });
     }
   }
 
@@ -188,10 +202,11 @@
       button.textContent = timeFormat.format(slot);
       button.addEventListener('click', () => {
         selectedTime = slot;
-        detailsStep.querySelector('.availability-selection').textContent = `${shortDate.format(slot)} · ${timeFormat.format(slot)}`;
-        detailsStatus.textContent = '';
+        selectionDate.textContent = shortDate.format(slot);
+        selectionTime.textContent = timeFormat.format(slot);
+        selectionTime.dateTime = slot.toISOString();
+        clearDetailsError();
         showStep(detailsStep);
-        detailsStep.elements.name.focus({ preventScroll: true });
       });
       timesGrid.append(button);
     }
@@ -214,16 +229,37 @@
     });
   }
 
+  function clearDetailsError() {
+    detailsStatus.textContent = '';
+    const invalid = detailsStep.querySelector('[aria-invalid="true"]');
+    invalid?.removeAttribute('aria-invalid');
+    invalid?.removeAttribute('aria-describedby');
+  }
+
+  function showFieldError(field, message) {
+    detailsStatus.textContent = message;
+    field.setAttribute('aria-invalid', 'true');
+    field.setAttribute('aria-describedby', detailsStatus.id);
+    field.focus({ preventScroll: true });
+  }
+
+  detailsStep.addEventListener('input', () => {
+    if (!submitting) clearDetailsError();
+  });
+
   detailsStep.addEventListener('submit', async event => {
     event.preventDefault();
     if (submitting) return;
-    const values = new FormData(detailsStep);
-    const name = values.get('name').trim();
-    const email = values.get('email').trim();
-    const notes = values.get('notes').trim();
+    clearDetailsError();
+    const name = nameField.value.trim();
+    const email = emailField.value.trim();
+    const notes = notesField.value.trim();
     if (!name) {
-      detailsStatus.textContent = 'Enter your name.';
-      detailsStep.elements.name.focus();
+      showFieldError(nameField, 'Enter your name.');
+      return;
+    }
+    if (!email || !emailField.validity.valid) {
+      showFieldError(emailField, 'Enter a valid email.');
       return;
     }
     const body = JSON.stringify({
@@ -234,10 +270,11 @@
     });
     if (bookingAttempt?.body !== body) bookingAttempt = { body, key: crypto.randomUUID() };
     submitting = true;
+    detailsStep.setAttribute('aria-busy', 'true');
+    for (const field of [nameField, emailField, notesField]) field.readOnly = true;
     confirm.disabled = true;
     backToTimes.disabled = true;
-    confirm.textContent = 'Booking…';
-    detailsStatus.textContent = '';
+    confirmLabel.textContent = 'Booking…';
     try {
       const response = await fetch(`${api}/bookings`, {
         method: 'POST',
@@ -269,9 +306,11 @@
       detailsStatus.textContent = 'Couldn’t verify. Try again.';
     } finally {
       submitting = false;
+      detailsStep.removeAttribute('aria-busy');
+      for (const field of [nameField, emailField, notesField]) field.readOnly = false;
       confirm.disabled = false;
       backToTimes.disabled = false;
-      confirm.textContent = 'Confirm';
+      confirmLabel.textContent = 'Book call';
     }
   });
 
