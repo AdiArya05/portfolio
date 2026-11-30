@@ -329,6 +329,7 @@ body.portfolio-index .story {
 }
 @media (max-width: 700px) {
   body:is(.portfolio-index, .editorial-story, .explorations-index) { --portfolio-copy-size: clamp(19px, 5.4vw, 24px); }
+  :is(.portfolio-index, .portfolio-section) .portfolio-introduction { --portfolio-copy-size: clamp(19px, 5.4vw, 24px); }
 }
 :is(.portfolio-index .index-toolbar, .stories-toolbar, .reading-toolbar) {
   box-sizing: border-box;
@@ -521,7 +522,7 @@ body.reading-page .reading-toolbar { position: relative; height: auto; }
 }
 
 .portfolio-identity { display: flex; align-items: center; gap: 12px; }
-.mobile-availability { display: none; }
+.mobile-availability, .mobile-portfolio-introduction { display: none; }
 .portfolio-avatar { display: block; flex: none; border-radius: 50%; }
 .portfolio-avatar img { display: block; width: 40px; height: 40px; border-radius: inherit; object-fit: cover; }
 .portfolio-avatar:focus-visible { outline: 2px solid #005fd1; outline-offset: 3px; }
@@ -562,15 +563,19 @@ body.reading-page .reading-toolbar { position: relative; height: auto; }
   .portfolio-index .portfolio-content:has([data-portfolio-panel="index"]:not([hidden])) {
     --portfolio-copy-size: clamp(16px, min(5.4vw, 3.2svh), 22px);
   }
-  .portfolio-content:has([data-portfolio-panel="index"]:not([hidden])) .index-toolbar {
+  :is(.portfolio-index, .portfolio-section) :is(.index-toolbar, .stories-toolbar, .reading-toolbar) {
     padding-block: calc(12px + env(safe-area-inset-top)) 8px;
   }
-  .portfolio-content:has([data-portfolio-panel="index"]:not([hidden])) .portfolio-introduction { margin-block-start: 13px; }
+  :is(.portfolio-index, .portfolio-section) .portfolio-introduction {
+    --portfolio-copy-size: clamp(16px, min(5.4vw, 3.2svh), 22px);
+    margin-block-start: 13px;
+  }
   body.portfolio-index .story { padding-block: 14px max(12px, env(safe-area-inset-bottom)); }
   .portfolio-index .intro { --intro-paragraph-gap: .46em; line-height: 1.42; }
 }
 
 @media (max-width: 700px), (hover: none) and (pointer: coarse) and (max-height: 700px) {
+  .mobile-portfolio-introduction { display: block; }
   .mobile-availability {
     display: inline-flex;
     align-items: center;

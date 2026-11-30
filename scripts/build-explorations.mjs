@@ -143,6 +143,15 @@ const sailorfy = workFeed[sailorfyIndex];
 workFeed.splice(sailorfyIndex, 1, sailorfy, liveBoard, dotSplitScreen, liquidGlass, incomeSlider, chatHomeConcept, codexUsage, scrollControls, musicPlayer);
 workFeed.push(catalogFeed[recoveryIndex], sojaWebsite, ...restoredFeed);
 
+const indexPath = path.join(dist, 'index.html');
+const index = await fs.readFile(indexPath, 'utf8');
+const identityMarker = /<!-- portfolio-identity:start -->\n([\s\S]*?)\s*<!-- portfolio-identity:end -->/;
+const identity = index.match(identityMarker)[1]
+  .replace(/^ {2}/gm, '')
+  .replace('<h1 class="intro-name" id="intro-name">', '<p class="intro-name">')
+  .replace('</h1>', '</p>');
+const mobileIdentity = identity.replace('class="portfolio-introduction"', 'class="portfolio-introduction mobile-portfolio-introduction"');
+
 const html = `<!doctype html>
 <html lang="en">
 <head>
@@ -170,15 +179,16 @@ const html = `<!doctype html>
   <script src="/story-glass.js?v=20261019-v22" defer></script>
   <link rel="stylesheet" href="/media-dialog.css?v=20261022-v1" />
   <link rel="stylesheet" href="/media-motion.css?v=20261129-work-spring-handoff" />
-  <link rel="stylesheet" href="/portfolio-pages.css?v=20261130-matching-pill" />
+  <link rel="stylesheet" href="/portfolio-pages.css?v=20261130-stable-identity" />
   <link rel="stylesheet" href="/work-availability.css?v=20261130-matching-pill" />
   <script src="/back-to-top.js?v=3" defer></script>
   <script src="/portfolio-nav.js?v=20261117-name-visibility" defer></script>
   <script src="/fluid-buttons.js?v=5" defer></script>
   <script src="/scroll-blur.js?v=20261121" defer></script>
 </head>
-<body class="reading-page explorations-view">
+<body class="reading-page explorations-view portfolio-section">
   ${toolbar.replace('href="/work/">Work', 'href="/work/" aria-current="page">Work').replace('href="/stories/" aria-current="page"','href="/stories/"')}
+${mobileIdentity}
   <main id="explorations" class="explorations-page">
     <header class="explorations-header">
       <h1>Work</h1>
@@ -214,12 +224,16 @@ await fs.writeFile(path.join(dist, 'explorations/index.html'), `<!doctype html>
 <body><a href="/work/">Continue to Work</a></body></html>\n`);
 
 // The home document owns the tabs. Keep the individual documents as direct-link fallbacks.
-const indexPath = path.join(dist, 'index.html');
-const index = await fs.readFile(indexPath, 'utf8');
+const linkedSections = await Promise.all([['stories', identity], ['icons', mobileIdentity]].map(async ([name, markup]) => {
+  const file = path.join(dist, name, 'index.html');
+  const page = (await fs.readFile(file, 'utf8')).replace(identityMarker,
+    () => `<!-- portfolio-identity:start -->\n${markup}\n  <!-- portfolio-identity:end -->`);
+  await fs.writeFile(file, page);
+  return [name, page];
+}));
 const panels = await Promise.all([
   ['work', html],
-  ['stories', await fs.readFile(path.join(dist, 'stories/index.html'), 'utf8')],
-  ['icons', await fs.readFile(path.join(dist, 'icons/index.html'), 'utf8')],
+  ...linkedSections,
 ].map(async ([name, page]) => {
   const main = page.match(/<main\b[\s\S]*?<\/main>/)[0]
     .replace('<main ', `<main data-portfolio-panel="${name}" aria-label="${name === 'stories' ? 'Explorations' : name[0].toUpperCase() + name.slice(1)}" hidden `)
