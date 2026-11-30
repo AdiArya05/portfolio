@@ -1157,6 +1157,12 @@ html[data-theme="dark"] .work-contact-actions a[href^="https://cal.com/"] {
   -webkit-mask-image: linear-gradient(to bottom, transparent 50%, #000);
   mask-image: linear-gradient(to bottom, transparent 50%, #000);
 }
+/* Keep the same fade while avoiding stacked backdrop sampling on Mac. */
+.has-mac-glide .scroll-blur span:first-child {
+  -webkit-backdrop-filter: blur(2px);
+  backdrop-filter: blur(2px);
+}
+.has-mac-glide .scroll-blur span:not(:first-child) { display: none; }
 body:has(dialog:modal) .scroll-blur { visibility: hidden; }
 @media (max-width: 700px) {
   .scroll-blur { height: calc(60px + env(safe-area-inset-bottom)); }

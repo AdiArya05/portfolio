@@ -5,11 +5,14 @@
   for (let layer = 0; layer < 3; layer++) blur.append(document.createElement('span'));
   document.body.append(blur);
 
-  let frame;
+  let frame, opacity;
   function update() {
     frame = undefined;
     const remaining = document.documentElement.scrollHeight - innerHeight - scrollY;
-    blur.style.opacity = String(Math.min(1, Math.max(0, remaining / 96)));
+    const next = Math.min(1, Math.max(0, remaining / 96));
+    if (next === opacity) return;
+    opacity = next;
+    blur.style.opacity = String(opacity);
   }
   function schedule() {
     if (frame === undefined) frame = requestAnimationFrame(update);
