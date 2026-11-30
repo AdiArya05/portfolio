@@ -34,6 +34,7 @@ assert.deepEqual(pieces.map(title), [
   'Model Picker',
   'Web Design for Startup',
   'Dot In The Dynamic Island',
+  'Daymark',
   'Liquid Glass Water Slider',
   'Sailorfy',
   'Catch Live Board',
@@ -74,6 +75,7 @@ const destinations = {
   'Split Screen on iPhone': 'https://x.com/adiarya05/status/2120347912890892565',
   'Catch Live Activity': catchApp,
   'Sano': '/media/sano-4x3-7680.webp',
+  'Daymark': '/media/daymark-7680.webp',
   'Web Design for Startup': '/media/sano-web-design-hero-2560.webp',
   'Codex Usage Menu Bar': 'https://github.com/AdiArya05/codex-usage-menu-bar',
   'Music Player': `${portfolioRepo}/blob/main/dist/world-times.js`,
@@ -117,14 +119,14 @@ for (const piece of pieces) {
     if (image.includes('-4k.webp')) assert(metadata.width >= 3840, 'Keep 4K assets at their native width');
     assert.equal(Number(image.match(/width="(\d+)"/)[1]),metadata.width);
     assert.equal(Number(image.match(/height="(\d+)"/)[1]),metadata.height);
-    if (title(piece) === 'Sano') {
-      assert.deepEqual([metadata.width, metadata.height], [7680, 5760]);
+    if (['Sano', 'Daymark'].includes(title(piece))) {
+      assert.deepEqual([metadata.width, metadata.height], [7680, title(piece) === 'Sano' ? 5760 : 4800]);
       const variants = image.match(/srcset="([^"]+)"/)[1].split(', ');
       for (const variant of variants) {
         const [src, descriptor] = variant.split(' ');
         const {width, height} = await sharp(path.join(dist, src)).metadata();
         assert.equal(descriptor, `${width}w`);
-        assert.equal(width * 3, height * 4);
+        assert.equal(width * metadata.height, height * metadata.width);
       }
     }
     if (title(piece) === 'Web Design for Startup') {

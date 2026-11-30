@@ -63,6 +63,7 @@ const catalogFeed = phoneCards.map((card, index) => {
 
 const sanoImage = '/media/sano-4x3-7680.webp';
 const sanoWebsite = '/media/sano-web-design-hero-2560.webp';
+const daymarkImage = '/media/daymark-7680.webp';
 const extraMedia = [
   [
     'Sano',
@@ -78,6 +79,13 @@ const extraMedia = [
     'Sano website hero with a Golden Gate Bridge illustration and white typography',
     '/media/sano-web-design-hero-768.webp 768w, /media/sano-web-design-hero-1280.webp 1280w, /media/sano-web-design-hero-1920.webp 1920w',
     '16/9',
+  ],
+  [
+    'Daymark',
+    daymarkImage,
+    daymarkImage,
+    'White Daymark wordmark over an illustrated sunset landscape with cypress trees',
+    '/media/daymark-768.webp 768w, /media/daymark-1280.webp 1280w, /media/daymark-1920.webp 1920w',
   ],
   [
     'ChatGPT Home Concept',
@@ -112,7 +120,7 @@ const extraFeed = await Promise.all(extraMedia.map(stillTile));
 const restoredFeed = await Promise.all(restoredMedia.map(stillTile));
 
 const recoveryIndex = phoneCards.findIndex(card => attribute(card, 'data-title') === 'Soja Recovery');
-const [sano, startupWebDesign, chatHomeConcept, scrollControls, codexUsage] = extraFeed;
+const [sano, startupWebDesign, daymark, chatHomeConcept, scrollControls, codexUsage] = extraFeed;
 const landscapeMotionTile = (title, poster, source, href, width = 3840, height = 2880, aspectRatio) => {
   const compatibility = title === 'Liquid Glass Water Slider' ? ' data-fallback-src="/media/liquid-glass-water-slider-updated-4k60.mp4" data-codec="hvc1"' : '';
   const video = `<video${compatibility} class="card-media" width="${width}" height="${height}" poster="${poster}" data-src="${source}" data-name="${title}" preload="none" muted loop playsinline disablepictureinpicture tabindex="-1" aria-hidden="true"></video>`;
@@ -137,7 +145,7 @@ const musicPlayer = landscapeMotionTile(
 const [incomeSlider, catchLiveActivity, ...remainingFeed] = catalogFeed.filter((_, index) => index !== recoveryIndex);
 const liveBoard = remainingFeed.find(card => attribute(card, 'data-title') === 'Catch Live Board');
 const sojaWebsite = remainingFeed.find(card => attribute(card, 'data-title') === 'Soja Website');
-const workFeed = [catchLiveActivity, sano, modelPicker, startupWebDesign, dot, liquidWaterSlider, ...remainingFeed.filter(card => card !== liveBoard && card !== sojaWebsite)];
+const workFeed = [catchLiveActivity, sano, modelPicker, startupWebDesign, dot, daymark, liquidWaterSlider, ...remainingFeed.filter(card => card !== liveBoard && card !== sojaWebsite)];
 const sailorfyIndex = workFeed.findIndex(card => attribute(card, 'data-title') === 'Sailorfy');
 const sailorfy = workFeed[sailorfyIndex];
 workFeed.splice(sailorfyIndex, 1, sailorfy, liveBoard, dotSplitScreen, liquidGlass, incomeSlider, chatHomeConcept, codexUsage, scrollControls, musicPlayer);
@@ -179,7 +187,7 @@ const html = `<!doctype html>
   <script src="/story-glass.js?v=20261019-v22" defer></script>
   <link rel="stylesheet" href="/media-dialog.css?v=20261022-v1" />
   <link rel="stylesheet" href="/media-motion.css?v=20261129-work-spring-handoff" />
-  <link rel="stylesheet" href="/portfolio-pages.css?v=20261130-phone-spacing" />
+  <link rel="stylesheet" href="/portfolio-pages.css?v=20261130-daymark" />
   <link rel="stylesheet" href="/work-availability.css?v=20261130-matching-pill" />
   <script src="/back-to-top.js?v=3" defer></script>
   <script src="/portfolio-nav.js?v=20261117-name-visibility" defer></script>
