@@ -31,7 +31,7 @@
     button.tabIndex = hidden ? -1 : 0;
   }
 
-  // The footer shortcut uses the browser's own smooth scrolling.
+  // Native scrolling stays untouched: no wheel interception or hold gesture.
   button.addEventListener('click', (event) => {
     if (!desktop.matches) return;
     if (event.detail === 0) footer.focus({ preventScroll: true });
@@ -42,12 +42,13 @@
   // Nested gallery scrollend events bubble too; they must not resume the
   // expensive footer layers while the document itself is still moving.
   window.addEventListener('scrollend', event => {
-    if (event.target === document && !root.classList.contains('is-mac-scrolling')) finishScroll();
+    if (event.target === document) finishScroll();
   }, { passive: true });
   window.addEventListener('blur', finishScroll);
   window.addEventListener('resize', paint, { passive: true });
   desktop.addEventListener('change', paint);
   // Only soften the reel's lower edge while the footer is actually in view.
+  // The observer does not alter native wheel/touch scrolling or page geometry.
   if ('IntersectionObserver' in window) {
     new IntersectionObserver(entries => {
       root.classList.toggle('is-footer-visible', entries[0].isIntersecting && entries[0].intersectionRatio > 0);
