@@ -31,10 +31,10 @@ for (const icon of iconFiles) assert(fs.existsSync(path.join(dist, icon)), 'Miss
 assert.deepEqual(pieces.map(title), [
   'Catch Live Activity',
   'Sano',
-  'Web Design for Sano',
-  'Liquid Glass Water Slider',
-  'Dot In The Dynamic Island',
   'Model Picker',
+  'Web Design for Startup',
+  'Dot In The Dynamic Island',
+  'Liquid Glass Water Slider',
   'Sailorfy',
   'Catch Live Board',
   'Split Screen on iPhone',
@@ -53,6 +53,13 @@ assert.deepEqual(pieces.map(title), [
 ]);
 const dot = pieces.find(piece => title(piece) === 'Dot In The Dynamic Island');
 assert(dot.includes('width="3840" height="2880"') && dot.includes('/media/dot-iphone-assistant-4k.mp4'));
+const modelPicker = pieces.find(piece => title(piece) === 'Model Picker');
+assert(modelPicker.includes('<div class="motion-stage" style="aspect-ratio:16/9">'));
+assert(modelPicker.includes('width="3840" height="2160"'));
+for (const source of [modelPicker.match(/poster="([^"]+)"/)[1], modelPicker.match(/<source[^>]+srcset="([^"]+)"/)[1]]) {
+  const {width, height} = await sharp(path.join(dist, source)).metadata();
+  assert.equal(width * 9, height * 16, 'Model Picker posters must fill the widescreen row without cropping');
+}
 assert.equal(title(cards[1]),'Income slider','Keep the separate desktop reel order');
 assert(pieces.every(piece => piece.includes('class="catalog-title') && piece.includes('<time datetime=')), 'Each Work tile has a preview title and year');
 const portfolioRepo = 'https://github.com/AdiArya05/portfolio';
@@ -67,7 +74,7 @@ const destinations = {
   'Split Screen on iPhone': 'https://x.com/adiarya05/status/2120347912890892565',
   'Catch Live Activity': catchApp,
   'Sano': '/media/sano-4x3-7680.webp',
-  'Web Design for Sano': '/media/sano-web-design-hero-2560.webp',
+  'Web Design for Startup': '/media/sano-web-design-hero-2560.webp',
   'Codex Usage Menu Bar': 'https://github.com/AdiArya05/codex-usage-menu-bar',
   'Music Player': `${portfolioRepo}/blob/main/dist/world-times.js`,
   'Sailorfy': 'https://sailorfy.framer.website/',
@@ -120,7 +127,7 @@ for (const piece of pieces) {
         assert.equal(width * 3, height * 4);
       }
     }
-    if (title(piece) === 'Web Design for Sano') {
+    if (title(piece) === 'Web Design for Startup') {
       assert.deepEqual([metadata.width, metadata.height], [2560, 1440]);
       assert.equal(image.match(/src="([^"]+)"/)[1], destinations[title(piece)], 'Show the full native image in the desktop viewer and title link');
       assert(piece.includes('style="aspect-ratio:16/9"'), 'Use the full-width website ratio for the gallery card');

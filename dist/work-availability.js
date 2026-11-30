@@ -12,7 +12,9 @@
   const timeZone = Intl.DateTimeFormat().resolvedOptions().timeZone || 'Asia/Singapore';
   const dayName = new Intl.DateTimeFormat('en-SG', { weekday: 'short', timeZone });
   const shortDate = new Intl.DateTimeFormat('en-SG', { day: 'numeric', month: 'short', timeZone });
-  const fullDate = new Intl.DateTimeFormat('en-SG', { dateStyle: 'full', timeZone });
+  const calendarWeekday = new Intl.DateTimeFormat('en-SG', { weekday: 'short', timeZone: 'UTC' });
+  const calendarDate = new Intl.DateTimeFormat('en-SG', { day: 'numeric', month: 'short', timeZone: 'UTC' });
+  const fullDate = new Intl.DateTimeFormat('en-SG', { dateStyle: 'full', timeZone: 'UTC' });
   const timeFormat = new Intl.DateTimeFormat('en-SG', { hour: '2-digit', minute: '2-digit', hourCycle: 'h23', timeZone });
   const zoneFormat = new Intl.DateTimeFormat('en-SG', { hour: 'numeric', timeZoneName: 'short', timeZone });
   const trigger = document.createElement('button');
@@ -34,8 +36,12 @@
       <div class="availability-step" data-booking-step="dates">
         <div class="availability-heading">
           <h2>Choose a date</h2><span>30 min · Google Meet</span>
+          <div class="availability-paging" hidden>
+            <button class="availability-arrow" type="button" data-page="-1" aria-label="Previous dates"></button>
+            <button class="availability-arrow" type="button" data-page="1" aria-label="Next dates"></button>
+          </div>
         </div>
-        <div class="availability-choices" aria-label="Next available dates"></div>
+        <div class="availability-choices" aria-label="Upcoming dates"></div>
         <div class="availability-feedback">
           <p role="status">Checking available dates…</p><button type="button" hidden>Retry</button>
         </div>
@@ -88,6 +94,8 @@
   const resultStep = dialog.querySelector('[data-booking-step="result"]');
   const feedback = datesStep.querySelector('.availability-feedback');
   const datesGrid = datesStep.querySelector('.availability-choices');
+  const previousDates = datesStep.querySelector('[data-page="-1"]');
+  const nextDates = datesStep.querySelector('[data-page="1"]');
   const timesGrid = timesStep.querySelector('.availability-choices');
   const timeHeading = timesStep.querySelector('h2');
   const previousTimes = timesStep.querySelector('[data-page="-1"]');
@@ -108,6 +116,9 @@
   let closing = false;
   let restoreTriggerFocus = true;
   let loadingDates = false;
+  let calendarDays = [];
+  let datePage = 0;
+  let datesPerPage = 5;
   let selectedDay;
   let timesPage = 0;
   let timeColumns = 3;
@@ -131,7 +142,7 @@
     for (const panel of [datesStep, timesStep, detailsStep, resultStep]) panel.hidden = panel !== step;
     if (focus && dialog.open && !closing) {
       const control = step.querySelector('input, .availability-choices button[aria-pressed="true"]')
-        || step.querySelector('.availability-choices button, button:not([hidden]):not([disabled])');
+        || step.querySelector('.availability-choices button:not(:disabled), button:not([hidden]):not([disabled])');
       (control || calendarContent).focus({ preventScroll: true });
     }
   }
@@ -145,7 +156,9 @@
   async function loadDates() {
     if (loadingDates) return;
     loadingDates = true;
-    datesGrid.replaceChildren();
+    calendarDays = [];
+    datePage = 0;
+    renderDates();
     setFeedback('Checking available dates…');
     const now = new Date();
     const end = new Date(now.getTime() + 28 * 86400000);
@@ -162,40 +175,75 @@
       });
       if (!response.ok) throw new Error('Availability request failed');
       const { data } = await response.json();
-      const days = Object.entries(data || {}).sort(([left], [right]) => left.localeCompare(right))
-        .map(([, slots]) => slots.map(slot => new Date(slot.start)).filter(time => time > now))
-        .filter(day => day.length)
-        .slice(0, 3);
-      setFeedback(days.length ? '' : 'No times available in the next four weeks.', !days.length);
-      for (const day of days) {
-        const date = day[0];
-        const button = document.createElement('button');
-        button.type = 'button';
-        button.setAttribute('aria-label', fullDate.format(date));
-        button.setAttribute('aria-pressed', 'false');
-        const weekday = document.createElement('span');
-        weekday.textContent = dayName.format(date);
-        const label = document.createElement('strong');
-        label.textContent = shortDate.format(date);
-        button.append(weekday, label);
-        button.addEventListener('click', () => {
-          datesGrid.querySelector('[aria-pressed="true"]')?.setAttribute('aria-pressed', 'false');
-          button.setAttribute('aria-pressed', 'true');
-          if (selectedDay !== day) {
-            selectedTime = undefined;
-            timesPage = 0;
-          }
-          selectedDay = day;
-          renderTimes();
-          showStep(timesStep);
-        });
-        datesGrid.append(button);
+      const openDays = new Map(Object.entries(data || {})
+        .map(([day, slots]) => [day, slots.map(slot => new Date(slot.start)).filter(time => time > now)])
+        .filter(([, slots]) => slots.length));
+      const keys = [...openDays.keys()].sort();
+      if (keys.length) {
+        const last = Date.parse(keys.at(-1));
+        for (let day = Date.parse(keys[0]); day <= last; day += 86400000) {
+          const date = new Date(day);
+          calendarDays.push({ date, slots: openDays.get(date.toISOString().slice(0, 10)) || [] });
+        }
       }
+      renderDates();
+      setFeedback(calendarDays.length ? '' : 'No times available in the next four weeks.', !calendarDays.length);
     } catch {
       setFeedback('Couldn’t load availability.', true);
     } finally {
       loadingDates = false;
     }
+  }
+
+  function renderDates() {
+    const start = datePage * datesPerPage;
+    const days = calendarDays.slice(start, start + datesPerPage);
+    datesGrid.replaceChildren();
+    datesGrid.style.setProperty('--date-columns', String(Math.max(1, days.length)));
+    previousDates.disabled = datePage === 0;
+    nextDates.disabled = start + datesPerPage >= calendarDays.length;
+    nextDates.parentElement.hidden = previousDates.disabled && nextDates.disabled;
+    for (const { date, slots } of days) {
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.disabled = !slots.length;
+      button.setAttribute('aria-label', fullDate.format(date) + (button.disabled ? ', unavailable' : ''));
+      const weekday = document.createElement('span');
+      weekday.textContent = calendarWeekday.format(date);
+      const label = document.createElement('strong');
+      label.textContent = calendarDate.format(date);
+      button.append(weekday, label);
+      if (button.disabled) {
+        const status = document.createElement('span');
+        status.className = 'availability-date-status';
+        status.textContent = 'Unavailable';
+        button.append(status);
+      } else {
+        button.setAttribute('aria-pressed', String(selectedDay === slots));
+        button.addEventListener('click', () => {
+          datesGrid.querySelector('[aria-pressed="true"]')?.setAttribute('aria-pressed', 'false');
+          button.setAttribute('aria-pressed', 'true');
+          if (selectedDay !== slots) {
+            selectedTime = undefined;
+            timesPage = 0;
+          }
+          selectedDay = slots;
+          renderTimes();
+          showStep(timesStep);
+        });
+      }
+      datesGrid.append(button);
+    }
+  }
+
+  for (const button of [previousDates, nextDates]) {
+    button.addEventListener('click', () => {
+      datePage += Number(button.dataset.page);
+      renderDates();
+      if (button.disabled) {
+        (datesGrid.querySelector('button:not(:disabled)') || calendarContent).focus({ preventScroll: true });
+      }
+    });
   }
 
   function renderTimes() {
@@ -357,6 +405,12 @@
     const anchored = fitsControls.filter(option => option.top === rowTop);
     const { right, top, width, height } = (anchored.length ? anchored : fitsControls.length ? fitsControls : choices)
       .sort((first, second) => second.width * second.height - first.width * first.height)[0];
+    const columns = width >= 380 ? 5 : 3;
+    if (columns !== datesPerPage) {
+      datePage = Math.floor(datePage * datesPerPage / columns);
+      datesPerPage = columns;
+      renderDates();
+    }
     timeColumns = width >= 450 ? 4 : 3;
     const slotsPerPage = timeColumns * (height >= 188 ? 3 : 2);
     dialog.classList.toggle('is-tight', height < 118);

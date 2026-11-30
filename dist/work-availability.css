@@ -242,16 +242,15 @@
 
 .availability-arrow::before {
   content: "";
-  width: 5px;
-  height: 5px;
-  border-top: 1.5px solid currentColor;
-  border-right: 1.5px solid currentColor;
-  transform: translateX(-1px) rotate(45deg);
+  width: 8px;
+  height: 11px;
+  background: currentColor;
+  clip-path: polygon(20% 0, 92% 50%, 20% 100%, 8% 87%, 62% 50%, 8% 13%);
 }
 
-.availability-arrow:is([data-back], [data-page="-1"])::before {
-  transform: translateX(1px) rotate(-135deg);
-}
+.availability-arrow:is([data-back], [data-page="-1"])::before { transform: scaleX(-1); }
+
+.availability-step .availability-arrow[data-back] { background: var(--booking-surface); }
 
 .availability-choices {
   display: grid;
@@ -283,6 +282,7 @@
 .availability-choices:empty { display: none; }
 
 [data-booking-step="dates"] .availability-choices {
+  grid-template-columns: repeat(var(--date-columns, 5), minmax(0, 1fr));
   grid-auto-rows: 1fr;
   gap: 0;
   overflow: hidden;
@@ -309,6 +309,10 @@
   background: #fff2;
 }
 
+[data-booking-step="dates"] .availability-choices button:disabled { opacity: 1; }
+[data-booking-step="dates"] .availability-choices button:disabled :is(span, strong) { color: #85858d; }
+[data-booking-step="dates"] .availability-date-status { font-size: 9px; }
+
 .availability-choices button[aria-pressed="true"] {
   background: #39393d;
   color: #fff;
@@ -319,10 +323,6 @@
 .availability-dialog.is-roomy .availability-choices strong { font-size: 20px; }
 
 .availability-details .availability-heading > h2 { font-size: 16px; }
-
-.availability-details .availability-arrow {
-  background: var(--booking-surface);
-}
 
 .availability-heading > .availability-selection {
   display: inline-flex;
@@ -349,6 +349,7 @@
 }
 
 .availability-identity {
+  position: relative;
   grid-column: 1 / -1;
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -421,13 +422,23 @@
 }
 .availability-field:has(input[aria-invalid="true"]) { box-shadow: inset 0 0 0 1px #ffa095aa; }
 
-.availability-identity:focus-within {
-  outline: 1px solid #a5b4cc77;
-  outline-offset: -1px;
+.availability-identity::after {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  content: "";
 }
 
-.availability-identity:has(input[aria-invalid="true"]) { outline-color: #ffa095aa; }
-.availability-identity .availability-field:focus-within { box-shadow: none; }
+.availability-identity:focus-within::after { box-shadow: inset 0 0 0 1px #a5b4cc77; }
+.availability-identity:has(input[aria-invalid="true"])::after { box-shadow: inset 0 0 0 1px #ffa095aa; }
+
+.availability-identity .availability-field:focus-within {
+  background: transparent;
+  box-shadow: none;
+}
+
+.availability-field:focus-within > span { color: #f1f1f4; }
 
 .availability-fields .availability-confirm {
   padding: 0 10px;

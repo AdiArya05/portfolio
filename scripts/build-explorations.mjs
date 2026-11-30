@@ -26,13 +26,14 @@ const caption = (title, href) => {
 };
 const dotTitle = 'Dot In The Dynamic Island';
 const dotPoster = '/media/dot-iphone-assistant.webp';
-const motionTile = (title, attributes, video, href = '') => {
+const motionTile = (title, attributes, video, href = '', aspectRatio) => {
   const phoneSource = attribute(video, 'data-src').replace(/\.mp4(?:\?.*)?$/, '-phone.mp4');
   const phonePoster = phoneSource.replace(/\.mp4$/, '-poster.webp');
   const autoplayOnOpen = title === dotTitle ? ' data-play-on-open' : '';
   const previewVideo = video.replace('<video ', `<video data-phone-src="${phoneSource}"${autoplayOnOpen} `);
+  const frame = aspectRatio ? ` style="aspect-ratio:${aspectRatio}"` : '';
   return `<article class="exploration" ${attributes}>
-        <div class="motion-stage">
+        <div class="motion-stage"${frame}>
           <button class="preview-open" type="button" aria-haspopup="dialog" aria-label="Open ${title} preview">${previewVideo}<picture><source media="(max-width: 700px)" srcset="${phonePoster}"><img class="motion-poster" src="${attribute(video, 'poster')}" alt="" loading="lazy" decoding="async" /></picture></button>
           <button class="motion-toggle" type="button" aria-label="Play ${attribute(video, 'data-name')} preview" data-playing="false"><svg class="motion-play" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 5.5c0-1.1 1.2-1.8 2.15-1.23l11 6.5a1.43 1.43 0 0 1 0 2.46l-11 6.5C8.2 20.3 7 19.6 7 18.5v-13Z" fill="currentColor" /></svg><svg class="motion-pause" viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 4h2.25c.83 0 1.5.67 1.5 1.5v13c0 .83-.67 1.5-1.5 1.5H6.5c-.83 0-1.5-.67-1.5-1.5v-13c0-.83.67-1.5 1.5-1.5Zm8.75 0h2.25c.83 0 1.5.67 1.5 1.5v13c0 .83-.67 1.5-1.5 1.5h-2.25c-.83 0-1.5-.67-1.5-1.5v-13c0-.83.67-1.5 1.5-1.5Z" fill="currentColor" /></svg></button>
         </div>
@@ -71,7 +72,7 @@ const extraMedia = [
     '/media/sano-4x3-768.webp 768w, /media/sano-4x3-1280.webp 1280w, /media/sano-4x3-1920.webp 1920w',
   ],
   [
-    'Web Design for Sano',
+    'Web Design for Startup',
     sanoWebsite,
     sanoWebsite,
     'Sano website hero with a Golden Gate Bridge illustration and white typography',
@@ -111,14 +112,14 @@ const extraFeed = await Promise.all(extraMedia.map(stillTile));
 const restoredFeed = await Promise.all(restoredMedia.map(stillTile));
 
 const recoveryIndex = phoneCards.findIndex(card => attribute(card, 'data-title') === 'Soja Recovery');
-const [sano, sanoWebDesign, chatHomeConcept, scrollControls, codexUsage] = extraFeed;
-const landscapeMotionTile = (title, poster, source, href, width = 3840, height = 2880) => {
+const [sano, startupWebDesign, chatHomeConcept, scrollControls, codexUsage] = extraFeed;
+const landscapeMotionTile = (title, poster, source, href, width = 3840, height = 2880, aspectRatio) => {
   const compatibility = title === 'Liquid Glass Water Slider' ? ' data-fallback-src="/media/liquid-glass-water-slider-updated-4k60.mp4" data-codec="hvc1"' : '';
   const video = `<video${compatibility} class="card-media" width="${width}" height="${height}" poster="${poster}" data-src="${source}" data-name="${title}" preload="none" muted loop playsinline disablepictureinpicture tabindex="-1" aria-hidden="true"></video>`;
-  return motionTile(title, `data-title="${title}"`, video, href);
+  return motionTile(title, `data-title="${title}"`, video, href, aspectRatio);
 };
 const dot = landscapeMotionTile(dotTitle, dotPoster, '/media/dot-iphone-assistant-4k.mp4', 'https://x.com/adiarya05/status/2119647006507598210');
-const modelPicker = landscapeMotionTile('Model Picker', '/media/model-picker-poster-4k.webp', '/media/model-picker-4k60.mp4', 'https://model-orbit.vercel.app/', 3840, 2160);
+const modelPicker = landscapeMotionTile('Model Picker', '/media/model-picker-poster-4k.webp', '/media/model-picker-4k60.mp4', 'https://model-orbit.vercel.app/', 3840, 2160, '16/9');
 const liquidWaterSlider = landscapeMotionTile('Liquid Glass Water Slider', '/media/liquid-glass-water-slider-updated-poster-4k.webp', '/media/liquid-glass-water-slider-updated-8k60.mp4', 'https://liquid-glass-water-slider.vercel.app/', 7680, 4320);
 const dotSplitScreen = landscapeMotionTile('Split Screen on iPhone', '/media/dot-split-screen-poster-4k.webp', '/media/dot-split-screen-4k60.mp4', 'https://x.com/adiarya05/status/2120347912890892565');
 const liquidGlass = landscapeMotionTile(
@@ -136,10 +137,10 @@ const musicPlayer = landscapeMotionTile(
 const [incomeSlider, catchLiveActivity, ...remainingFeed] = catalogFeed.filter((_, index) => index !== recoveryIndex);
 const liveBoard = remainingFeed.find(card => attribute(card, 'data-title') === 'Catch Live Board');
 const sojaWebsite = remainingFeed.find(card => attribute(card, 'data-title') === 'Soja Website');
-const workFeed = [catchLiveActivity, sano, sanoWebDesign, liquidWaterSlider, dot, ...remainingFeed.filter(card => card !== liveBoard && card !== sojaWebsite)];
+const workFeed = [catchLiveActivity, sano, modelPicker, startupWebDesign, dot, liquidWaterSlider, ...remainingFeed.filter(card => card !== liveBoard && card !== sojaWebsite)];
 const sailorfyIndex = workFeed.findIndex(card => attribute(card, 'data-title') === 'Sailorfy');
 const sailorfy = workFeed[sailorfyIndex];
-workFeed.splice(sailorfyIndex, 1, modelPicker, sailorfy, liveBoard, dotSplitScreen, liquidGlass, incomeSlider, chatHomeConcept, codexUsage, scrollControls, musicPlayer);
+workFeed.splice(sailorfyIndex, 1, sailorfy, liveBoard, dotSplitScreen, liquidGlass, incomeSlider, chatHomeConcept, codexUsage, scrollControls, musicPlayer);
 workFeed.push(catalogFeed[recoveryIndex], sojaWebsite, ...restoredFeed);
 
 const html = `<!doctype html>
@@ -163,14 +164,14 @@ const html = `<!doctype html>
   <script src="/media-sounds.js?v=20261021-v28" defer></script>
   <script src="/interface-sounds.js?v=20261022-v28" defer></script>
   <script src="/world-times.js?v=20261129-availability" defer></script>
-  <script src="/work-availability.js?v=20261130-island-corners" defer></script>
+  <script src="/work-availability.js?v=20261130-calendar-dates" defer></script>
   <script src="/explorations/explorations.js?v=20261129-preview-return-ring" defer></script>
   <script src="/motion-gallery.js?v=20261129-work-media" defer></script>
   <script src="/story-glass.js?v=20261019-v22" defer></script>
   <link rel="stylesheet" href="/media-dialog.css?v=20261022-v1" />
   <link rel="stylesheet" href="/media-motion.css?v=20261129-work-spring-handoff" />
   <link rel="stylesheet" href="/portfolio-pages.css?v=20261129-preview-return-ring" />
-  <link rel="stylesheet" href="/work-availability.css?v=20261130-island-corners" />
+  <link rel="stylesheet" href="/work-availability.css?v=20261130-calendar-dates" />
   <script src="/back-to-top.js?v=3" defer></script>
   <script src="/portfolio-nav.js?v=20261117-name-visibility" defer></script>
   <script src="/fluid-buttons.js?v=5" defer></script>
