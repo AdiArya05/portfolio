@@ -43,3 +43,21 @@ html:has(#media-viewer:modal) { overflow:hidden; }
 
 .explorations-home { display:block; flex:none; border-radius:50%; }
 .explorations-home:focus-visible { outline:2px solid var(--ink); outline-offset:4px; }
+
+#media-viewer .viewer-original {
+  position: absolute;
+  inset: 14px auto auto 14px;
+  z-index: 1;
+  padding: 8px 12px;
+  border: 0;
+  border-radius: 999px;
+  background: #181818dc;
+  color: #fff;
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+}
+#media-viewer .viewer-original:disabled { cursor: default; }
+#media-viewer .viewer-original:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+#media-viewer.media-morphing .viewer-original { visibility: hidden; }

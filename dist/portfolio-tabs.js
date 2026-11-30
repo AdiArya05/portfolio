@@ -69,6 +69,9 @@
     if (current === 'work') window.dispatchEvent(new Event('portfolio-work-leave'));
     const panel = panels.get(name);
     panel.hidden = false;
+    if (name === 'work') {
+      for (const image of panel.querySelectorAll('[data-work-lead]')) image.loading = 'eager';
+    }
     footer.hidden = footerButton.hidden = name !== 'index';
     current = name;
     fitIndex();

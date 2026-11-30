@@ -57,12 +57,19 @@ assert(dot.includes('width="3840" height="2880"') && dot.includes('/media/dot-ip
 const modelPicker = pieces.find(piece => title(piece) === 'Model Picker');
 assert(modelPicker.includes('<div class="motion-stage" style="aspect-ratio:16/9">'));
 assert(modelPicker.includes('width="3840" height="2160"'));
-for (const source of [modelPicker.match(/poster="([^"]+)"/)[1], modelPicker.match(/<source[^>]+srcset="([^"]+)"/)[1]]) {
+const modelPosterSources = [modelPicker.match(/data-poster="([^"]+)"/)[1]];
+for (const [, srcset] of modelPicker.matchAll(/srcset="([^"]+)"/g)) {
+  modelPosterSources.push(...srcset.split(', ').map(candidate => candidate.split(' ')[0]));
+}
+for (const source of modelPosterSources) {
   const {width, height} = await sharp(path.join(dist, source)).metadata();
   assert.equal(width * 9, height * 16, 'Model Picker posters must fill the widescreen row without cropping');
 }
+assert(modelPicker.includes('loading="lazy"') && !modelPicker.includes(' poster='), 'Only the responsive poster should load on the tile');
 assert.equal(title(cards[1]),'Income slider','Keep the separate desktop reel order');
 assert(pieces.every(piece => piece.includes('class="catalog-title') && piece.includes('<time datetime=')), 'Each Work tile has a preview title and year');
+assert(pieces.slice(0, 2).every(piece => piece.includes('loading="eager" data-work-lead')), 'Load the first visible images immediately');
+assert(read('index.html').match(/loading="lazy" data-work-lead/g)?.length === 2, 'Defer both Work images until the home tab opens');
 const portfolioRepo = 'https://github.com/AdiArya05/portfolio';
 const catchApp = 'https://apps.apple.com/sg/app/catch-sg-buses/id6777373130';
 const sojaSite = 'https://soja.framer.website/';
@@ -130,6 +137,11 @@ for (const piece of pieces) {
         assert.equal(width * metadata.height, height * metadata.width);
       }
     }
+    if (title(piece) === 'Daymark') {
+      assert(image.includes('data-full-resolution'), 'Keep the Daymark 8K original available in the viewer');
+      const viewerCandidates = image.match(/data-viewer-srcset="([^"]+)"/)[1];
+      assert(viewerCandidates.includes('2560w') && viewerCandidates.includes('3840w'));
+    }
     if (title(piece) === 'Web Design for Startup') {
       assert.deepEqual([metadata.width, metadata.height], [2560, 1440]);
       assert.equal(image.match(/src="([^"]+)"/)[1], destinations[title(piece)], 'Show the full native image in the desktop viewer and title link');
@@ -148,7 +160,7 @@ for (const piece of pieces) {
     assert(piece.includes('muted loop playsinline') && piece.includes('preload="none"'));
     const video = piece.match(/<video[^>]+>/)[0];
     if (video.includes('width="3840" height="2880"')) {
-      const poster = video.match(/poster="([^"]+)"/)[1];
+      const poster = video.match(/data-poster="([^"]+)"/)[1];
       const {width, height} = await sharp(path.join(dist, poster)).metadata();
       assert.deepEqual([width, height], [3840, 2880], `${title(piece)} should have a native 4K poster`);
     }

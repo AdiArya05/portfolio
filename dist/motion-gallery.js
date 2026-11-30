@@ -3,7 +3,7 @@
     prepare(video, source, {captureFrame = true} = {}) {
       video.width = Number(source.getAttribute('width')) || source.videoWidth;
       video.height = Number(source.getAttribute('height')) || source.videoHeight;
-      video.poster = source.poster;
+      video.poster = source.poster || source.closest?.('.motion-stage')?.querySelector('.motion-poster')?.currentSrc || source.dataset.poster || '';
       if (captureFrame && source.readyState >= 2 && source.videoWidth) {
         const frame = document.createElement('canvas');
         frame.width = Math.min(540, source.videoWidth);

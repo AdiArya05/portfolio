@@ -2,6 +2,7 @@
   const viewer = document.querySelector('#media-viewer');
   const image = viewer.querySelector('.viewer-stage img');
   const video = viewer.querySelector('.viewer-stage video');
+  const original = viewer.querySelector('.viewer-original');
   const phone = matchMedia('(max-width:700px)');
   const previews = [...document.querySelectorAll('.preview-open, .preview-label')];
   function updatePhonePreviews() {
@@ -52,6 +53,8 @@
       viewer.querySelector('.viewer-stage').style.setProperty('--viewer-ratio', width && height ? String(width / height) : '4/3');
       image.hidden = motion;
       video.hidden = !motion;
+      original.hidden = true;
+      original.onclick = null;
       let onOpened;
       if (motion) {
         window.PortfolioMotionVideo.prepare(video, media, {captureFrame:false});
@@ -62,16 +65,47 @@
         const preview = media.currentSrc || fullSource;
         image.src = preview;
         image.alt = media.alt;
-        if (preview !== fullSource) {
-          onOpened = () => {
-            if (!isCurrent()) return;
-            const fullSize = new Image();
-            fullSize.src = fullSource;
-            fullSize.decode().then(() => {
-              if (isCurrent() && image.src === preview) image.src = fullSize.src;
-            }).catch(() => {});
+        onOpened = () => {
+          if (!isCurrent()) return;
+          const neededWidth = Math.ceil(image.parentElement.clientWidth * devicePixelRatio);
+          const candidate = media.dataset.viewerSrcset?.split(', ')
+            .map(value => value.split(' '))
+            .find(([, descriptor]) => parseInt(descriptor, 10) >= neededWidth);
+          const displaySource = candidate ? new URL(candidate[0], fullSource).href : fullSource;
+          const load = async src => {
+            const next = new Image();
+            next.src = src;
+            await next.decode();
+            return next.src;
           };
-        }
+
+          if (displaySource !== preview) {
+            load(displaySource).then(src => {
+              if (isCurrent() && image.src === preview) image.src = src;
+            }).catch(() => {});
+          }
+          if (media.hasAttribute('data-full-resolution') && displaySource !== fullSource) {
+            original.textContent = 'Load 8K';
+            original.disabled = false;
+            original.hidden = false;
+            original.onclick = async () => {
+              original.textContent = 'Loading 8K…';
+              original.disabled = true;
+              try {
+                const src = await load(fullSource);
+                if (isCurrent()) {
+                  image.src = src;
+                  original.textContent = '8K loaded';
+                }
+              } catch {
+                if (isCurrent()) {
+                  original.textContent = 'Retry 8K';
+                  original.disabled = false;
+                }
+              }
+            };
+          }
+        };
       }
       dialogMotion.open(media, onOpened);
       window.dispatchEvent(new CustomEvent('portfolio-media-state',{detail:{open:true}}));
@@ -90,6 +124,8 @@
   } });
   viewer.addEventListener('close', () => {
     stopPreview();
+    original.hidden = true;
+    original.onclick = null;
     image.removeAttribute('src');
     image.alt = '';
     window.dispatchEvent(new CustomEvent('portfolio-media-state',{detail:{open:false}}));

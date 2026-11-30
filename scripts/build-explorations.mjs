@@ -1,8 +1,11 @@
 import fs from 'node:fs/promises';
 import path from 'node:path';
 import sharp from 'sharp';
+import {workImageSizes, workMedia} from './work-media.mjs';
 
 const dist = path.resolve(import.meta.dirname, '../dist');
+const responsive = workMedia(dist);
+const responsiveAttrs = srcset => srcset ? ` srcset="${srcset}" sizes="${workImageSizes}"` : '';
 const catalog = await fs.readFile(new URL('./gallery-cards.html', import.meta.url), 'utf8');
 const story = await fs.readFile(path.join(dist, 'work/catch/index.html'), 'utf8');
 const toolbar = story.match(/<header class="reading-toolbar"[\s\S]*?<\/header>/)[0];
@@ -29,21 +32,24 @@ const caption = (title, href) => {
 };
 const dotTitle = 'Dot In The Dynamic Island';
 const dotPoster = '/media/dot-iphone-assistant.webp';
-const motionTile = (title, attributes, video, href = '', aspectRatio) => {
+const motionTile = async (title, attributes, video, href = '', aspectRatio) => {
   const phoneSource = attribute(video, 'data-src').replace(/\.mp4(?:\?.*)?$/, '-phone.mp4');
   const phonePoster = phoneSource.replace(/\.mp4$/, '-poster.webp');
   const autoplayOnOpen = title === dotTitle ? ' data-play-on-open' : '';
-  const previewVideo = video.replace('<video ', `<video data-phone-src="${phoneSource}"${autoplayOnOpen} `);
+  const poster = attribute(video, 'poster');
+  const [desktop, phone] = await Promise.all([responsive(poster), responsive(phonePoster)]);
+  const previewVideo = video.replace('<video ', `<video data-phone-src="${phoneSource}"${autoplayOnOpen} `)
+    .replace(' poster="', ' data-poster="');
   const frame = aspectRatio ? ` style="aspect-ratio:${aspectRatio}"` : '';
   return `<article class="exploration" ${attributes}>
         <div class="motion-stage"${frame}>
-          <button class="preview-open" type="button" aria-haspopup="dialog" aria-label="Open ${title} preview">${previewVideo}<picture><source media="(max-width: 700px)" srcset="${phonePoster}"><img class="motion-poster" src="${attribute(video, 'poster')}" alt="" loading="lazy" decoding="async" /></picture></button>
+          <button class="preview-open" type="button" aria-haspopup="dialog" aria-label="Open ${title} preview">${previewVideo}<picture><source media="(max-width: 700px)" srcset="${phone.srcset || phonePoster}" sizes="${workImageSizes}"><img class="motion-poster" src="${poster}" width="${desktop.width}" height="${desktop.height}"${responsiveAttrs(desktop.srcset)} alt="" loading="lazy" decoding="async" /></picture></button>
           <button class="motion-toggle" type="button" aria-label="Play ${attribute(video, 'data-name')} preview" data-playing="false"><svg class="motion-play" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 5.5c0-1.1 1.2-1.8 2.15-1.23l11 6.5a1.43 1.43 0 0 1 0 2.46l-11 6.5C8.2 20.3 7 19.6 7 18.5v-13Z" fill="currentColor" /></svg><svg class="motion-pause" viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 4h2.25c.83 0 1.5.67 1.5 1.5v13c0 .83-.67 1.5-1.5 1.5H6.5c-.83 0-1.5-.67-1.5-1.5v-13c0-.83.67-1.5 1.5-1.5Zm8.75 0h2.25c.83 0 1.5.67 1.5 1.5v13c0 .83-.67 1.5-1.5 1.5h-2.25c-.83 0-1.5-.67-1.5-1.5v-13c0-.83.67-1.5 1.5-1.5Z" fill="currentColor" /></svg></button>
         </div>
         ${caption(title, href)}
       </article>`;
 };
-const catalogFeed = phoneCards.map((card, index) => {
+const catalogFeed = await Promise.all(phoneCards.map(async card => {
   const title = attribute(card, 'data-title').replace(/\b[a-z]/g, letter => letter.toUpperCase());
   const description = attribute(card, 'data-description');
   const route = attribute(card, 'data-case-study');
@@ -57,12 +63,12 @@ const catalogFeed = phoneCards.map((card, index) => {
     return motionTile(title, attributes, video, href);
   }
   let image = card.match(/<img class="card-media"[^>]+>/)[0].replaceAll('="media/', '="/media/');
-  if (index < 2) image = image.replace('loading="lazy"', 'loading="eager" fetchpriority="high"');
+  image = image.replace(/>$/, `${responsiveAttrs((await responsive(attribute(image, 'src'))).srcset)}>`);
   return `<article class="exploration" ${attributes}>
         <button class="preview-open" type="button" aria-haspopup="dialog" aria-label="Open ${title} preview">${image}</button>
         ${caption(title, href)}
       </article>`;
-});
+}));
 
 const sanoImage = '/media/sano-4x3-7680.webp';
 const sanoWebsite = '/media/sano-web-design-hero-2560.webp';
@@ -108,11 +114,16 @@ const restoredMedia = [
   ['Soja Welcome Screen', '/work/soja/media/final-welcome.webp', sojaSite, 'Soja’s welcome screen with the sleep tagline and sign-in options'],
 ];
 const stillTile = async ([title, src, href, alt, srcset, aspectRatio]) => {
-  const {width, height} = await sharp(path.join(dist, src)).metadata();
-  const responsive = srcset
-    ? ` srcset="${srcset}" sizes="(max-width: 700px) 100vw, 600px"`
-    : '';
-  const image = `<img class="card-media" src="${src}" width="${width}" height="${height}" alt="${alt}" loading="lazy" decoding="async"${responsive}>`;
+  const {width, height, srcset: generated} = srcset
+    ? await sharp(path.join(dist, src)).metadata()
+    : await responsive(src);
+  let viewer = '';
+  if (width === 7680) {
+    const larger = await responsive(src, [2560, 3840]);
+    const candidates = [srcset.split(', ').at(-1), ...larger.variants].join(', ');
+    viewer = ` data-viewer-srcset="${candidates}" data-full-resolution`;
+  }
+  const image = `<img class="card-media" src="${src}" width="${width}" height="${height}" alt="${alt}" loading="lazy" decoding="async"${responsiveAttrs(srcset || generated)}${viewer}>`;
   const frame = aspectRatio ? ` style="aspect-ratio:${aspectRatio}"` : '';
   return `<article class="exploration" data-title="${title}">
     <button class="preview-open" type="button" aria-haspopup="dialog" aria-label="Open ${title} preview"${frame}>${image}</button>
@@ -129,17 +140,17 @@ const landscapeMotionTile = (title, poster, source, href, width = 3840, height =
   const video = `<video${compatibility} class="card-media" width="${width}" height="${height}" poster="${poster}" data-src="${source}" data-name="${title}" preload="none" muted loop playsinline disablepictureinpicture tabindex="-1" aria-hidden="true"></video>`;
   return motionTile(title, `data-title="${title}"`, video, href, aspectRatio);
 };
-const dot = landscapeMotionTile(dotTitle, dotPoster, '/media/dot-iphone-assistant-4k.mp4', 'https://x.com/adiarya05/status/2119647006507598210');
-const modelPicker = landscapeMotionTile('Model Picker', '/media/model-picker-poster-4k.webp', '/media/model-picker-4k60.mp4', 'https://model-orbit.vercel.app/', 3840, 2160, '16/9');
-const liquidWaterSlider = landscapeMotionTile('Liquid Glass Water Slider', '/media/liquid-glass-water-slider-updated-poster-4k.webp', '/media/liquid-glass-water-slider-updated-8k60.mp4', 'https://liquid-glass-water-slider.vercel.app/', 7680, 4320);
-const dotSplitScreen = landscapeMotionTile('Split Screen on iPhone', '/media/dot-split-screen-poster-4k.webp', '/media/dot-split-screen-4k60.mp4', 'https://x.com/adiarya05/status/2120347912890892565');
-const liquidGlass = landscapeMotionTile(
+const dot = await landscapeMotionTile(dotTitle, dotPoster, '/media/dot-iphone-assistant-4k.mp4', 'https://x.com/adiarya05/status/2119647006507598210');
+const modelPicker = await landscapeMotionTile('Model Picker', '/media/model-picker-poster-4k.webp', '/media/model-picker-4k60.mp4', 'https://model-orbit.vercel.app/', 3840, 2160, '16/9');
+const liquidWaterSlider = await landscapeMotionTile('Liquid Glass Water Slider', '/media/liquid-glass-water-slider-updated-poster-4k.webp', '/media/liquid-glass-water-slider-updated-8k60.mp4', 'https://liquid-glass-water-slider.vercel.app/', 7680, 4320);
+const dotSplitScreen = await landscapeMotionTile('Split Screen on iPhone', '/media/dot-split-screen-poster-4k.webp', '/media/dot-split-screen-4k60.mp4', 'https://x.com/adiarya05/status/2120347912890892565');
+const liquidGlass = await landscapeMotionTile(
   'Liquid Glass Button Interaction',
   '/media/liquid-glass-button-interaction-matched-4k.webp',
   '/media/liquid-glass-button-interaction-4k60.mp4?v=matched-background',
   'https://x.com/adiarya05/status/2122124177226481913',
 );
-const musicPlayer = landscapeMotionTile(
+const musicPlayer = await landscapeMotionTile(
   'Music Player',
   '/media/spotify-player-motion-4k.webp',
   '/media/spotify-player-motion.mp4?v=4k-stream',
@@ -148,7 +159,8 @@ const musicPlayer = landscapeMotionTile(
 const [incomeSlider, catchLiveActivity, ...remainingFeed] = catalogFeed.filter((_, index) => index !== recoveryIndex);
 const liveBoard = remainingFeed.find(card => attribute(card, 'data-title') === 'Catch Live Board');
 const sojaWebsite = remainingFeed.find(card => attribute(card, 'data-title') === 'Soja Website');
-const workFeed = [catchLiveActivity, daymark, modelPicker, startupWebDesign, dot, sano, liquidWaterSlider, ...remainingFeed.filter(card => card !== liveBoard && card !== sojaWebsite)];
+const lead = (tile, priority = '') => tile.replace('loading="lazy"', `loading="eager" data-work-lead${priority}`);
+const workFeed = [lead(catchLiveActivity, ' fetchpriority="high"'), lead(daymark), modelPicker, startupWebDesign, dot, sano, liquidWaterSlider, ...remainingFeed.filter(card => card !== liveBoard && card !== sojaWebsite)];
 const sailorfyIndex = workFeed.findIndex(card => attribute(card, 'data-title') === 'Sailorfy');
 const sailorfy = workFeed[sailorfyIndex];
 workFeed.splice(sailorfyIndex, 1, sailorfy, liveBoard, dotSplitScreen, liquidGlass, incomeSlider, chatHomeConcept, codexUsage, scrollControls, musicPlayer);
@@ -180,13 +192,13 @@ const html = `<!doctype html>
   <link rel="stylesheet" href="/world-times.css?v=20261019-v17" />
   <link rel="stylesheet" href="/interface-controls.css?v=20261019-v26" />
   <link rel="stylesheet" href="/work/reading-toolbar.css?v=20261019-v25" />
-  <link rel="stylesheet" href="/explorations/explorations.css?v=20261130-island-settle" />
+  <link rel="stylesheet" href="/explorations/explorations.css?v=20261130-full-resolution" />
   <script src="/media-sounds.js?v=20261021-v28" defer></script>
   <script src="/interface-sounds.js?v=20261022-v28" defer></script>
   <script src="/world-times.js?v=20261130-island-settle" defer></script>
   <script src="/work-availability.js?v=20261130-island-settle" defer></script>
-  <script src="/explorations/explorations.js?v=20261130-phone-qa" defer></script>
-  <script src="/motion-gallery.js?v=20261129-work-media" defer></script>
+  <script src="/explorations/explorations.js?v=20261130-responsive-media" defer></script>
+  <script src="/motion-gallery.js?v=20261130-responsive-posters" defer></script>
   <script src="/story-glass.js?v=20261019-v22" defer></script>
   <link rel="stylesheet" href="/media-dialog.css?v=20261022-v1" />
   <link rel="stylesheet" href="/media-motion.css?v=20261129-work-spring-handoff" />
@@ -221,6 +233,7 @@ ${mobileIdentity}
   <dialog id="media-viewer" aria-label="Media preview">
     <div class="viewer-stage"><img id="modal-image" alt="" hidden /><video id="modal-video" muted loop playsinline disablepictureinpicture hidden aria-label="Animation playback"></video></div>
     <button class="modal-close" data-liquid-glass type="button" aria-label="Close project preview"><span class="dismiss-key" aria-hidden="true">Esc to cancel</span><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" /></svg></button>
+    <button class="viewer-original" type="button" hidden>Load 8K</button>
   </dialog>
 </body>
 </html>
@@ -251,7 +264,7 @@ const panels = await Promise.all([
     .replace(/<header class="explorations-header">[\s\S]*?<\/header>\s*/, '')
     .replace(/<h1>[^<]+<\/h1>\s*/, '')
     .replace('data-liquid-glass href="/">','data-liquid-glass href="#index">')
-    .replaceAll('loading="eager" fetchpriority="high"', 'loading="lazy"');
+    .replaceAll(/loading="eager" data-work-lead( fetchpriority="high")?/g, 'loading="lazy" data-work-lead$1');
   if (name !== 'work') return main;
   const dialog = page.match(/<dialog\b[\s\S]*?<\/dialog>/)[0].replaceAll('id="modal-', 'id="work-modal-');
   return `${main}\n    ${dialog}`;
