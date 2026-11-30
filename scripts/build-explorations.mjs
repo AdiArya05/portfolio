@@ -160,18 +160,18 @@ const html = `<!doctype html>
   <link rel="stylesheet" href="/world-times.css?v=20261019-v17" />
   <link rel="stylesheet" href="/interface-controls.css?v=20261019-v26" />
   <link rel="stylesheet" href="/work/reading-toolbar.css?v=20261019-v25" />
-  <link rel="stylesheet" href="/explorations/explorations.css?v=20261114-phone-playback" />
+  <link rel="stylesheet" href="/explorations/explorations.css?v=20261130-island-settle" />
   <script src="/media-sounds.js?v=20261021-v28" defer></script>
   <script src="/interface-sounds.js?v=20261022-v28" defer></script>
-  <script src="/world-times.js?v=20261129-availability" defer></script>
-  <script src="/work-availability.js?v=20261130-island-handoff" defer></script>
+  <script src="/world-times.js?v=20261130-island-settle" defer></script>
+  <script src="/work-availability.js?v=20261130-island-settle" defer></script>
   <script src="/explorations/explorations.js?v=20261129-preview-return-ring" defer></script>
   <script src="/motion-gallery.js?v=20261129-work-media" defer></script>
   <script src="/story-glass.js?v=20261019-v22" defer></script>
   <link rel="stylesheet" href="/media-dialog.css?v=20261022-v1" />
   <link rel="stylesheet" href="/media-motion.css?v=20261129-work-spring-handoff" />
-  <link rel="stylesheet" href="/portfolio-pages.css?v=20261129-preview-return-ring" />
-  <link rel="stylesheet" href="/work-availability.css?v=20261130-island-handoff" />
+  <link rel="stylesheet" href="/portfolio-pages.css?v=20261130-island-settle" />
+  <link rel="stylesheet" href="/work-availability.css?v=20261130-island-settle" />
   <script src="/back-to-top.js?v=3" defer></script>
   <script src="/portfolio-nav.js?v=20261117-name-visibility" defer></script>
   <script src="/fluid-buttons.js?v=5" defer></script>

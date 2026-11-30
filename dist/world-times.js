@@ -342,6 +342,7 @@
   }
 
   function swipeIsland(direction) {
+    if (widget.inert) return;
     cancelHold();
     if (widget.classList.contains('is-open') || widget.classList.contains('is-spotify-open')) {
       setOpen(false);
@@ -354,7 +355,7 @@
   }
 
   function isIslandGestureTarget(event) {
-    if (phone.matches || event.target.closest('.island-globe, .island-zone, .availability-trigger')) return false;
+    if (phone.matches || widget.inert || event.target.closest('.island-globe, .island-zone, .availability-trigger')) return false;
     if (widget.contains(event.target)) return true;
     const activePill = widget.classList.contains('is-spotify-open') ? spotify : button;
     const primary = activePill.getBoundingClientRect();

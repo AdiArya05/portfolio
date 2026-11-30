@@ -62,24 +62,20 @@
 
 .availability-toolbar { position: relative; }
 
-.availability-toolbar:has(.availability-dialog[open]) .clock-island :is(.island-spotify, .time-zone-toggle, .time-zone-dropdown) {
-  visibility: hidden;
+.availability-toolbar:has(.availability-dialog[open]) .clock-island {
   opacity: 0;
-  pointer-events: none;
-}
-
-/* The animated shell and the live toolbar switch on the same paint. */
-.availability-toolbar:has(.availability-dialog[open]) .clock-island :is(.island-spotify, .time-zone-toggle, .time-zone-dropdown),
-.availability-toolbar[data-availability-handoff] .clock-island :is(.island-spotify, .time-zone-toggle, .time-zone-dropdown, .availability-trigger) {
   transition: none;
 }
 
-.availability-toolbar[data-availability-handoff] .availability-trigger { background: #000; }
+/* The compact controls return under the shell as its right edge clears them. */
+.availability-toolbar:has(.availability-dialog[open].is-closing) .clock-island {
+  opacity: 1;
+  transition: opacity 180ms ease 105ms;
+}
 
-.portfolio-index:has(.availability-dialog[open]) .footer-discover {
-  opacity: 0;
-  visibility: hidden;
-  pointer-events: none;
+.availability-toolbar[data-availability-handoff] .availability-trigger {
+  background: #000;
+  transition: none;
 }
 
 /* The shell grows around the calendar at the same pace as the clock. */
@@ -113,7 +109,7 @@
 .availability-dialog:not([open]) { display: none; }
 
 .availability-dialog.is-closing {
-  transition-delay: 85ms;
+  transition-delay: 32ms;
   pointer-events: none;
 }
 
@@ -143,7 +139,7 @@
   transition: opacity 100ms ease;
 }
 
-.availability-dialog.is-closing .availability-face { transition: opacity 125ms ease 280ms; }
+.availability-dialog.is-closing .availability-face { transition: opacity 150ms ease 90ms; }
 
 .availability-content {
   position: absolute;
@@ -162,7 +158,7 @@
 }
 
 .availability-dialog.is-closing .availability-content {
-  transition: opacity 85ms ease-out, visibility 0s 85ms;
+  transition: opacity 90ms ease-out, visibility 0s 90ms;
 }
 
 .availability-content:focus { outline: none; }

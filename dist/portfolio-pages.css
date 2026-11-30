@@ -604,7 +604,7 @@ html[data-theme="dark"] .page-scroll-button:hover { background:#35352f; }
   translate: 0 8px;
   scale: .96;
 }
-body:has(dialog[open]) .back-to-top { visibility: hidden; }
+body:has(dialog:modal) .back-to-top { visibility: hidden; }
 .back-to-top .down-arrow { transform: rotate(180deg); }
 @media (max-width: 700px) { .footer-discover { display: none; } }
 @media (prefers-reduced-motion: reduce) { .page-scroll-button { transition: none; } }
@@ -1132,7 +1132,7 @@ html[data-theme="dark"] .work-contact-actions a[href^="https://cal.com/"] {
   -webkit-mask-image: linear-gradient(to bottom, transparent 50%, #000);
   mask-image: linear-gradient(to bottom, transparent 50%, #000);
 }
-body:has(dialog[open]) .scroll-blur { visibility: hidden; }
+body:has(dialog:modal) .scroll-blur { visibility: hidden; }
 @media (max-width: 700px) {
   .scroll-blur { height: calc(60px + env(safe-area-inset-bottom)); }
 }

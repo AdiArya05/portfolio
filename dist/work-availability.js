@@ -386,6 +386,11 @@
     dialog.style.setProperty('--availability-compact-inset', `${toolbarBounds.right - from.right}px`);
   }
 
+  function releaseCompactBounds() {
+    trigger.style.removeProperty('inset-inline-end');
+    spotify.style.removeProperty('width');
+  }
+
   function layoutCalendar() {
     const from = trigger.getBoundingClientRect();
     const toolbarBounds = toolbar.getBoundingClientRect();
@@ -442,8 +447,10 @@
   trigger.addEventListener('click', () => {
     if (dialog.open) return;
     toolbar.removeAttribute('data-availability-handoff');
+    releaseCompactBounds();
     layoutCalendar();
     trigger.setAttribute('aria-expanded', 'true');
+    clock.inert = true;
     dialog.show();
     dialog.getBoundingClientRect();
     requestAnimationFrame(() => {
@@ -464,16 +471,30 @@
     trigger.setAttribute('aria-expanded', 'false');
     dialog.close();
     dialog.classList.remove('is-revealed', 'is-closing');
+    clock.inert = false;
+    if (restoreTriggerFocus && trigger.isConnected && !phone.matches) {
+      trigger.focus({ preventScroll: true });
+    }
     // Commit the collapsed toolbar before restoring its hover and press transitions.
     getComputedStyle(trigger).opacity;
     requestAnimationFrame(() => {
       if (dialog.open) return;
       toolbar.removeAttribute('data-availability-handoff');
-      if (restoreTriggerFocus && trigger.isConnected && !phone.matches) {
-        trigger.focus({ preventScroll: true });
-      }
+      releaseCompactBounds();
     });
     closing = false;
+  }
+
+  function finishAfterMotion(timer) {
+    if (!closing || timer !== closeTimer) return;
+    const transitions = [...dialog.getAnimations(), ...clock.getAnimations()]
+      .filter(transition => transition.playState === 'running' || transition.pending);
+    if (!transitions.length) {
+      finishClosing();
+      return;
+    }
+    Promise.allSettled(transitions.map(transition => transition.finished))
+      .then(() => finishAfterMotion(timer));
   }
 
   function close(restoreFocus = true) {
@@ -484,16 +505,18 @@
       finishClosing();
       return;
     }
+    // Spotify may change width while playing status refreshes during the return.
+    trigger.style.insetInlineEnd = getComputedStyle(trigger).insetInlineEnd;
+    spotify.style.width = getComputedStyle(spotify).width;
     setCompactBounds(trigger.getBoundingClientRect(), toolbar.getBoundingClientRect());
     dialog.classList.add('is-closing');
     dialog.classList.remove('is-revealed');
     // Let the closing transition finish even if the tab is backgrounded.
     closeTimer = setTimeout(finishClosing, 580);
+    const timer = closeTimer;
+    requestAnimationFrame(() => finishAfterMotion(timer));
   }
 
-  dialog.addEventListener('transitionend', event => {
-    if (closing && event.target === dialog && event.propertyName === 'width') finishClosing();
-  });
   document.addEventListener('keydown', event => {
     if (dialog.open && event.key === 'Escape' && !event.defaultPrevented) {
       event.preventDefault();
@@ -504,7 +527,9 @@
     if (dialog.open && !dialog.contains(event.target) && !trigger.contains(event.target)) close(false);
   });
   window.addEventListener('resize', () => {
-    if (dialog.open && !closing && !phone.matches) layoutCalendar();
+    if (!dialog.open || phone.matches) return;
+    if (closing) setCompactBounds(trigger.getBoundingClientRect(), toolbar.getBoundingClientRect());
+    else layoutCalendar();
   });
 
   updateTrigger();
