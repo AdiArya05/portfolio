@@ -61,7 +61,7 @@ const catalogFeed = phoneCards.map((card, index) => {
 });
 
 const sanoImage = '/media/sano-4x3-7680.webp';
-const sanoWebsite = '/media/sano-web-design-7680.webp';
+const sanoWebsite = '/media/sano-web-design-hero-2560.webp';
 const extraMedia = [
   [
     'Sano',
@@ -72,11 +72,11 @@ const extraMedia = [
   ],
   [
     'Web Design for Sano',
-    '/media/sano-web-design-3072.webp',
     sanoWebsite,
-    'Sano website design with a Golden Gate Bridge hero and an introduction to sourced product facts',
-    '/media/sano-web-design-768.webp 768w, /media/sano-web-design-1280.webp 1280w, /media/sano-web-design-1920.webp 1920w',
-    true,
+    sanoWebsite,
+    'Sano website hero with a Golden Gate Bridge illustration and white typography',
+    '/media/sano-web-design-hero-768.webp 768w, /media/sano-web-design-hero-1280.webp 1280w, /media/sano-web-design-hero-1920.webp 1920w',
+    '16/9',
   ],
   [
     'ChatGPT Home Concept',
@@ -95,15 +95,15 @@ const restoredMedia = [
   ['Soja Recovery Overview', '/work/soja/media/final-overview.webp', sojaSite, 'Soja’s daily recovery timeline with scheduled wake-up, bright light and first meal times'],
   ['Soja Welcome Screen', '/work/soja/media/final-welcome.webp', sojaSite, 'Soja’s welcome screen with the sleep tagline and sign-in options'],
 ];
-const stillTile = async ([title, src, href, alt, srcset, cropToTop]) => {
+const stillTile = async ([title, src, href, alt, srcset, aspectRatio]) => {
   const {width, height} = await sharp(path.join(dist, src)).metadata();
   const responsive = srcset
     ? ` srcset="${srcset}" sizes="(max-width: 700px) 100vw, 600px"`
     : '';
-  const position = cropToTop ? ' style="object-fit:cover;object-position:50% 0%"' : '';
-  const image = `<img class="card-media" src="${src}" width="${width}" height="${height}" alt="${alt}" loading="lazy" decoding="async"${responsive}${position}>`;
+  const image = `<img class="card-media" src="${src}" width="${width}" height="${height}" alt="${alt}" loading="lazy" decoding="async"${responsive}>`;
+  const frame = aspectRatio ? ` style="aspect-ratio:${aspectRatio}"` : '';
   return `<article class="exploration" data-title="${title}">
-    <button class="preview-open" type="button" aria-haspopup="dialog" aria-label="Open ${title} preview">${image}</button>
+    <button class="preview-open" type="button" aria-haspopup="dialog" aria-label="Open ${title} preview"${frame}>${image}</button>
     ${caption(title, href)}
   </article>`;
 };
@@ -163,14 +163,14 @@ const html = `<!doctype html>
   <script src="/media-sounds.js?v=20261021-v28" defer></script>
   <script src="/interface-sounds.js?v=20261022-v28" defer></script>
   <script src="/world-times.js?v=20261129-availability" defer></script>
-  <script src="/work-availability.js?v=20261130-island-clean" defer></script>
+  <script src="/work-availability.js?v=20261130-island-fit" defer></script>
   <script src="/explorations/explorations.js?v=20261129-preview-return-ring" defer></script>
   <script src="/motion-gallery.js?v=20261129-work-media" defer></script>
   <script src="/story-glass.js?v=20261019-v22" defer></script>
   <link rel="stylesheet" href="/media-dialog.css?v=20261022-v1" />
   <link rel="stylesheet" href="/media-motion.css?v=20261129-work-spring-handoff" />
   <link rel="stylesheet" href="/portfolio-pages.css?v=20261129-preview-return-ring" />
-  <link rel="stylesheet" href="/work-availability.css?v=20261130-island-clean" />
+  <link rel="stylesheet" href="/work-availability.css?v=20261130-island-fit" />
   <script src="/back-to-top.js?v=3" defer></script>
   <script src="/portfolio-nav.js?v=20261117-name-visibility" defer></script>
   <script src="/fluid-buttons.js?v=5" defer></script>

@@ -67,7 +67,7 @@ const destinations = {
   'Split Screen on iPhone': 'https://x.com/adiarya05/status/2120347912890892565',
   'Catch Live Activity': catchApp,
   'Sano': '/media/sano-4x3-7680.webp',
-  'Web Design for Sano': '/media/sano-web-design-7680.webp',
+  'Web Design for Sano': '/media/sano-web-design-hero-2560.webp',
   'Codex Usage Menu Bar': 'https://github.com/AdiArya05/codex-usage-menu-bar',
   'Music Player': `${portfolioRepo}/blob/main/dist/world-times.js`,
   'Sailorfy': 'https://sailorfy.framer.website/',
@@ -121,16 +121,16 @@ for (const piece of pieces) {
       }
     }
     if (title(piece) === 'Web Design for Sano') {
-      const original = await sharp(path.join(dist, destinations[title(piece)])).metadata();
-      assert.deepEqual([original.width, original.height], [7680, 9040]);
-      assert.deepEqual([metadata.width, metadata.height], [3072, 3616]);
-      assert(image.includes('object-fit:cover;object-position:50% 0%'), 'Show the website hero in the gallery tile');
+      assert.deepEqual([metadata.width, metadata.height], [2560, 1440]);
+      assert.equal(image.match(/src="([^"]+)"/)[1], destinations[title(piece)], 'Show the full native image in the desktop viewer and title link');
+      assert(piece.includes('style="aspect-ratio:16/9"'), 'Use the full-width website ratio for the gallery card');
+      assert(!image.includes('object-fit:cover'), 'Keep both ends of the website hero visible');
       const variants = image.match(/srcset="([^"]+)"/)[1].split(', ');
       for (const variant of variants) {
         const [src, descriptor] = variant.split(' ');
         const {width, height} = await sharp(path.join(dist, src)).metadata();
         assert.equal(descriptor, `${width}w`);
-        assert.equal(height, Math.round(width * original.height / original.width));
+        assert.equal(width * 9, height * 16);
       }
     }
     assert(!piece.includes('max-width:700px'),'Visible phone images must load real media');

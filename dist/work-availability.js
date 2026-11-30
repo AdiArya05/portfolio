@@ -56,16 +56,18 @@
         <div class="availability-heading">
           <button class="availability-arrow" type="button" data-back="times" aria-label="Back to times">‹</button>
           <h2>Your details</h2>
-          <span class="availability-selection"><span></span> <time></time></span>
+          <span class="availability-selection"><span></span> <span aria-hidden="true">·</span> <time></time></span>
           <span class="availability-details-status" id="availability-details-status" role="status"></span>
         </div>
         <div class="availability-fields">
-          <label class="availability-field">
-            <span>Name</span><input name="name" autocomplete="name" maxlength="120" required>
-          </label>
-          <label class="availability-field">
-            <span>Email</span><input name="email" type="email" autocomplete="email" inputmode="email" autocapitalize="none" maxlength="254" required>
-          </label>
+          <div class="availability-identity">
+            <label class="availability-field">
+              <span>Name</span><input name="name" autocomplete="name" maxlength="120" required>
+            </label>
+            <label class="availability-field">
+              <span>Email</span><input name="email" type="email" autocomplete="email" inputmode="email" autocapitalize="none" maxlength="254" required>
+            </label>
+          </div>
           <label class="availability-field">
             <span>Notes <small>Optional</small></span><input name="notes" maxlength="1000">
           </label>
@@ -108,6 +110,7 @@
   let loadingDates = false;
   let selectedDay;
   let timesPage = 0;
+  let timeColumns = 3;
   let pageSize = 6;
   let selectedTime;
   let submitting = false;
@@ -202,7 +205,11 @@
     timesStep.querySelector('.availability-zone').textContent = zone?.value || timeZone;
     timesGrid.replaceChildren();
     const offset = timesPage * pageSize;
-    for (const slot of selectedDay.slice(offset, offset + pageSize)) {
+    const visibleTimes = selectedDay.slice(offset, offset + pageSize);
+    const rows = Math.max(1, Math.ceil(visibleTimes.length / timeColumns));
+    timesGrid.style.setProperty('--time-rows', String(rows));
+    timesGrid.style.setProperty('--time-columns', String(Math.max(1, Math.ceil(visibleTimes.length / rows))));
+    for (const slot of visibleTimes) {
       const button = document.createElement('button');
       button.type = 'button';
       button.textContent = timeFormat.format(slot);
@@ -350,9 +357,8 @@
     const anchored = fitsControls.filter(option => option.top === rowTop);
     const { right, top, width, height } = (anchored.length ? anchored : fitsControls.length ? fitsControls : choices)
       .sort((first, second) => second.width * second.height - first.width * first.height)[0];
-    const columns = width >= 450 ? 4 : 3;
-    const slotsPerPage = columns * (height >= 188 ? 3 : 2);
-    dialog.style.setProperty('--time-columns', columns);
+    timeColumns = width >= 450 ? 4 : 3;
+    const slotsPerPage = timeColumns * (height >= 188 ? 3 : 2);
     dialog.classList.toggle('is-tight', height < 118);
     dialog.classList.toggle('is-roomy', height >= 164);
     if (slotsPerPage !== pageSize) {
@@ -398,7 +404,11 @@
     dialog.classList.remove('is-revealed');
     dialog.close();
     trigger.setAttribute('aria-expanded', 'false');
-    if (restoreTriggerFocus && !phone.matches) trigger.focus({ preventScroll: true });
+    if (restoreTriggerFocus && !phone.matches) {
+      requestAnimationFrame(() => {
+        if (!dialog.open && trigger.isConnected) trigger.focus({ preventScroll: true });
+      });
+    }
     closing = false;
   }
 
