@@ -15,7 +15,6 @@
   const fullDate = new Intl.DateTimeFormat('en-SG', { dateStyle: 'full', timeZone });
   const timeFormat = new Intl.DateTimeFormat('en-SG', { hour: '2-digit', minute: '2-digit', hourCycle: 'h23', timeZone });
   const zoneFormat = new Intl.DateTimeFormat('en-SG', { hour: 'numeric', timeZoneName: 'short', timeZone });
-  const pageSize = 6;
   const trigger = document.createElement('button');
   trigger.className = 'availability-trigger';
   trigger.type = 'button';
@@ -56,7 +55,7 @@
       <form class="availability-step" data-booking-step="details" hidden>
         <div class="availability-heading">
           <button class="availability-arrow" type="button" data-back="times" aria-label="Back to times">‹</button>
-          <h2></h2><span role="status"></span>
+          <h2>Your details</h2><span class="availability-selection"></span><span role="status"></span>
         </div>
         <div class="availability-fields">
           <input name="name" aria-label="Name" placeholder="Name" autocomplete="name" maxlength="120" required>
@@ -97,6 +96,7 @@
   let loadingDates = false;
   let selectedDay;
   let timesPage = 0;
+  let pageSize = 6;
   let selectedTime;
   let submitting = false;
   let bookingAttempt;
@@ -188,7 +188,7 @@
       button.textContent = timeFormat.format(slot);
       button.addEventListener('click', () => {
         selectedTime = slot;
-        detailsStep.querySelector('h2').textContent = `${shortDate.format(slot)} · ${timeFormat.format(slot)}`;
+        detailsStep.querySelector('.availability-selection').textContent = `${shortDate.format(slot)} · ${timeFormat.format(slot)}`;
         detailsStatus.textContent = '';
         showStep(detailsStep);
         detailsStep.elements.name.focus({ preventScroll: true });
@@ -280,27 +280,37 @@
     const toolbarBounds = toolbar.getBoundingClientRect();
     const navBounds = nav.getBoundingClientRect();
     const viewportWidth = document.documentElement.clientWidth;
-    let right = Math.min(viewportWidth - 16, Math.max(clock.getBoundingClientRect().right, navBounds.right + 292));
-    const widthBesideNav = right - navBounds.right - 12;
-    const besideNav = widthBesideNav >= 270;
-    let top = besideNav ? from.top : navBounds.bottom + 12;
-    let width = Math.min(430, besideNav ? widthBesideNav : right - 16);
-    let bottom = innerHeight - 16;
+    const rightEdge = Math.min(viewportWidth - 16, Math.max(clock.getBoundingClientRect().right + 24, navBounds.right + 282));
+    const besideNav = rightEdge - navBounds.right >= 270;
+    const leftEdge = besideNav ? navBounds.right + 12 : 16;
+    const rowTop = besideNav ? from.top : navBounds.bottom + 12;
+    const viewportBottom = innerHeight - 16;
     const content = document.querySelector('[data-portfolio-panel]:not([hidden]) #intro-heading, .article-header');
     const copy = content?.getBoundingClientRect();
-    if (copy && right - width < copy.right && right > copy.left && top < copy.bottom) {
-      const sideWidth = viewportWidth - copy.right - 28;
-      if (sideWidth >= 270) {
-        width = Math.min(width, sideWidth);
-        right = copy.right + width + 12;
-      } else if (copy.top - top < 118 && bottom - copy.bottom - 12 > copy.top - top - 12) {
-        top = copy.bottom + 12;
-      } else {
-        bottom = copy.top - 12;
-      }
-    }
-    const height = Math.min(138, Math.max(72, bottom - top));
+    const regions = copy ? [
+      [leftEdge, rightEdge, rowTop, Math.min(viewportBottom, copy.top - 12)],
+      [Math.max(leftEdge, copy.right + 12), viewportWidth - 16, rowTop, viewportBottom],
+      [leftEdge, rightEdge, Math.max(rowTop, copy.bottom + 12), viewportBottom],
+    ] : [[leftEdge, rightEdge, rowTop, viewportBottom]];
+    const choices = regions.map(([left, right, top, bottom]) => ({
+      right, top,
+      width: Math.max(0, Math.min(560, right - left)),
+      height: Math.max(0, Math.min(196, bottom - top)),
+    }));
+    const fitsControls = choices.filter(option => option.width >= 255 && option.height >= 100);
+    const anchored = fitsControls.filter(option => option.top === rowTop);
+    const { right, top, width, height } = (anchored.length ? anchored : fitsControls.length ? fitsControls : choices)
+      .sort((first, second) => second.width * second.height - first.width * first.height)[0];
+    const columns = width >= 450 ? 4 : 3;
+    const slotsPerPage = columns * (height >= 188 ? 3 : 2);
+    dialog.style.setProperty('--time-columns', columns);
     dialog.classList.toggle('is-tight', height < 118);
+    dialog.classList.toggle('is-roomy', height >= 164);
+    if (slotsPerPage !== pageSize) {
+      timesPage = Math.floor(timesPage * pageSize / slotsPerPage);
+      pageSize = slotsPerPage;
+      if (selectedDay && !timesStep.hidden) renderTimes();
+    }
     const dimensions = {
       'compact-width': from.width,
       'compact-height': from.height,
