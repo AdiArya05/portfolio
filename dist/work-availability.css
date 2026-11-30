@@ -90,6 +90,7 @@
   margin: 0;
   padding: 0;
   overflow: hidden;
+  overflow: clip;
   isolation: isolate;
   border: 0;
   border-radius: calc(var(--availability-compact-height) / 2);
@@ -104,6 +105,11 @@
 }
 
 .availability-dialog:not([open]) { display: none; }
+
+.availability-dialog.is-closing {
+  transition-delay: 85ms;
+  pointer-events: none;
+}
 
 .availability-dialog.is-revealed {
   top: var(--availability-top);
@@ -129,6 +135,8 @@
   transition: opacity 100ms ease;
 }
 
+.availability-dialog.is-closing .availability-face { transition: opacity 125ms ease 280ms; }
+
 .availability-content {
   position: absolute;
   inset: 0 0 auto auto;
@@ -143,6 +151,10 @@
   visibility: visible;
   opacity: 1;
   transition: opacity 230ms ease 115ms;
+}
+
+.availability-dialog.is-closing .availability-content {
+  transition: opacity 85ms ease-out, visibility 0s 85ms;
 }
 
 .availability-content:focus { outline: none; }

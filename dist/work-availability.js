@@ -455,8 +455,8 @@
 
   function finishClosing() {
     clearTimeout(closeTimer);
-    dialog.classList.remove('is-revealed');
     dialog.close();
+    dialog.classList.remove('is-revealed', 'is-closing');
     trigger.setAttribute('aria-expanded', 'false');
     if (restoreTriggerFocus && !phone.matches) {
       requestAnimationFrame(() => {
@@ -470,13 +470,14 @@
     if (closing || !dialog.open) return;
     closing = true;
     restoreTriggerFocus = restoreFocus;
-    if (phone.matches || reducedMotion.matches) {
+    if (phone.matches || reducedMotion.matches || !dialog.classList.contains('is-revealed')) {
       finishClosing();
       return;
     }
+    dialog.classList.add('is-closing');
     dialog.classList.remove('is-revealed');
-    // A hidden window can suspend transition events.
-    closeTimer = setTimeout(finishClosing, 490);
+    // Let the closing transition finish even if the tab is backgrounded.
+    closeTimer = setTimeout(finishClosing, 580);
   }
 
   dialog.addEventListener('transitionend', event => {
