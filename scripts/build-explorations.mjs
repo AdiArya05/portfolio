@@ -185,6 +185,7 @@ const html = `<!doctype html>
   <script src="/portfolio-nav.js?v=20261117-name-visibility" defer></script>
   <script src="/fluid-buttons.js?v=5" defer></script>
   <script src="/scroll-blur.js?v=20261121" defer></script>
+  <script src="/mac-scroll.js?v=20261130" defer></script>
 </head>
 <body class="reading-page explorations-view portfolio-section">
   ${toolbar.replace('href="/work/">Work', 'href="/work/" aria-current="page">Work').replace('href="/stories/" aria-current="page"','href="/stories/"')}
