@@ -111,13 +111,8 @@
   trackInfo.className = 'island-track';
   const trackName = document.createElement('span');
   const trackArtist = document.createElement('span');
-  trackArtist.className = 'island-track-artist';
-  const trackStatus = document.createElement('span');
-  trackStatus.className = 'island-track-status';
-  trackStatus.textContent = 'Last Played';
-  trackStatus.hidden = true;
   trackName.textContent = 'Checking Spotify…';
-  trackInfo.append(trackStatus, trackName, trackArtist);
+  trackInfo.append(trackName, trackArtist);
   const timeline = document.createElement('div');
   timeline.className = 'island-timeline';
   timeline.hidden = true;
@@ -135,10 +130,7 @@
     spotifyToggle.setAttribute('aria-expanded', String(open));
     spotifyDetails.inert = !open;
     if (restoreFocus) (open ? spotifyProfile : spotifyToggle).focus({ preventScroll: true });
-    if (open) {
-      updateTimeline(Date.now());
-      showLastPlayed();
-    }
+    if (open) updateTimeline(Date.now());
   }
 
   function toggleSpotify(open) {
@@ -151,14 +143,8 @@
   let lastPlaybackCheck = 0;
   let playbackRetryAt = 0;
   let playingTrack;
-  let lastPlayed;
-  let lastPlayedUnavailable = false;
-  let lastPlayedExpires = 0;
-  let lastPlayedPending;
 
-  function renderTrack(track, fallback = '', recent = false) {
-    spotify.classList.toggle('is-last-played', recent);
-    trackStatus.hidden = !recent;
+  function renderTrack(track, fallback) {
     if (!track?.artwork) {
       artwork.hidden = true;
       artwork.removeAttribute('src');
@@ -175,30 +161,6 @@
       trackInfo.animate([{ opacity: .45, transform: 'translateY(4px)' }, { opacity: 1, transform: 'translateY(0)' }],
         { duration: 240, easing: 'cubic-bezier(.22, 1, .36, 1)' });
     }
-  }
-
-  function showLastPlayed() {
-    if (playingTrack !== null || !widget.classList.contains('is-spotify-open')) return;
-    const fallback = lastPlayedUnavailable ? 'Open Spotify'
-      : lastPlayed === null ? 'No recent tracks' : 'Checking Spotify…';
-    renderTrack(lastPlayed, fallback, Boolean(lastPlayed));
-    if (lastPlayedPending || Date.now() < lastPlayedExpires) return;
-
-    lastPlayedPending = fetch('/api/last-played', { signal: AbortSignal.timeout(8000) })
-      .then(response => {
-        if (!response.ok) throw new Error('Listening history unavailable');
-        return response.json();
-      })
-      .then(result => {
-        lastPlayed = result.track ?? null;
-        lastPlayedUnavailable = false;
-      })
-      .catch(() => { lastPlayedUnavailable = true; })
-      .finally(() => {
-        lastPlayedExpires = Date.now() + 30000;
-        lastPlayedPending = undefined;
-        showLastPlayed();
-      });
   }
 
   function formatTrackTime(ms) {
@@ -233,14 +195,17 @@
     checkingPlayback = true;
     lastPlaybackCheck = now;
     let track;
+    let label = 'No live Spotify track';
     try {
       const response = await fetch('/api/now-playing', { signal: AbortSignal.timeout(7000) });
       if (!response.ok) throw new Error('Playback unavailable');
       const result = await response.json();
       playbackRetryAt = result.retryAt || 0;
       track = result.track;
+      if (playbackRetryAt > Date.now()) label = 'Open Spotify';
     } catch {
       playbackRetryAt = Date.now() + 30000;
+      label = 'Open Spotify';
     } finally {
       checkingPlayback = false;
     }
@@ -248,8 +213,7 @@
     playingTrack = track ?? null;
     spotify.classList.toggle('is-playing', Boolean(track));
     if (widget.classList.contains('is-spotify-open')) updateTimeline(Date.now());
-    if (track) renderTrack(track);
-    else showLastPlayed();
+    renderTrack(playingTrack, label);
   }
 
   function update() {

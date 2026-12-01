@@ -1,6 +1,5 @@
 import assert from 'node:assert/strict';
 import handler from '../api/now-playing.js';
-import lastPlayedHandler from '../api/last-played.js';
 
 process.env.SPOTIFY_CLIENT_ID = 'test-client';
 process.env.SPOTIFY_CLIENT_SECRET = 'test-secret';
@@ -37,31 +36,18 @@ globalThis.fetch = async url => {
     playbackStateAttempts++;
     return new Response(null, { status: 403 });
   }
-  if (url === 'https://api.spotify.com/v1/me/player/recently-played?limit=1') {
-    return Response.json({ items: [{ track: {
-      name: 'Previous song',
-      artists: [{ name: 'Previous artist' }],
-      duration_ms: 180000,
-      album: { images: [
-        { width: 640, url: 'https://i.scdn.co/image/large' },
-        { width: 300, url: 'https://i.scdn.co/image/album' },
-        { width: 128, url: 'https://example.com/album.jpg' },
-        { width: 64, url: 'https://i.scdn.co/image/small' }
-      ] }
-    } }] });
-  }
   assert.equal(url, 'https://api.spotify.com/v1/me/player/currently-playing');
   return upstream[samples++];
 };
 
-async function request(endpoint = handler) {
+async function request() {
   const response = {
     headers: {},
     setHeader(name, value) { this.headers[name] = value; },
     status(code) { this.code = code; return this; },
     json(body) { this.body = body; return this; }
   };
-  return endpoint({ method: 'GET' }, response);
+  return handler({ method: 'GET' }, response);
 }
 
 try {
@@ -91,15 +77,9 @@ try {
   assert.equal(samples, 3);
   assert.equal(playbackStateAttempts, 1, 'An unavailable optional playback endpoint is tried only once');
 
-  const recent = await request(lastPlayedHandler);
-  assert.equal(recent.code, 200);
-  assert.deepEqual(recent.body, { track: {
-    name: 'Previous song', artist: 'Previous artist', artwork: 'https://i.scdn.co/image/album'
-  } }, 'Listening history includes safe artwork and display metadata only');
-  assert.match(recent.headers['Cache-Control'], /s-maxage=30$/);
 } finally {
   Date.now = originalNow;
   globalThis.fetch = originalFetch;
 }
 
-console.log('PASS: shared Spotify playback samples, Retry-After cooldown, automatic recovery, and Last Played artwork.');
+console.log('PASS: shared Spotify playback samples, Retry-After cooldown and automatic recovery.');
