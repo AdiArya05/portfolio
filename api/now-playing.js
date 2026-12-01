@@ -1,4 +1,5 @@
 const { getAccessToken, invalidateAccessToken } = require('../lib/spotify-auth');
+const { spotifyTrackDetails } = require('../lib/spotify-track');
 
 const sampleLifetime = 10000;
 let cachedSample;
@@ -26,11 +27,9 @@ async function readPlayback(id, secret, refreshToken) {
       !item.name || !/^https:\/\/open\.spotify\.com\/track\/[a-zA-Z0-9]+$/.test(url)) {
     return { track: null };
   }
-  const artist = (item.artists || []).map(entry => entry.name).filter(Boolean).join(', ');
-  const artwork = item.album?.images?.find(image => image.width >= 120)?.url;
   return { track: {
-    name: item.name, artist, url,
-    artwork: /^https:\/\/i\.scdn\.co\/image\/[a-zA-Z0-9]+$/.test(artwork) ? artwork : null,
+    ...spotifyTrackDetails(item),
+    url,
     isPlaying: true,
     progressMs: progress_ms,
     durationMs: item.duration_ms,

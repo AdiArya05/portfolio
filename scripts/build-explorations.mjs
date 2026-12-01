@@ -206,14 +206,14 @@ const html = `<!doctype html>
   <link rel="stylesheet" href="/explorations/explorations.css?v=20261130-full-resolution" />
   <script src="/media-sounds.js?v=20261021-v28" defer></script>
   <script src="/interface-sounds.js?v=20261022-v28" defer></script>
-  <script src="/world-times.js?v=20261201-spotify-backoff" defer></script>
+  <script src="/world-times.js?v=20261201-last-played" defer></script>
   <script src="/work-availability.js?v=20261130-island-settle" defer></script>
   <script src="/explorations/explorations.js?v=20261130-responsive-media" defer></script>
   <script src="/motion-gallery.js?v=20261201-retina-video" defer></script>
   <script src="/story-glass.js?v=20261019-v22" defer></script>
   <link rel="stylesheet" href="/media-dialog.css?v=20261022-v1" />
   <link rel="stylesheet" href="/media-motion.css?v=20261129-work-spring-handoff" />
-  <link rel="stylesheet" href="/portfolio-pages.css?v=20261130-daymark-full" />
+  <link rel="stylesheet" href="/portfolio-pages.css?v=20261201-last-played" />
   <link rel="stylesheet" href="/work-availability.css?v=20261130-matching-pill" />
   <script src="/back-to-top.js?v=3" defer></script>
   <script src="/portfolio-nav.js?v=20261117-name-visibility" defer></script>

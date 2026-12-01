@@ -111,8 +111,13 @@
   trackInfo.className = 'island-track';
   const trackName = document.createElement('span');
   const trackArtist = document.createElement('span');
+  trackArtist.className = 'island-track-artist';
+  const trackStatus = document.createElement('span');
+  trackStatus.className = 'island-track-status';
+  trackStatus.textContent = 'Last Played';
+  trackStatus.hidden = true;
   trackName.textContent = 'Checking Spotify…';
-  trackInfo.append(trackName, trackArtist);
+  trackInfo.append(trackStatus, trackName, trackArtist);
   const timeline = document.createElement('div');
   timeline.className = 'island-timeline';
   timeline.hidden = true;
@@ -151,13 +156,32 @@
   let lastPlayedExpires = 0;
   let lastPlayedPending;
 
+  function renderTrack(track, fallback = '', recent = false) {
+    spotify.classList.toggle('is-last-played', recent);
+    trackStatus.hidden = !recent;
+    if (!track?.artwork) {
+      artwork.hidden = true;
+      artwork.removeAttribute('src');
+    } else if (artwork.getAttribute('src') !== track.artwork) {
+      artwork.hidden = false;
+      artwork.src = track.artwork;
+    }
+    const artist = track?.artist ?? '';
+    if (trackArtist.textContent !== artist) trackArtist.textContent = artist;
+    const name = track?.name ?? fallback;
+    if (trackName.textContent === name) return;
+    trackName.textContent = name;
+    if (track && widget.classList.contains('is-spotify-open') && !reduceMotion.matches) {
+      trackInfo.animate([{ opacity: .45, transform: 'translateY(4px)' }, { opacity: 1, transform: 'translateY(0)' }],
+        { duration: 240, easing: 'cubic-bezier(.22, 1, .36, 1)' });
+    }
+  }
+
   function showLastPlayed() {
     if (playingTrack !== null || !widget.classList.contains('is-spotify-open')) return;
-    const label = lastPlayed
-      ? `Last played — ${lastPlayed.name} · ${lastPlayed.artist}`
-      : lastPlayedUnavailable ? 'Open Spotify'
+    const fallback = lastPlayedUnavailable ? 'Open Spotify'
       : lastPlayed === null ? 'No recent tracks' : 'Checking Spotify…';
-    if (trackName.textContent !== label) trackName.textContent = label;
+    renderTrack(lastPlayed, fallback, Boolean(lastPlayed));
     if (lastPlayedPending || Date.now() < lastPlayedExpires) return;
 
     lastPlayedPending = fetch('/api/last-played', { signal: AbortSignal.timeout(8000) })
@@ -223,27 +247,9 @@
     if (track?.isPlaying === false) track = null;
     playingTrack = track ?? null;
     spotify.classList.toggle('is-playing', Boolean(track));
-    if (!track?.artwork) {
-      artwork.hidden = true;
-      artwork.removeAttribute('src');
-    } else if (artwork.getAttribute('src') !== track.artwork) {
-      artwork.hidden = false;
-      artwork.src = track.artwork;
-    }
     if (widget.classList.contains('is-spotify-open')) updateTimeline(Date.now());
-    if (track) {
-      if (trackArtist.textContent !== track.artist) trackArtist.textContent = track.artist;
-      if (trackName.textContent !== track.name) {
-        trackName.textContent = track.name;
-        if (widget.classList.contains('is-spotify-open') && !reduceMotion.matches) {
-          trackInfo.animate([{ opacity: .45, transform: 'translateY(4px)' }, { opacity: 1, transform: 'translateY(0)' }],
-            { duration: 240, easing: 'cubic-bezier(.22, 1, .36, 1)' });
-        }
-      }
-    } else {
-      trackArtist.textContent = '';
-      showLastPlayed();
-    }
+    if (track) renderTrack(track);
+    else showLastPlayed();
   }
 
   function update() {

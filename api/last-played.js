@@ -1,4 +1,5 @@
 const { getAccessToken, invalidateAccessToken } = require('../lib/spotify-auth');
+const { spotifyTrackDetails } = require('../lib/spotify-track');
 
 module.exports = async function handler(req, res) {
   if (req.method !== 'GET') {
@@ -19,10 +20,9 @@ module.exports = async function handler(req, res) {
     if (response.status === 401) invalidateAccessToken();
     if (!response.ok) throw new Error('Spotify history unavailable (' + response.status + ')');
     const { items } = await response.json();
-    const item = items?.[0]?.track;
-    const artist = item?.artists?.map(entry => entry.name).filter(Boolean).join(', ');
+    const track = spotifyTrackDetails(items?.[0]?.track);
     res.setHeader('Cache-Control', 'public, max-age=0, s-maxage=30');
-    return res.status(200).json({ track: item?.name && artist ? { name: item.name, artist } : null });
+    return res.status(200).json({ track: track.name && track.artist ? track : null });
   } catch (error) {
     console.warn('Last Played request failed', error.message);
     return res.status(503).json({ track: null });

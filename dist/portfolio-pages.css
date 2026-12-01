@@ -987,19 +987,23 @@ a[data-liquid-glass]:focus-visible {
   transform: translateY(0);
   transition-delay: 100ms;
 }
+/* Recent tracks use the artwork row without the playback timeline. */
+.clock-island.is-spotify-open .island-spotify.is-last-played {
+  height: 90px;
+}
 /* Center the idle message and icon in a shorter panel. */
-.clock-island.is-spotify-open .island-spotify:not(.is-playing) {
+.clock-island.is-spotify-open .island-spotify:not(.is-playing, .is-last-played) {
   height: 76px;
 }
-.clock-island.is-spotify-open .island-spotify:not(.is-playing) .island-spotify-profile {
+.clock-island.is-spotify-open .island-spotify:not(.is-playing, .is-last-played) .island-spotify-profile {
   inset-block-start: 19px;
 }
-.clock-island.is-spotify-open .island-spotify:not(.is-playing) .island-spotify-details {
+.clock-island.is-spotify-open .island-spotify:not(.is-playing, .is-last-played) .island-spotify-details {
   inset-block-start: 0;
   height: 76px;
   padding-inline: 4px 37px;
 }
-.island-spotify:not(.is-playing) .island-track span {
+.island-spotify:not(.is-playing, .is-last-played) .island-track span {
   white-space: normal;
   text-wrap: pretty;
 }
@@ -1015,7 +1019,8 @@ a[data-liquid-glass]:focus-visible {
   text-decoration: none;
 }
 .island-track span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.island-track span + span { color: #99999f; font-size: 14px; font-weight: 400; }
+.island-track .island-track-artist { color: #99999f; font-size: 14px; font-weight: 400; }
+.island-track .island-track-status { color: #a6a6ad; font-size: 11px; }
 .island-timeline {
   grid-column: 1 / -1;
   display: grid;
