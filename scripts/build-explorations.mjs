@@ -206,7 +206,7 @@ const html = `<!doctype html>
   <link rel="stylesheet" href="/explorations/explorations.css?v=20261130-full-resolution" />
   <script src="/media-sounds.js?v=20261021-v28" defer></script>
   <script src="/interface-sounds.js?v=20261022-v28" defer></script>
-  <script src="/world-times.js?v=20261201-spotify-idle" defer></script>
+  <script src="/world-times.js?v=20261201-spotify-history" defer></script>
   <script src="/work-availability.js?v=20261130-island-settle" defer></script>
   <script src="/explorations/explorations.js?v=20261130-responsive-media" defer></script>
   <script src="/motion-gallery.js?v=20261201-retina-video" defer></script>

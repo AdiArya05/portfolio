@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import handler from '../api/now-playing.js';
+import lastPlayedHandler from '../api/last-played.js';
 
 process.env.SPOTIFY_CLIENT_ID = 'test-client';
 process.env.SPOTIFY_CLIENT_SECRET = 'test-secret';
@@ -36,18 +37,26 @@ globalThis.fetch = async url => {
     playbackStateAttempts++;
     return new Response(null, { status: 403 });
   }
+  if (url === 'https://api.spotify.com/v1/me/player/recently-played?limit=1') {
+    return Response.json({ items: [{ track: {
+      name: 'Most recent song',
+      artists: [{ name: 'Test artist' }],
+      duration_ms: 180000,
+      album: { images: [{ width: 300, url: 'https://i.scdn.co/image/album' }] }
+    } }] });
+  }
   assert.equal(url, 'https://api.spotify.com/v1/me/player/currently-playing');
   return upstream[samples++];
 };
 
-async function request() {
+async function request(endpoint = handler) {
   const response = {
     headers: {},
     setHeader(name, value) { this.headers[name] = value; },
     status(code) { this.code = code; return this; },
     json(body) { this.body = body; return this; }
   };
-  return handler({ method: 'GET' }, response);
+  return endpoint({ method: 'GET' }, response);
 }
 
 try {
@@ -77,6 +86,11 @@ try {
   assert.equal(samples, 3);
   assert.equal(playbackStateAttempts, 1, 'An unavailable optional playback endpoint is tried only once');
 
+
+  const recent = await request(lastPlayedHandler);
+  assert.equal(recent.code, 200);
+  assert.deepEqual(recent.body, { track: { name: 'Most recent song', artist: 'Test artist' } },
+    'History returns the most recent track and text details only');
 } finally {
   Date.now = originalNow;
   globalThis.fetch = originalFetch;
