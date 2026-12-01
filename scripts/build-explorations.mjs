@@ -158,13 +158,12 @@ const musicPlayer = await landscapeMotionTile(
 );
 const [incomeSlider, catchLiveActivity, ...remainingFeed] = catalogFeed.filter((_, index) => index !== recoveryIndex);
 const liveBoard = remainingFeed.find(card => attribute(card, 'data-title') === 'Catch Live Board');
-const sojaWebsite = remainingFeed.find(card => attribute(card, 'data-title') === 'Soja Website');
 const lead = (tile, priority = '') => tile.replace('loading="lazy"', `loading="eager" data-work-lead${priority}`);
-const workFeed = [lead(catchLiveActivity, ' fetchpriority="high"'), lead(daymark), modelPicker, startupWebDesign, dot, sano, liquidWaterSlider, ...remainingFeed.filter(card => card !== liveBoard && card !== sojaWebsite)];
+const workFeed = [lead(catchLiveActivity, ' fetchpriority="high"'), lead(daymark), modelPicker, startupWebDesign, dot, sano, liquidWaterSlider, ...remainingFeed.filter(card => card !== liveBoard)];
 const sailorfyIndex = workFeed.findIndex(card => attribute(card, 'data-title') === 'Sailorfy');
 const sailorfy = workFeed[sailorfyIndex];
 workFeed.splice(sailorfyIndex, 1, sailorfy, liveBoard, dotSplitScreen, liquidGlass, incomeSlider, chatHomeConcept, codexUsage, scrollControls, musicPlayer);
-workFeed.push(catalogFeed[recoveryIndex], sojaWebsite, ...restoredFeed);
+workFeed.push(catalogFeed[recoveryIndex], ...restoredFeed);
 
 const indexPath = path.join(dist, 'index.html');
 const index = await fs.readFile(indexPath, 'utf8');

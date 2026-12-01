@@ -11,8 +11,8 @@ assert(!html.includes('reel-preview') && !html.includes('previewGallery('),'Remo
 assert(!html.includes('project-notes-heading'),'Keep the two project tabs without a heading');
 const match=html.match(/      function updateProgress\([^)]*\) \{[\s\S]*?\n      \}/);
 assert(match);
-const starts=[0,400,870,1270,1690,2100];
-const loopStart=500, loopPoint=2510;
+const starts=[0,400,870,1270,1690];
+const loopStart=500, loopPoint=2110;
 const last=starts.length - 1;
 const dots=cards.map(()=>({classes:new Set(),classList:{toggle(name,on){on?this.owner.classes.add(name):this.owner.classes.delete(name);}}}));
 dots.forEach(dot=>dot.classList.owner=dot);
