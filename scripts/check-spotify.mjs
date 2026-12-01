@@ -11,15 +11,16 @@ const originalNow = Date.now;
 const originalFetch = globalThis.fetch;
 Date.now = () => now;
 let samples = 0;
+let playbackStateAttempts = 0;
 const upstream = [
   Response.json({
     is_playing: true,
     progress_ms: 12345,
+    currently_playing_type: 'track',
     item: {
-      type: 'track',
+      id: 'abc',
       name: 'Test song',
       artists: [{ name: 'Test artist' }],
-      external_urls: { spotify: 'https://open.spotify.com/track/abc' },
       album: { images: [{ width: 300, url: 'https://i.scdn.co/image/abc' }] },
       duration_ms: 180000
     }
@@ -30,7 +31,11 @@ const upstream = [
 
 globalThis.fetch = async url => {
   if (url === 'https://accounts.spotify.com/api/token') {
-    return Response.json({ access_token: 'test-access', expires_in: 3600 });
+    return Response.json({ access_token: 'test-access', expires_in: 3600, scope: 'user-read-playback-state' });
+  }
+  if (url === 'https://api.spotify.com/v1/me/player') {
+    playbackStateAttempts++;
+    return new Response(null, { status: 403 });
   }
   if (url === 'https://api.spotify.com/v1/me/player/recently-played?limit=1') {
     return Response.json({ items: [{ track: {
@@ -66,6 +71,7 @@ try {
   assert.equal(first.body.track.observedAt, now);
   assert.equal(first.body.track.progressMs, 12345);
   assert.equal(first.body.track.isPlaying, true);
+  assert.equal(first.body.track.url, 'https://open.spotify.com/track/abc');
   assert.deepEqual(first.body, second.body);
   assert.match(first.headers['Cache-Control'], /s-maxage=10$/);
 
@@ -83,6 +89,7 @@ try {
   assert.equal(recovered.code, 200);
   assert.deepEqual(recovered.body, { track: null }, 'Recover automatically when Spotify reports no active track');
   assert.equal(samples, 3);
+  assert.equal(playbackStateAttempts, 1, 'An unavailable optional playback endpoint is tried only once');
 
   const recent = await request(lastPlayedHandler);
   assert.equal(recent.code, 200);
