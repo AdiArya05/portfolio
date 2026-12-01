@@ -137,17 +137,17 @@
   }
 
   function toggleSpotify(open) {
-    if (open) {
-      setOpen(false);
-      checkPlayback();
-    }
+    if (open) setOpen(false);
     setSpotifyOpen(open);
+    if (open) checkPlayback();
   }
 
   let checkingPlayback = false;
   let lastPlaybackCheck = 0;
+  let playbackRetryAt = 0;
   let playingTrack;
   let lastPlayed;
+  let lastPlayedUnavailable = false;
   let lastPlayedExpires = 0;
   let lastPlayedPending;
 
@@ -155,15 +155,22 @@
     if (playingTrack !== null || !widget.classList.contains('is-spotify-open')) return;
     const label = lastPlayed
       ? `Last played — ${lastPlayed.name} · ${lastPlayed.artist}`
-      : lastPlayed === null ? 'Adi isn’t listening to anything right now.' : 'Checking Spotify…';
+      : lastPlayedUnavailable ? 'Open Spotify'
+      : lastPlayed === null ? 'No recent tracks' : 'Checking Spotify…';
     if (trackName.textContent !== label) trackName.textContent = label;
     if (lastPlayedPending || Date.now() < lastPlayedExpires) return;
 
     lastPlayedPending = fetch('/api/last-played', { signal: AbortSignal.timeout(8000) })
-      .then(response => response.ok ? response.json() : null)
-      .catch(() => null)
+      .then(response => {
+        if (!response.ok) throw new Error('Listening history unavailable');
+        return response.json();
+      })
       .then(result => {
-        lastPlayed = result?.track ?? null;
+        lastPlayed = result.track ?? null;
+        lastPlayedUnavailable = false;
+      })
+      .catch(() => { lastPlayedUnavailable = true; })
+      .finally(() => {
         lastPlayedExpires = Date.now() + 30000;
         lastPlayedPending = undefined;
         showLastPlayed();
@@ -195,23 +202,26 @@
   }
 
   async function checkPlayback() {
-    if (phone.matches || document.hidden || checkingPlayback) return;
+    const now = Date.now();
+    const interval = widget.classList.contains('is-spotify-open') ? 10000 : 30000;
+    if (phone.matches || document.hidden || checkingPlayback ||
+        now < playbackRetryAt || now - lastPlaybackCheck < interval) return;
     checkingPlayback = true;
+    lastPlaybackCheck = now;
     let track;
-    let unavailable = false;
     try {
       const response = await fetch('/api/now-playing', { signal: AbortSignal.timeout(7000) });
       if (!response.ok) throw new Error('Playback unavailable');
-      track = (await response.json()).track;
-      lastPlaybackCheck = Date.now();
+      const result = await response.json();
+      playbackRetryAt = result.retryAt || 0;
+      track = result.track;
     } catch {
-      if (Date.now() - lastPlaybackCheck < 15000) return;
-      unavailable = true;
+      playbackRetryAt = Date.now() + 30000;
     } finally {
       checkingPlayback = false;
     }
     if (track?.isPlaying === false) track = null;
-    playingTrack = unavailable ? undefined : track ?? null;
+    playingTrack = track ?? null;
     spotify.classList.toggle('is-playing', Boolean(track));
     if (!track?.artwork) {
       artwork.hidden = true;
@@ -231,17 +241,10 @@
         }
       }
     } else {
-      if (unavailable) trackName.textContent = 'Spotify is temporarily unavailable';
       trackArtist.textContent = '';
       showLastPlayed();
     }
   }
-
-  setInterval(checkPlayback, 2000);
-  document.addEventListener('visibilitychange', checkPlayback);
-  phone.addEventListener('change', checkPlayback);
-  checkPlayback();
-
 
   function update() {
     const now = new Date();
@@ -439,6 +442,7 @@
   let timer;
   function tick() {
     update();
+    checkPlayback();
     timer = setTimeout(tick, 1000 - Date.now() % 1000);
   }
   function syncViewport() {
