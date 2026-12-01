@@ -1,21 +1,29 @@
 (() => {
+  function originalSource(video) {
+    const { src, codec, fallbackSrc } = video.dataset;
+    const needsFallback = codec && fallbackSrc && !video.canPlayType(`video/mp4; codecs="${codec}"`);
+    return needsFallback ? fallbackSrc : src;
+  }
+
   window.PortfolioMotionVideo = {
     prepare(video, source, {captureFrame = true} = {}) {
       video.width = Number(source.getAttribute('width')) || source.videoWidth;
       video.height = Number(source.getAttribute('height')) || source.videoHeight;
       video.poster = source.poster || source.closest?.('.motion-stage')?.querySelector('.motion-poster')?.currentSrc || source.dataset.poster || '';
-      if (captureFrame && source.readyState >= 2 && source.videoWidth) {
+      const tileSrc = source.dataset.tileSrc;
+      const upgrading = tileSrc && source.getAttribute('src') === tileSrc;
+      if ((captureFrame || upgrading) && source.readyState >= 2 && source.videoWidth) {
         const frame = document.createElement('canvas');
-        frame.width = Math.min(540, source.videoWidth);
+        frame.width = Math.min(upgrading ? 1536 : 540, source.videoWidth);
         frame.height = Math.round(frame.width * source.videoHeight / source.videoWidth);
         const context = frame.getContext('2d');
         if (context) {
           context.drawImage(source, 0, 0, frame.width, frame.height);
-          video.poster = frame.toDataURL('image/jpeg', .87);
+          video.poster = frame.toDataURL('image/jpeg', upgrading ? .94 : .87);
         }
       }
       video.muted = true;
-      const url = source.currentSrc || source.src || source.dataset.src;
+      const url = tileSrc ? originalSource(source) : source.currentSrc || source.src || source.dataset.src;
       if (video.getAttribute('src') !== url) video.src = url;
       video.currentTime = source.currentTime || 0;
     }
@@ -50,9 +58,8 @@
     if (shouldPlay) {
       if (!video.hasAttribute('src')) {
         const phoneSource = phone.matches && video.dataset.phoneSrc;
-        const needsFallback = video.dataset.codec &&
-          !video.canPlayType(`video/mp4; codecs="${video.dataset.codec}"`);
-        video.src = phoneSource || (needsFallback ? video.dataset.fallbackSrc : video.dataset.src);
+        const desktopTile = !phone.matches && window.devicePixelRatio <= 2.5 && video.dataset.tileSrc;
+        video.src = phoneSource || desktopTile || originalSource(video);
       }
       if (video.paused) video.play().catch(() => paint(video));
     } else video.pause();
@@ -105,8 +112,9 @@
       video.addEventListener('emptied', resetPoster);
       video.addEventListener('error', () => {
         resetPoster();
-        const fallback = video.dataset.fallbackSrc;
-        if (fallback && video.getAttribute('src') !== fallback) { video.src = fallback; sync(video); }
+        const current = video.getAttribute('src');
+        const fallback = current === video.dataset.tileSrc ? originalSource(video) : video.dataset.fallbackSrc;
+        if (fallback && current !== fallback) { video.src = fallback; sync(video); }
       });
     }
     video.addEventListener('playing', () => paint(video));

@@ -5,7 +5,7 @@ import {workImageSizes, workMedia} from './work-media.mjs';
 
 const dist = path.resolve(import.meta.dirname, '../dist');
 const responsive = workMedia(dist);
-const responsiveAttrs = srcset => srcset ? ` srcset="${srcset}" sizes="${workImageSizes}"` : '';
+const responsiveAttrs = (srcset, sizes = workImageSizes) => srcset ? ` srcset="${srcset}" sizes="${sizes}"` : '';
 const catalog = await fs.readFile(new URL('./gallery-cards.html', import.meta.url), 'utf8');
 const story = await fs.readFile(path.join(dist, 'work/catch/index.html'), 'utf8');
 const toolbar = story.match(/<header class="reading-toolbar"[\s\S]*?<\/header>/)[0];
@@ -32,13 +32,25 @@ const caption = (title, href) => {
 };
 const dotTitle = 'Dot In The Dynamic Island';
 const dotPoster = '/media/dot-iphone-assistant.webp';
+const desktopVideoTiles = new Map([
+  ['/media/dot-iphone-assistant-4k.mp4', 'dot-iphone-assistant-4k-ca21f2fcfb74-1536.mp4'],
+  ['/media/dot-split-screen-4k60.mp4', 'dot-split-screen-4k60-4de12828169a-1536.mp4'],
+  ['/media/income-slider-portfolio-gray-4k.mp4', 'income-slider-portfolio-gray-4k-d518a7ed2c43-1536.mp4'],
+  ['/media/liquid-glass-button-interaction-4k60.mp4', 'liquid-glass-button-interaction-4k60-7e66d518ba35-1536.mp4'],
+  ['/media/liquid-glass-water-slider-updated-8k60.mp4', 'liquid-glass-water-slider-updated-8k60-f6f169493acb-1536.mp4'],
+  ['/media/model-picker-4k60.mp4', 'model-picker-4k60-e1e804dbac39-1536.mp4'],
+  ['/media/spotify-player-motion.mp4', 'spotify-player-motion-50bfcfe4c3e8-1536.mp4'],
+]);
 const motionTile = async (title, attributes, video, href = '', aspectRatio) => {
-  const phoneSource = attribute(video, 'data-src').replace(/\.mp4(?:\?.*)?$/, '-phone.mp4');
+  const original = attribute(video, 'data-src').split('?')[0];
+  const tile = desktopVideoTiles.get(original);
+  const desktopTile = tile ? ` data-tile-src="/media/work-previews/${tile}"` : '';
+  const phoneSource = original.replace(/\.mp4$/, '-phone.mp4');
   const phonePoster = phoneSource.replace(/\.mp4$/, '-poster.webp');
   const autoplayOnOpen = title === dotTitle ? ' data-play-on-open' : '';
   const poster = attribute(video, 'poster');
   const [desktop, phone] = await Promise.all([responsive(poster), responsive(phonePoster)]);
-  const previewVideo = video.replace('<video ', `<video data-phone-src="${phoneSource}"${autoplayOnOpen} `)
+  const previewVideo = video.replace('<video ', `<video data-phone-src="${phoneSource}"${desktopTile}${autoplayOnOpen} `)
     .replace(' poster="', ' data-poster="');
   const frame = aspectRatio ? ` style="aspect-ratio:${aspectRatio}"` : '';
   return `<article class="exploration" ${attributes}>
@@ -197,7 +209,7 @@ const html = `<!doctype html>
   <script src="/world-times.js?v=20261201-spotify-backoff" defer></script>
   <script src="/work-availability.js?v=20261130-island-settle" defer></script>
   <script src="/explorations/explorations.js?v=20261130-responsive-media" defer></script>
-  <script src="/motion-gallery.js?v=20261130-responsive-posters" defer></script>
+  <script src="/motion-gallery.js?v=20261201-retina-video" defer></script>
   <script src="/story-glass.js?v=20261019-v22" defer></script>
   <link rel="stylesheet" href="/media-dialog.css?v=20261022-v1" />
   <link rel="stylesheet" href="/media-motion.css?v=20261129-work-spring-handoff" />
@@ -246,11 +258,27 @@ await fs.writeFile(path.join(dist, 'explorations/index.html'), `<!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="robots" content="noindex"><meta http-equiv="refresh" content="0; url=/work/"><title>Work — Aditya Arya</title></head>
 <body><a href="/work/">Continue to Work</a></body></html>\n`);
 
+async function optimizeSectionImages(page, section) {
+  const main = page.match(/<main\b[\s\S]*?<\/main>/)[0];
+  const icons = section === 'icons';
+  const widths = icons ? [384, 640, 896, 1280] : undefined;
+  const images = await Promise.all([...main.matchAll(/<img\b[^>]*>/g)].map(async ([image]) => {
+    let sizes = '(max-width: 700px) 1px, (max-width: 1320px) 55vw, 660px';
+    if (icons) sizes = image.includes('class="klicky-icon"')
+      ? '(max-width: 1320px) 37vw, 455px' : '(max-width: 1320px) 33vw, 390px';
+    const {srcset} = await responsive(attribute(image, 'src'), widths);
+    const base = image.replace(/ (?:srcset|sizes|loading)="[^"]*"/g, '');
+    return [image, base.replace(/>$/, ` loading="lazy"${responsiveAttrs(srcset, sizes)}>`)];
+  }));
+  const updated = new Map(images);
+  return page.replace(main, () => main.replace(/<img\b[^>]*>/g, image => updated.get(image)));
+}
+
 // The home document owns the tabs. Keep the individual documents as direct-link fallbacks.
 const linkedSections = await Promise.all([['stories', identity], ['icons', mobileIdentity]].map(async ([name, markup]) => {
   const file = path.join(dist, name, 'index.html');
-  const page = (await fs.readFile(file, 'utf8')).replace(identityMarker,
-    () => `<!-- portfolio-identity:start -->\n${markup}\n  <!-- portfolio-identity:end -->`);
+  const page = await optimizeSectionImages((await fs.readFile(file, 'utf8')).replace(identityMarker,
+    () => `<!-- portfolio-identity:start -->\n${markup}\n  <!-- portfolio-identity:end -->`), name);
   await fs.writeFile(file, page);
   return [name, page];
 }));

@@ -49,12 +49,9 @@
     fitFrame = requestAnimationFrame(fitIndex);
   }, {passive: true});
 
-  function warmWork() {
-    if (phone.matches || reduced.matches || navigator.connection?.saveData) return;
-    const video = panels.get('work').querySelector('.motion-stage video[data-src]');
-    if (!video || video.hasAttribute('src')) return;
-    video.preload = 'auto';
-    video.src = video.dataset.src;
+  const workLeadImages = panels.get('work').querySelectorAll('[data-work-lead]');
+  function warmWorkImages() {
+    for (const image of workLeadImages) image.loading = 'eager';
   }
 
   function select(name, animate = true) {
@@ -62,16 +59,13 @@
     entrance?.cancel();
 
     const previous = panels.get(current);
-    if (name === 'work') warmWork();
+    if (name === 'work') warmWorkImages();
     for (const popover of document.querySelectorAll(':popover-open')) popover.hidePopover();
     window.scrollTo({top: 0, left: 0, behavior: 'instant'});
     previous.hidden = true;
     if (current === 'work') window.dispatchEvent(new Event('portfolio-work-leave'));
     const panel = panels.get(name);
     panel.hidden = false;
-    if (name === 'work') {
-      for (const image of panel.querySelectorAll('[data-work-lead]')) image.loading = 'eager';
-    }
     footer.hidden = footerButton.hidden = name !== 'index';
     current = name;
     fitIndex();
@@ -86,7 +80,7 @@
   for (const link of links) {
     if (link.dataset.portfolioTab === 'work') {
       for (const event of ['pointerenter', 'pointerdown', 'focus']) {
-        link.addEventListener(event, warmWork, {once: true, passive: true});
+        link.addEventListener(event, warmWorkImages, {once: true, passive: true});
       }
     }
     link.addEventListener('click', event => {

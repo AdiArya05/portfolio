@@ -16,6 +16,7 @@ const makeVideo = (name, work = false) => {
     },
     addEventListener:(name,fn) => listeners[name]=fn,
     hasAttribute(name) { return !!this[name]; },
+    getAttribute(name) { return this[name] ?? null; },
     load() { this.loads++; },
     play() { this.paused=false; listeners.playing?.(); return Promise.resolve(); },
     pause() { this.paused=true; listeners.pause?.(); },
@@ -23,11 +24,13 @@ const makeVideo = (name, work = false) => {
   };
 };
 const videos = [makeVideo('income'),makeVideo('other'),makeVideo('income',true)];
+videos[2].dataset.tileSrc = '/media/work-previews/income-abcdef012345-1536.mp4';
+const window = {devicePixelRatio:2,addEventListener:(name,fn) => events.set(name,fn)};
 const document = { hidden:false, querySelectorAll:() => videos, addEventListener:(name,fn) => events.set(name,fn) };
 let observe;
 vm.runInNewContext(fs.readFileSync(new URL('../dist/motion-gallery.js',import.meta.url),'utf8'), {
   document,navigator,matchMedia:() => reduced,
-  window:{addEventListener:(name,fn) => events.set(name,fn)},
+  window,
   IntersectionObserver:class { constructor(fn) { observe=fn; } observe(){} unobserve(){} },
 });
 const visibility = (video,on) => observe([{target:video,isIntersecting:on,intersectionRatio:on ? 1 : 0}]);
@@ -44,6 +47,10 @@ visibility(videos[2],true);
 assert(videos[0].paused && videos[2].paused, 'Keep a user pause across infinite reel copies');
 videos[2].toggle();
 assert(!videos[0].paused && !videos[2].paused);
+assert.equal(videos[2].src, videos[2].dataset.tileSrc, 'Retina desktops play the smaller rendition in the gallery');
+const viewer = {getAttribute() { return null; }};
+window.PortfolioMotionVideo.prepare(viewer, videos[2], {captureFrame:false});
+assert.equal(viewer.src, videos[2].dataset.src, 'The expanded viewer uses the original video');
 visibility(videos[0],false);
 assert(videos[0].paused && !videos[2].paused, 'Only visible copies play');
 document.hidden=true; events.get('visibilitychange')();
