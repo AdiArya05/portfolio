@@ -27,7 +27,7 @@ if (!block.test(html)) throw new Error('The visitor count block is missing from 
 const label = new Intl.NumberFormat('en-SG').format(visitors);
 const updated = html.replace(block, (_, start, end) => [
   start,
-  `        <p class="footer-visitors">Last 30 days <span aria-hidden="true">→</span> ${label} visitor${visitors === 1 ? '' : 's'}</p>`,
+  `        <p class="footer-visitors">Last 30 days <span aria-hidden="true">→</span> <span class="footer-visitor-total">${label} visitor${visitors === 1 ? '' : 's'}</span></p>`,
   `        ${end}`,
 ].join('\n'));
 if (html !== updated) writeFileSync(indexPath, updated);

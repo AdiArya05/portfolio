@@ -180,7 +180,7 @@ const musicPlayer = await landscapeMotionTile(
 const [incomeSlider, catchLiveActivity, ...remainingFeed] = catalogFeed.filter((_, index) => index !== recoveryIndex);
 const liveBoard = remainingFeed.find(card => attribute(card, 'data-title') === 'Catch Live Board');
 const lead = (tile, priority = '') => tile.replace('loading="lazy"', `loading="eager" data-work-lead${priority}`);
-const workFeed = [lead(catchLiveActivity, ' fetchpriority="high"'), lead(daymarkWebsite), daymarkLogo, sanoWebsite, modelPicker, dot, sano, liquidWaterSlider, ...remainingFeed.filter(card => card !== liveBoard)];
+const workFeed = [lead(catchLiveActivity, ' fetchpriority="high"'), lead(daymarkWebsite), dot, daymarkLogo, modelPicker, sanoWebsite, sano, liquidWaterSlider, ...remainingFeed.filter(card => card !== liveBoard)];
 const sailorfyIndex = workFeed.findIndex(card => attribute(card, 'data-title') === 'Sailorfy');
 const sailorfy = workFeed[sailorfyIndex];
 workFeed.splice(sailorfyIndex, 1, sailorfy, liveBoard, dotSplitScreen, liquidGlass, incomeSlider, chatHomeConcept, codexUsage, scrollControls, musicPlayer);
@@ -222,7 +222,7 @@ const html = `<!doctype html>
   <script src="/story-glass.js?v=20261019-v22" defer></script>
   <link rel="stylesheet" href="/media-dialog.css?v=20261022-v1" />
   <link rel="stylesheet" href="/media-motion.css?v=20261129-work-spring-handoff" />
-  <link rel="stylesheet" href="/portfolio-pages.css?v=20261201-spotify-idle" />
+  <link rel="stylesheet" href="/portfolio-pages.css?v=20261204-work-layout" />
   <link rel="stylesheet" href="/work-availability.css?v=20261130-matching-pill" />
   <script src="/back-to-top.js?v=3" defer></script>
   <script src="/portfolio-nav.js?v=20261117-name-visibility" defer></script>

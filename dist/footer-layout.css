@@ -9,12 +9,10 @@
 
 .rainbow-footer-copy {
   position: relative;
-  display: flex;
-  justify-content: space-between;
+  display: grid;
+  grid-template-columns: max-content minmax(0, 1fr);
   align-items: first baseline;
-  flex-wrap: wrap;
   column-gap: 20px;
-  row-gap: 10px;
   margin-inline: clamp(28px, 4.2vw, 76px);
   padding-top: clamp(112px, 9vw, 152px);
   color: var(--muted);
@@ -24,9 +22,8 @@
 
 .rainbow-footer-copy p { margin: 0; }
 .rainbow-footer-copy .footer-visitors {
-  margin-inline-start: auto;
-  font-size: 13px;
-  font-variant-numeric: tabular-nums;
+  justify-self: end;
+  text-align: end;
 }
 .rainbow-footer-copy .name-swap { color: inherit; }
 
@@ -76,7 +73,12 @@
     margin-inline: var(--portfolio-gutter, 26px);
     column-gap: 12px;
     padding-block: 28px max(76px, calc(52px + env(safe-area-inset-bottom)));
-    font-size: 18px;
+    font-size: clamp(16px, 5vw, 18px);
   }
+  .footer-visitor-total { display: block; }
   .rainbow-footer-copy :is(.name-strike, .name-short) { display: none; }
+}
+
+@media (max-width: 319px) {
+  .rainbow-footer-copy { grid-template-columns: 1fr; row-gap: 8px; }
 }

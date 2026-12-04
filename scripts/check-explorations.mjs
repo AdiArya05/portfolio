@@ -31,10 +31,10 @@ for (const icon of iconFiles) assert(fs.existsSync(path.join(dist, icon)), 'Miss
 assert.deepEqual(pieces.map(title), [
   'Catch Live Activity',
   'Daymark Website',
-  'Daymark Logo',
-  'Sano Website',
-  'Model Picker',
   'Dot In The Dynamic Island',
+  'Daymark Logo',
+  'Model Picker',
+  'Sano Website',
   'Sano',
   'Liquid Glass Water Slider',
   'Sailorfy',
@@ -132,7 +132,7 @@ for (const piece of pieces) {
     assert.equal(Number(image.match(/height="(\d+)"/)[1]),metadata.height);
     if (['Sano', 'Daymark Logo'].includes(title(piece))) {
       assert.deepEqual([metadata.width, metadata.height], [7680, 5760]);
-      if (title(piece) === 'Daymark Logo') assert(!piece.includes('style="aspect-ratio:'), 'Use the same gallery frame for Daymark and Catch Live Activity');
+      if (title(piece) === 'Daymark Logo') assert(!piece.includes('style="aspect-ratio:'), 'Use the shared 4:3 frame for the Daymark Logo and Dot row');
       const variants = image.match(/srcset="([^"]+)"/)[1].split(', ');
       for (const variant of variants) {
         const [src, descriptor] = variant.split(' ');
