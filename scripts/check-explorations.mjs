@@ -66,6 +66,7 @@ for (const source of modelPosterSources) {
 }
 assert(modelPicker.includes('loading="lazy"') && !modelPicker.includes(' poster='), 'Only the responsive poster should load on the tile');
 assert.equal(title(cards[1]),'Income slider','Keep the separate desktop reel order');
+assert(pieces.every(piece => !/<(?:button|div) [^>]*style="aspect-ratio:/.test(piece)), 'Use the shared gallery frame for every card');
 assert(pieces.every(piece => piece.includes('class="catalog-title') && piece.includes('<time datetime=')), 'Each Work tile has a preview title and year');
 assert(pieces.slice(0, 2).every(piece => piece.includes('loading="eager" data-work-lead')), 'Load the first visible images immediately');
 assert(read('index.html').match(/loading="lazy" data-work-lead/g)?.length === 2, 'Defer both Work images until the home tab opens');
@@ -131,7 +132,6 @@ for (const piece of pieces) {
     assert.equal(Number(image.match(/height="(\d+)"/)[1]),metadata.height);
     if (['Sano', 'Daymark Logo'].includes(title(piece))) {
       assert.deepEqual([metadata.width, metadata.height], [7680, 5760]);
-      if (title(piece) === 'Daymark Logo') assert(!piece.includes('style="aspect-ratio:'), 'Use the shared 4:3 frame for the Daymark Logo and Model Picker row');
       const variants = image.match(/srcset="([^"]+)"/)[1].split(', ');
       for (const variant of variants) {
         const [src, descriptor] = variant.split(' ');
@@ -148,7 +148,6 @@ for (const piece of pieces) {
     if (['Sano Website', 'Daymark Website'].includes(title(piece))) {
       const isDaymark = title(piece) === 'Daymark Website';
       assert.deepEqual([metadata.width, metadata.height], isDaymark ? [7680, 4320] : [2560, 1440]);
-      assert(piece.includes('style="aspect-ratio:16/9"'), 'Use the full-width website ratio for the gallery card');
       assert(!image.includes('object-fit:cover'), 'Keep both ends of the website hero visible');
       const variants = image.match(/srcset="([^"]+)"/)[1].split(', ');
       for (const variant of variants) {

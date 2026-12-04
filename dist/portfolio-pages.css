@@ -102,9 +102,9 @@ body.portfolio-index .story {
 .explorations-feed [data-preview-return-focus]:focus { outline: none; }
 .explorations-feed .catalog-media-link { display: block; overflow: hidden; }
 .explorations-feed .motion-toggle { opacity: 1; }
-/* Work uses shared tile proportions so portrait and landscape media can sit together. */
-:is(.explorations-view, .explorations-page) .explorations-feed :is(.preview-open, .catalog-media-link) {
-  aspect-ratio: 4 / 3;
+/* Keep the gallery frames consistent while preserving each original composition. */
+.explorations-feed :is(.preview-open, .catalog-media-link, .motion-stage) { aspect-ratio: 4 / 3; }
+.explorations-feed :is(.preview-open, .catalog-media-link) {
   position: relative;
   background: #eff0f2;
 }
@@ -119,31 +119,14 @@ body.portfolio-index .story {
 }
 .explorations-page .explorations-feed .exploration[data-title="Sano"] .preview-open { background: transparent; }
 .explorations-feed .exploration[data-title="Scroll Controls"] .preview-open { background: #efeff1; }
-:is(.explorations-view, .explorations-page) .explorations-feed .motion-stage { aspect-ratio: 4 / 3; }
-@media (min-width: 601px) {
-  .explorations-page .explorations-feed .exploration[data-title="Catch Live Activity"] .preview-open {
-    aspect-ratio: 16 / 9;
-  }
-  .explorations-page .explorations-feed .exploration[data-title="Catch Live Activity"] .card-media {
-    object-fit: cover;
-  }
-  .explorations-page .explorations-feed [data-title="Dot In The Dynamic Island"] .motion-stage {
-    aspect-ratio: 16 / 9;
-  }
-  .explorations-page .explorations-feed [data-title="Dot In The Dynamic Island"] :is(.motion-poster, video) {
-    object-fit: cover;
-    object-position: center top;
-  }
-  .explorations-page .explorations-feed [data-title="Model Picker"] :is(.motion-poster, video) {
-    object-fit: cover;
-  }
+.explorations-feed .motion-stage .preview-open { background: #e4e4e4; }
+.explorations-feed [data-title="Daymark Website"] .preview-open {
+  background: linear-gradient(90deg, #2c1a0d, #685f76 50%, #726376 70%, #3e312d) top / 100% 50% no-repeat #0c0c0b;
 }
-@media (max-width: 600px) {
-  .explorations-page .explorations-feed [data-title="Model Picker"] .motion-stage {
-    aspect-ratio: 16 / 9;
-  }
+.explorations-feed [data-title="Sano Website"] .preview-open {
+  background: linear-gradient(90deg, #728c98, #99a29f 62%, #778d97) bottom / 100% 50% no-repeat #0a3544;
 }
-:is(.explorations-view, .explorations-page) .motion-stage .preview-open { background: #e4e4e4; }
+.explorations-feed [data-title="Model Picker"] .preview-open { background: #20170f; }
 
 .icons-index .work-icon-grid { margin-top: 24px; }
 .work-icon-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(16px, 3vw, 32px); }

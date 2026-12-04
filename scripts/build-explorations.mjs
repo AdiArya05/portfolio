@@ -98,7 +98,6 @@ const extraMedia = [
     'https://sano-refresh.vercel.app/',
     'Sano website hero with a Golden Gate Bridge illustration and white typography',
     '/media/sano-web-design-hero-768.webp 768w, /media/sano-web-design-hero-1280.webp 1280w, /media/sano-web-design-hero-1920.webp 1920w',
-    '16/9',
   ],
   [
     'Daymark Website',
@@ -106,7 +105,6 @@ const extraMedia = [
     'https://getdaymark.vercel.app/',
     'Daymark website hero with white typography over a painted sunset framed by an arch',
     '/media/daymark-website-hero-768.webp 768w, /media/daymark-website-hero-1280.webp 1280w, /media/daymark-website-hero-1920.webp 1920w',
-    '16/9',
     ['/media/daymark-website-hero-2560.webp 2560w', '/media/daymark-website-hero-3840.webp 3840w'],
   ],
   [
@@ -133,7 +131,7 @@ const restoredMedia = [
   ['Soja Recovery Overview', '/work/soja/media/final-overview.webp', sojaSite, 'Soja’s daily recovery timeline with scheduled wake-up, bright light and first meal times'],
   ['Soja Welcome Screen', '/work/soja/media/final-welcome.webp', sojaSite, 'Soja’s welcome screen with the sleep tagline and sign-in options'],
 ];
-const stillTile = async ([title, src, href, alt, srcset, aspectRatio, viewerVariants]) => {
+const stillTile = async ([title, src, href, alt, srcset, viewerVariants]) => {
   const {width, height, srcset: generated} = srcset
     ? await sharp(path.join(dist, src)).metadata()
     : await responsive(src);
@@ -144,9 +142,8 @@ const stillTile = async ([title, src, href, alt, srcset, aspectRatio, viewerVari
     viewer = ` data-viewer-srcset="${candidates}" data-full-resolution`;
   }
   const image = `<img class="card-media" src="${src}" width="${width}" height="${height}" alt="${alt}" loading="lazy" decoding="async"${responsiveAttrs(srcset || generated)}${viewer}>`;
-  const frame = aspectRatio ? ` style="aspect-ratio:${aspectRatio}"` : '';
   return `<article class="exploration" data-title="${title}">
-    <button class="preview-open" type="button" aria-haspopup="dialog" aria-label="Open ${title} preview"${frame}>${image}</button>
+    <button class="preview-open" type="button" aria-haspopup="dialog" aria-label="Open ${title} preview">${image}</button>
     ${caption(title, href)}
   </article>`;
 };
@@ -221,7 +218,7 @@ const html = `<!doctype html>
   <script src="/story-glass.js?v=20261019-v22" defer></script>
   <link rel="stylesheet" href="/media-dialog.css?v=20261022-v1" />
   <link rel="stylesheet" href="/media-motion.css?v=20261129-work-spring-handoff" />
-  <link rel="stylesheet" href="/portfolio-pages.css?v=20261204-work-order" />
+  <link rel="stylesheet" href="/portfolio-pages.css?v=20261204-work-frames" />
   <link rel="stylesheet" href="/work-availability.css?v=20261130-matching-pill" />
   <script src="/back-to-top.js?v=3" defer></script>
   <script src="/portfolio-nav.js?v=20261117-name-visibility" defer></script>
