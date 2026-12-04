@@ -31,10 +31,10 @@ for (const icon of iconFiles) assert(fs.existsSync(path.join(dist, icon)), 'Miss
 assert.deepEqual(pieces.map(title), [
   'Catch Live Activity',
   'Daymark Website',
-  'Dot In The Dynamic Island',
-  'Daymark Logo',
-  'Model Picker',
   'Sano Website',
+  'Dot In The Dynamic Island',
+  'Model Picker',
+  'Daymark Logo',
   'Sano',
   'Liquid Glass Water Slider',
   'Sailorfy',
@@ -55,7 +55,6 @@ assert.deepEqual(pieces.map(title), [
 const dot = pieces.find(piece => title(piece) === 'Dot In The Dynamic Island');
 assert(dot.includes('width="3840" height="2880"') && dot.includes('/media/dot-iphone-assistant-4k.mp4'));
 const modelPicker = pieces.find(piece => title(piece) === 'Model Picker');
-assert(modelPicker.includes('<div class="motion-stage" style="aspect-ratio:16/9">'));
 assert(modelPicker.includes('width="3840" height="2160"'));
 const modelPosterSources = [modelPicker.match(/data-poster="([^"]+)"/)[1]];
 for (const [, srcset] of modelPicker.matchAll(/srcset="([^"]+)"/g)) {
@@ -63,7 +62,7 @@ for (const [, srcset] of modelPicker.matchAll(/srcset="([^"]+)"/g)) {
 }
 for (const source of modelPosterSources) {
   const {width, height} = await sharp(path.join(dist, source)).metadata();
-  assert.equal(width * 9, height * 16, 'Model Picker posters must fill the widescreen row without cropping');
+  assert.equal(width * 9, height * 16, 'Preserve the native Model Picker poster aspect ratio');
 }
 assert(modelPicker.includes('loading="lazy"') && !modelPicker.includes(' poster='), 'Only the responsive poster should load on the tile');
 assert.equal(title(cards[1]),'Income slider','Keep the separate desktop reel order');
@@ -132,7 +131,7 @@ for (const piece of pieces) {
     assert.equal(Number(image.match(/height="(\d+)"/)[1]),metadata.height);
     if (['Sano', 'Daymark Logo'].includes(title(piece))) {
       assert.deepEqual([metadata.width, metadata.height], [7680, 5760]);
-      if (title(piece) === 'Daymark Logo') assert(!piece.includes('style="aspect-ratio:'), 'Use the shared 4:3 frame for the Daymark Logo and Dot row');
+      if (title(piece) === 'Daymark Logo') assert(!piece.includes('style="aspect-ratio:'), 'Use the shared 4:3 frame for the Daymark Logo and Model Picker row');
       const variants = image.match(/srcset="([^"]+)"/)[1].split(', ');
       for (const variant of variants) {
         const [src, descriptor] = variant.split(' ');

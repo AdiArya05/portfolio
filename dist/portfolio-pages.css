@@ -119,6 +119,7 @@ body.portfolio-index .story {
 }
 .explorations-page .explorations-feed .exploration[data-title="Sano"] .preview-open { background: transparent; }
 .explorations-feed .exploration[data-title="Scroll Controls"] .preview-open { background: #efeff1; }
+:is(.explorations-view, .explorations-page) .explorations-feed .motion-stage { aspect-ratio: 4 / 3; }
 @media (min-width: 601px) {
   .explorations-page .explorations-feed .exploration[data-title="Catch Live Activity"] .preview-open {
     aspect-ratio: 16 / 9;
@@ -126,8 +127,22 @@ body.portfolio-index .story {
   .explorations-page .explorations-feed .exploration[data-title="Catch Live Activity"] .card-media {
     object-fit: cover;
   }
+  .explorations-page .explorations-feed [data-title="Dot In The Dynamic Island"] .motion-stage {
+    aspect-ratio: 16 / 9;
+  }
+  .explorations-page .explorations-feed [data-title="Dot In The Dynamic Island"] :is(.motion-poster, video) {
+    object-fit: cover;
+    object-position: center top;
+  }
+  .explorations-page .explorations-feed [data-title="Model Picker"] :is(.motion-poster, video) {
+    object-fit: cover;
+  }
 }
-:is(.explorations-view, .explorations-page) .explorations-feed .motion-stage { aspect-ratio: 4 / 3; }
+@media (max-width: 600px) {
+  .explorations-page .explorations-feed [data-title="Model Picker"] .motion-stage {
+    aspect-ratio: 16 / 9;
+  }
+}
 :is(.explorations-view, .explorations-page) .motion-stage .preview-open { background: #e4e4e4; }
 
 .icons-index .work-icon-grid { margin-top: 24px; }
