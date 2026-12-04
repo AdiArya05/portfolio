@@ -30,9 +30,10 @@ assert.deepEqual(iconFiles, [
 for (const icon of iconFiles) assert(fs.existsSync(path.join(dist, icon)), 'Missing icon ' + icon);
 assert.deepEqual(pieces.map(title), [
   'Catch Live Activity',
-  'Daymark',
+  'Daymark Website',
+  'Daymark Logo',
+  'Sano Website',
   'Model Picker',
-  'Web Design for Startup',
   'Dot In The Dynamic Island',
   'Sano',
   'Liquid Glass Water Slider',
@@ -80,7 +81,9 @@ const destinations = {
   'Dot In The Dynamic Island': 'https://x.com/adiarya05/status/2119647006507598210',
   'Split Screen on iPhone': 'https://x.com/adiarya05/status/2120347912890892565',
   'Catch Live Activity': catchApp,
-  'Web Design for Startup': '/media/sano-web-design-hero-2560.webp',
+  'Daymark Website': 'https://getdaymark.vercel.app/',
+  'Daymark Logo': 'https://x.com/adiarya05/status/2128430388255289823?a=qupiLCkihwxuGMHyOXI&amp;s=20',
+  'Sano Website': 'https://sano-refresh.vercel.app/',
   'Codex Usage Menu Bar': 'https://github.com/AdiArya05/codex-usage-menu-bar',
   'Music Player': `${portfolioRepo}/blob/main/dist/world-times.js`,
   'Sailorfy': 'https://sailorfy.framer.website/',
@@ -94,7 +97,7 @@ const destinations = {
 };
 for (const piece of pieces) {
   const name = title(piece);
-  if (name === 'Daymark' || name === 'Sano') {
+  if (name === 'Sano') {
     assert(piece.includes(`<div class="catalog-caption"><span class="catalog-title">${name}</span><time`), `Use a plain caption for ${name}`);
   } else if (name === 'Income Slider') {
     assert(piece.includes('<button class="catalog-title preview-label"'));
@@ -127,9 +130,9 @@ for (const piece of pieces) {
     if (image.includes('-4k.webp')) assert(metadata.width >= 3840, 'Keep 4K assets at their native width');
     assert.equal(Number(image.match(/width="(\d+)"/)[1]),metadata.width);
     assert.equal(Number(image.match(/height="(\d+)"/)[1]),metadata.height);
-    if (['Sano', 'Daymark'].includes(title(piece))) {
+    if (['Sano', 'Daymark Logo'].includes(title(piece))) {
       assert.deepEqual([metadata.width, metadata.height], [7680, 5760]);
-      if (title(piece) === 'Daymark') assert(!piece.includes('style="aspect-ratio:'), 'Use the same gallery frame for Daymark and Catch Live Activity');
+      if (title(piece) === 'Daymark Logo') assert(!piece.includes('style="aspect-ratio:'), 'Use the same gallery frame for Daymark and Catch Live Activity');
       const variants = image.match(/srcset="([^"]+)"/)[1].split(', ');
       for (const variant of variants) {
         const [src, descriptor] = variant.split(' ');
@@ -138,14 +141,14 @@ for (const piece of pieces) {
         assert.equal(width * metadata.height, height * metadata.width);
       }
     }
-    if (title(piece) === 'Daymark') {
+    if (['Daymark Logo', 'Daymark Website'].includes(title(piece))) {
       assert(image.includes('data-full-resolution'), 'Keep the Daymark 8K original available in the viewer');
       const viewerCandidates = image.match(/data-viewer-srcset="([^"]+)"/)[1];
       assert(viewerCandidates.includes('2560w') && viewerCandidates.includes('3840w'));
     }
-    if (title(piece) === 'Web Design for Startup') {
-      assert.deepEqual([metadata.width, metadata.height], [2560, 1440]);
-      assert.equal(image.match(/src="([^"]+)"/)[1], destinations[title(piece)], 'Show the full native image in the desktop viewer and title link');
+    if (['Sano Website', 'Daymark Website'].includes(title(piece))) {
+      const isDaymark = title(piece) === 'Daymark Website';
+      assert.deepEqual([metadata.width, metadata.height], isDaymark ? [7680, 4320] : [2560, 1440]);
       assert(piece.includes('style="aspect-ratio:16/9"'), 'Use the full-width website ratio for the gallery card');
       assert(!image.includes('object-fit:cover'), 'Keep both ends of the website hero visible');
       const variants = image.match(/srcset="([^"]+)"/)[1].split(', ');

@@ -83,7 +83,7 @@ const catalogFeed = await Promise.all(phoneCards.map(async card => {
 }));
 
 const sanoImage = '/media/sano-4x3-7680.webp';
-const sanoWebsite = '/media/sano-web-design-hero-2560.webp';
+const sanoWebsiteImage = '/media/sano-web-design-hero-2560.webp';
 const daymarkImage = '/media/daymark-4x3-7680.webp';
 const extraMedia = [
   [
@@ -94,17 +94,26 @@ const extraMedia = [
     '/media/sano-4x3-768.webp 768w, /media/sano-4x3-1280.webp 1280w, /media/sano-4x3-1920.webp 1920w',
   ],
   [
-    'Web Design for Startup',
-    sanoWebsite,
-    sanoWebsite,
+    'Sano Website',
+    sanoWebsiteImage,
+    'https://sano-refresh.vercel.app/',
     'Sano website hero with a Golden Gate Bridge illustration and white typography',
     '/media/sano-web-design-hero-768.webp 768w, /media/sano-web-design-hero-1280.webp 1280w, /media/sano-web-design-hero-1920.webp 1920w',
     '16/9',
   ],
   [
-    'Daymark',
+    'Daymark Website',
+    '/media/daymark-website-hero-7680.webp',
+    'https://getdaymark.vercel.app/',
+    'Daymark website hero with white typography over a painted sunset framed by an arch',
+    '/media/daymark-website-hero-768.webp 768w, /media/daymark-website-hero-1280.webp 1280w, /media/daymark-website-hero-1920.webp 1920w',
+    '16/9',
+    ['/media/daymark-website-hero-2560.webp 2560w', '/media/daymark-website-hero-3840.webp 3840w'],
+  ],
+  [
+    'Daymark Logo',
     daymarkImage,
-    null,
+    'https://x.com/adiarya05/status/2128430388255289823?a=qupiLCkihwxuGMHyOXI&amp;s=20',
     'White Daymark wordmark over an illustrated sunset landscape with cypress trees',
     '/media/daymark-4x3-768.webp 768w, /media/daymark-4x3-1280.webp 1280w, /media/daymark-4x3-1920.webp 1920w',
   ],
@@ -125,14 +134,14 @@ const restoredMedia = [
   ['Soja Recovery Overview', '/work/soja/media/final-overview.webp', sojaSite, 'Soja’s daily recovery timeline with scheduled wake-up, bright light and first meal times'],
   ['Soja Welcome Screen', '/work/soja/media/final-welcome.webp', sojaSite, 'Soja’s welcome screen with the sleep tagline and sign-in options'],
 ];
-const stillTile = async ([title, src, href, alt, srcset, aspectRatio]) => {
+const stillTile = async ([title, src, href, alt, srcset, aspectRatio, viewerVariants]) => {
   const {width, height, srcset: generated} = srcset
     ? await sharp(path.join(dist, src)).metadata()
     : await responsive(src);
   let viewer = '';
   if (width === 7680) {
-    const larger = await responsive(src, [2560, 3840]);
-    const candidates = [srcset.split(', ').at(-1), ...larger.variants].join(', ');
+    const larger = viewerVariants ?? (await responsive(src, [2560, 3840])).variants;
+    const candidates = [srcset.split(', ').at(-1), ...larger].join(', ');
     viewer = ` data-viewer-srcset="${candidates}" data-full-resolution`;
   }
   const image = `<img class="card-media" src="${src}" width="${width}" height="${height}" alt="${alt}" loading="lazy" decoding="async"${responsiveAttrs(srcset || generated)}${viewer}>`;
@@ -146,7 +155,7 @@ const extraFeed = await Promise.all(extraMedia.map(stillTile));
 const restoredFeed = await Promise.all(restoredMedia.map(stillTile));
 
 const recoveryIndex = phoneCards.findIndex(card => attribute(card, 'data-title') === 'Soja Recovery');
-const [sano, startupWebDesign, daymark, chatHomeConcept, scrollControls, codexUsage] = extraFeed;
+const [sano, sanoWebsite, daymarkWebsite, daymarkLogo, chatHomeConcept, scrollControls, codexUsage] = extraFeed;
 const landscapeMotionTile = (title, poster, source, href, width = 3840, height = 2880, aspectRatio) => {
   const compatibility = title === 'Liquid Glass Water Slider' ? ' data-fallback-src="/media/liquid-glass-water-slider-updated-4k60.mp4" data-codec="hvc1"' : '';
   const video = `<video${compatibility} class="card-media" width="${width}" height="${height}" poster="${poster}" data-src="${source}" data-name="${title}" preload="none" muted loop playsinline disablepictureinpicture tabindex="-1" aria-hidden="true"></video>`;
@@ -171,7 +180,7 @@ const musicPlayer = await landscapeMotionTile(
 const [incomeSlider, catchLiveActivity, ...remainingFeed] = catalogFeed.filter((_, index) => index !== recoveryIndex);
 const liveBoard = remainingFeed.find(card => attribute(card, 'data-title') === 'Catch Live Board');
 const lead = (tile, priority = '') => tile.replace('loading="lazy"', `loading="eager" data-work-lead${priority}`);
-const workFeed = [lead(catchLiveActivity, ' fetchpriority="high"'), lead(daymark), modelPicker, startupWebDesign, dot, sano, liquidWaterSlider, ...remainingFeed.filter(card => card !== liveBoard)];
+const workFeed = [lead(catchLiveActivity, ' fetchpriority="high"'), lead(daymarkWebsite), daymarkLogo, sanoWebsite, modelPicker, dot, sano, liquidWaterSlider, ...remainingFeed.filter(card => card !== liveBoard)];
 const sailorfyIndex = workFeed.findIndex(card => attribute(card, 'data-title') === 'Sailorfy');
 const sailorfy = workFeed[sailorfyIndex];
 workFeed.splice(sailorfyIndex, 1, sailorfy, liveBoard, dotSplitScreen, liquidGlass, incomeSlider, chatHomeConcept, codexUsage, scrollControls, musicPlayer);

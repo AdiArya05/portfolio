@@ -9,6 +9,12 @@
 
 .rainbow-footer-copy {
   position: relative;
+  display: flex;
+  justify-content: space-between;
+  align-items: first baseline;
+  flex-wrap: wrap;
+  column-gap: 20px;
+  row-gap: 10px;
   margin-inline: clamp(28px, 4.2vw, 76px);
   padding-top: clamp(112px, 9vw, 152px);
   color: var(--muted);
@@ -17,6 +23,11 @@
 }
 
 .rainbow-footer-copy p { margin: 0; }
+.rainbow-footer-copy .footer-visitors {
+  margin-inline-start: auto;
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+}
 .rainbow-footer-copy .name-swap { color: inherit; }
 
 .rainbow-bands {
@@ -63,6 +74,7 @@
   .rainbow-bands { display: none; }
   .rainbow-footer-copy {
     margin-inline: var(--portfolio-gutter, 26px);
+    column-gap: 12px;
     padding-block: 28px max(76px, calc(52px + env(safe-area-inset-bottom)));
     font-size: 18px;
   }
