@@ -3,7 +3,7 @@
   --font-sans:ui-sans-serif,system-ui,sans-serif,"Apple Color Emoji","Segoe UI Emoji","Segoe UI Symbol","Noto Color Emoji";
   --portfolio-selection-text: #00b4ff;
   --portfolio-selection-background: #e7f7ff;
-  --portfolio-pointer-ink: #161616;
+  --portfolio-pointer-blue: #005fd1;
 }
 html,body { font-family:var(--font-sans); }
 body { font-size:16px; line-height:1.5; font-weight:400; }
@@ -20,13 +20,13 @@ html { scrollbar-gutter: stable; font-feature-settings: normal; font-variation-s
   position: fixed;
   inset: 0 auto auto 0;
   z-index: 2147483647;
-  width: 8px;
-  height: 8px;
+  width: 20px;
+  height: 20px;
   margin: 0;
   padding: 0;
   border: 0;
   border-radius: 999px;
-  background: var(--portfolio-pointer-ink);
+  background: rgb(140 140 140 / 40%);
   pointer-events: none;
   opacity: 0;
   transition-property: width, height, border-radius, background-color, opacity;
@@ -40,12 +40,13 @@ html { scrollbar-gutter: stable; font-feature-settings: normal; font-variation-s
   width: 3px;
   height: var(--pointer-line-height);
   border-radius: 2px;
+  background: var(--portfolio-pointer-blue);
 }
 
 .portfolio-pointer[data-mode="link"] {
-  width: 18px;
-  height: 18px;
-  background: rgb(22 22 22 / 35%);
+  width: 44px;
+  height: 44px;
+  background: color-mix(in srgb, var(--portfolio-pointer-blue) 32%, transparent);
 }
 
 @media (any-hover: hover) and (any-pointer: fine) and (prefers-reduced-motion: no-preference) and (forced-colors: none) {
