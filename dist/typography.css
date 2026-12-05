@@ -1,7 +1,9 @@
 /* Same system font stack and regular/medium hierarchy as Gavin Nelson. */
 :root {
   --font-sans:ui-sans-serif,system-ui,sans-serif,"Apple Color Emoji","Segoe UI Emoji","Segoe UI Symbol","Noto Color Emoji";
-  --portfolio-link-blue: #005fd1;
+  --portfolio-selection-text: #00b4ff;
+  --portfolio-selection-background: #e7f7ff;
+  --portfolio-pointer-ink: #161616;
 }
 html,body { font-family:var(--font-sans); }
 body { font-size:16px; line-height:1.5; font-weight:400; }
@@ -9,8 +11,8 @@ button,input,select,textarea { font-family:inherit; }
 html { scrollbar-gutter: stable; font-feature-settings: normal; font-variation-settings: normal; }
 
 ::selection {
-  color: white;
-  background: var(--portfolio-link-blue);
+  color: var(--portfolio-selection-text);
+  background: var(--portfolio-selection-background);
   text-shadow: none;
 }
 
@@ -18,10 +20,13 @@ html { scrollbar-gutter: stable; font-feature-settings: normal; font-variation-s
   position: fixed;
   inset: 0 auto auto 0;
   z-index: 2147483647;
-  width: 20px;
-  height: 20px;
+  width: 8px;
+  height: 8px;
+  margin: 0;
+  padding: 0;
+  border: 0;
   border-radius: 999px;
-  background: rgb(140 140 140 / 40%);
+  background: var(--portfolio-pointer-ink);
   pointer-events: none;
   opacity: 0;
   transition-property: width, height, border-radius, background-color, opacity;
@@ -29,17 +34,18 @@ html { scrollbar-gutter: stable; font-feature-settings: normal; font-variation-s
   transition-timing-function: cubic-bezier(.16, 1, .3, 1);
 }
 
+.portfolio-pointer::backdrop { background: transparent; pointer-events: none; }
+
 .portfolio-pointer[data-mode="text"] {
   width: 3px;
   height: var(--pointer-line-height);
   border-radius: 2px;
-  background: var(--portfolio-link-blue);
 }
 
 .portfolio-pointer[data-mode="link"] {
-  width: 44px;
-  height: 44px;
-  background: color-mix(in srgb, var(--portfolio-link-blue) 32%, transparent);
+  width: 18px;
+  height: 18px;
+  background: rgb(22 22 22 / 35%);
 }
 
 @media (any-hover: hover) and (any-pointer: fine) and (prefers-reduced-motion: no-preference) and (forced-colors: none) {

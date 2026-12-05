@@ -5,8 +5,10 @@ cursor.className = 'portfolio-pointer';
 cursor.setAttribute('aria-hidden', 'true');
 document.body.append(cursor);
 
-const nativeControls = 'iframe, :is(video, audio)[controls], input, textarea, select, [contenteditable]:not([contenteditable="false"]), dialog[open], [popover], .island-globe';
+const nativeControls = 'iframe, :is(video, audio)[controls], input, textarea, select, [contenteditable]:not([contenteditable="false"]), .island-globe';
 const links = 'a[href], button, summary, label[for], [role="button"], [role="tab"]';
+const supportsPopover = typeof cursor.showPopover === 'function';
+const overlaySelector = supportsPopover ? 'dialog[open], :popover-open' : 'dialog[open]';
 const range = document.createRange();
 const reach = 5;
 const nearby = [[-reach, 0], [reach, 0], [0, -reach], [0, reach]];
@@ -16,6 +18,7 @@ let frame = 0;
 let checkedTarget = null;
 let position = null;
 let lastFrame = 0;
+let cursorLayer = null;
 
 function textHeight(x, y, hit) {
   const caret = document.caretPositionFromPoint?.(x, y) ?? document.caretRangeFromPoint?.(x, y);
@@ -36,8 +39,10 @@ function textHeight(x, y, hit) {
 function hitAt(x, y) {
   const hit = document.elementFromPoint(x, y);
   if (!hit || hit.closest(nativeControls) || document.fullscreenElement) return { mode: 'native' };
-  if (selectionHeight) return { mode: 'text', height: selectionHeight };
-  if (hit.closest(links)) return { mode: 'link' };
+  const layer = hit.closest(overlaySelector);
+  if (layer && !supportsPopover) return { mode: 'native' };
+  if (selectionHeight) return { mode: 'text', height: selectionHeight, layer };
+  if (hit.closest(links)) return { mode: 'link', layer };
 
   let height = textHeight(x, y, hit);
   for (const [dx, dy] of nearby) {
@@ -45,7 +50,17 @@ function hitAt(x, y) {
     const next = document.elementFromPoint(x + dx, y + dy);
     if (next && !next.closest(`${nativeControls}, ${links}`)) height = textHeight(x + dx, y + dy, next);
   }
-  return height ? { mode: 'text', height } : { mode: 'idle' };
+  return height ? { mode: 'text', height, layer } : { mode: 'idle', layer };
+}
+
+function placeCursor(layer) {
+  if (cursorLayer && cursorLayer !== layer && cursor.matches(':popover-open')) cursor.hidePopover();
+  if (layer && !cursor.matches(':popover-open')) {
+    cursor.setAttribute('popover', 'manual');
+    cursor.showPopover();
+  }
+  if (!layer && cursorLayer) cursor.removeAttribute('popover');
+  cursorLayer = layer;
 }
 
 function render(now) {
@@ -54,7 +69,8 @@ function render(now) {
 
   if (checkedTarget !== target) {
     checkedTarget = target;
-    const { mode, height } = hitAt(target.x, target.y);
+    const { mode, height, layer = null } = hitAt(target.x, target.y);
+    placeCursor(layer);
     root.classList.toggle('has-portfolio-pointer', mode !== 'native');
     if (mode === 'native') {
       position = null;
@@ -92,6 +108,7 @@ function refresh() {
 
 function hide() {
   root.classList.remove('has-portfolio-pointer');
+  placeCursor(null);
   target = checkedTarget = position = null;
   selectionHeight = null;
   cancelAnimationFrame(frame);
@@ -115,6 +132,7 @@ window.addEventListener('pointerup', () => { selectionHeight = null; refresh(); 
 document.addEventListener('pointerout', event => { if (!event.relatedTarget) hide(); }, { passive: true });
 document.addEventListener('pointercancel', hide);
 document.addEventListener('dragstart', hide);
+document.addEventListener('toggle', event => { if (event.target !== cursor) refresh(); }, true);
 document.addEventListener('visibilitychange', () => { if (document.hidden) hide(); });
 window.addEventListener('blur', hide);
 window.addEventListener('pagehide', hide);
