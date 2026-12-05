@@ -206,8 +206,7 @@ const html = `<!doctype html>
   <link rel="canonical" href="https://adiarya.com/work" />
   <script src="/media-motion.js?v=20261129-work-spring-handoff" defer></script>
   <script src="/media-dialog.js?v=20261130-phone-qa" defer></script>
-  <link rel="stylesheet" href="/typography.css?v=20261205-cursor-restore" />
-  <script type="module" src="/portfolio-cursor.js?v=20261205-pointer-black"></script>
+  <link rel="stylesheet" href="/typography.css?v=20261205-arrow-restore" />
   <link rel="stylesheet" href="/work/case-study.css?v=20261130-phone-qa" />
   <link rel="stylesheet" href="/world-times.css?v=20261019-v17" />
   <link rel="stylesheet" href="/interface-controls.css?v=20261019-v26" />
