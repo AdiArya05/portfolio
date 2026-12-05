@@ -150,7 +150,9 @@ body.portfolio-index .story {
 .work-icon { margin: 0; }
 .work-icon > div { aspect-ratio: 1; display: grid; place-items: center; border-radius: 4px; background: #f0f0f2; }
 .work-icon picture { display: contents; }
+.work-icon picture > source { display: none; }
 .work-icon img { width: 65%; height: auto; aspect-ratio: 1; object-fit: contain; border-radius: 22%; }
+.work-icon .vault-icon { border-radius: 27%; }
 .work-icon .klicky-icon { mix-blend-mode: multiply; border-radius: 0; transform: scale(1.17); }
 .catalog-caption { padding: 10px 8px 0; }
 .catalog-title {
