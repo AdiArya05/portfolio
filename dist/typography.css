@@ -10,10 +10,6 @@ html { scrollbar-gutter: stable; font-feature-settings: normal; font-variation-s
     --portfolio-cursor: url("/media/portfolio-canvas-cursor.svg?v=thin") 4 4, url("/media/portfolio-canvas-cursor-25.png?v=thin") 4 4;
     cursor: var(--portfolio-cursor), auto;
   }
-  /* Let the browser use its text cursor on reading surfaces. */
-  :where(h1, h2, h3, h4, h5, h6, p, li, dt, dd, blockquote, figcaption, time, .intro, .catalog-caption, .rainbow-footer-copy):not(:where(a[href], button, summary, [role="button"], [role="tab"]) *) {
-    cursor: auto;
-  }
   :is(a[href], summary, button:not(:disabled)) {
     cursor: var(--portfolio-cursor), pointer !important;
   }
