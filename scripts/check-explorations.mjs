@@ -15,17 +15,19 @@ assert(cards.every(card =>
   pieces.some(piece => title(piece).toLowerCase() === title(card).toLowerCase())
 ), 'Work must include the remaining catalog media');
 assert(pieces.length > cards.length && !page.includes('class="work-icon-grid"'), 'Work is a media-only collage');
-const iconsPage = read('icons/index.html');
-const iconFiles = [...iconsPage.matchAll(/<figure class="work-icon"><div>(?:<a[^>]*>)?<img src="([^"]+)"/g)].map(match => match[1]);
+const iconFigures = html => [...html.matchAll(/<figure class="work-icon">[\s\S]*?<\/figure>/g)].map(([figure]) => figure);
+const icons = iconFigures(read('icons/index.html'));
+assert.deepEqual(iconFigures(read('index.html')), icons, 'Keep the Icons tab and page in sync');
+const iconFiles = icons.map(figure => figure.match(/<img src="([^"]+)"/)?.[1]);
 assert.deepEqual(iconFiles, [
   '/media/catch-blue-icon-4k.webp',
   '/media/wayauto-icon-4k.webp',
-  '/media/waypoint-icon-light-4k.webp',
+  '/media/vault-icon.png',
   '/media/klicky-icon-4k.webp',
   '/media/soja-orange-icon-4k.webp',
   '/media/catch-painted-blue-icon-4k.webp',
   '/media/catch-painted-orange-icon-4k.webp',
-  '/media/soja-peach-icon-4k.webp',
+  '/media/waypoint-icon-light-4k.webp',
 ]);
 for (const icon of iconFiles) assert(fs.existsSync(path.join(dist, icon)), 'Missing icon ' + icon);
 assert.deepEqual(pieces.map(title), [

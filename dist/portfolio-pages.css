@@ -149,6 +149,7 @@ body.portfolio-index .story {
 .work-icon-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(16px, 3vw, 32px); }
 .work-icon { margin: 0; }
 .work-icon > div { aspect-ratio: 1; display: grid; place-items: center; border-radius: 4px; background: #f0f0f2; }
+.work-icon picture { display: contents; }
 .work-icon img { width: 65%; height: auto; aspect-ratio: 1; object-fit: contain; border-radius: 22%; }
 .work-icon .klicky-icon { mix-blend-mode: multiply; border-radius: 0; transform: scale(1.17); }
 .catalog-caption { padding: 10px 8px 0; }
