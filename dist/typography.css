@@ -1,19 +1,9 @@
 /* Same system font stack and regular/medium hierarchy as Gavin Nelson. */
-:root {
-  --font-sans:ui-sans-serif,system-ui,sans-serif,"Apple Color Emoji","Segoe UI Emoji","Segoe UI Symbol","Noto Color Emoji";
-  --portfolio-selection-text: #00b4ff;
-  --portfolio-selection-background: #e7f7ff;
-}
+:root { --font-sans:ui-sans-serif,system-ui,sans-serif,"Apple Color Emoji","Segoe UI Emoji","Segoe UI Symbol","Noto Color Emoji"; }
 html,body { font-family:var(--font-sans); }
 body { font-size:16px; line-height:1.5; font-weight:400; }
 button,input,select,textarea { font-family:inherit; }
 html { scrollbar-gutter: stable; font-feature-settings: normal; font-variation-settings: normal; }
-
-::selection {
-  color: var(--portfolio-selection-text);
-  background: var(--portfolio-selection-background);
-  text-shadow: none;
-}
 
 @media (hover: hover) and (pointer: fine) {
   html {
@@ -24,8 +14,4 @@ html { scrollbar-gutter: stable; font-feature-settings: normal; font-variation-s
     cursor: var(--portfolio-cursor), pointer !important;
   }
   :is(input, textarea, [contenteditable="true"]) { cursor: text; }
-}
-
-@media (forced-colors: active) {
-  ::selection { color: HighlightText; background: Highlight; }
 }
