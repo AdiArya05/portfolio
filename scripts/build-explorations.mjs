@@ -202,7 +202,7 @@ const html = `<!doctype html>
   <title>Work — Aditya Arya</title>
   <meta name="description" content="Interfaces, websites and motion studies by Aditya Arya." />
   <meta name="theme-color" content="#fafafa" />
-  <link rel="icon" href="/media/aditya-arya-icon.png" />
+  <link rel="icon" href="/media/aditya-arya-icon.png?v=20261206-portrait" />
   <link rel="canonical" href="https://adiarya.com/work" />
   <script src="/media-motion.js?v=20261129-work-spring-handoff" defer></script>
   <script src="/media-dialog.js?v=20261130-phone-qa" defer></script>

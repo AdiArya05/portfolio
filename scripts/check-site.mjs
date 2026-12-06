@@ -192,11 +192,12 @@ for (const [project, entryCount] of [['soja', 1], ['catch', 2]]) {
     if (fs.statSync(target).isDirectory()) assert(fs.existsSync(path.join(target, 'index.html')));
   }
   for (const match of story.matchAll(/<img\b[^>]+\bsrc="([^"]+)"[^>]*>/g)) {
-    const metadata = await sharp(path.join(dist, match[1])).metadata();
+    const imagePath = new URL(match[1], origin + route).pathname;
+    const metadata = await sharp(path.join(dist, decodeURIComponent(imagePath))).metadata();
     assert.equal(Number(match[0].match(/width="(\d+)"/)[1]), metadata.width);
     assert.equal(Number(match[0].match(/height="(\d+)"/)[1]), metadata.height);
     assert(/alt="[^"]*"/.test(match[0]), 'Every story image needs an alt attribute');
-    if (!match[1].startsWith('/work/article-media/')) continue;
+    if (!imagePath.startsWith('/work/article-media/')) continue;
     assert(/alt="[^"]+"/.test(match[0]), 'Describe project images');
     const candidates = match[0].match(/srcset="([^"]+)"/)?.[1].split(', ') ?? [];
     assert.equal(candidates.length, 2, 'Provide two responsive sizes for each article image');
