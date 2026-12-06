@@ -61,6 +61,16 @@
           return;
         }
         doc.documentElement.classList.add('story-embedded');
+        const images = [...doc.querySelectorAll('main img[srcset]')];
+        function sizeArticleImages() {
+          const widths = images.map(image => Math.ceil(image.getBoundingClientRect().width));
+          images.forEach((image, index) => {
+            const width = widths[index];
+            if (width && image.sizes !== `${width}px`) image.sizes = `${width}px`;
+          });
+        }
+        sizeArticleImages();
+        doc.defaultView.addEventListener('resize', sizeArticleImages);
         for (const link of doc.querySelectorAll('a[href]:not([target])')) {
           if (!link.getAttribute('href').startsWith('#')) link.target = '_top';
         }

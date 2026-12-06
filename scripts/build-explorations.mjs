@@ -221,7 +221,7 @@ const html = `<!doctype html>
   <script src="/media-motion.js?v=20261206-viewer-polish" defer></script>
   <script src="/media-dialog.js?v=20261206-full-article" defer></script>
   <link rel="stylesheet" href="/typography.css?v=20261115-thin-cursor" />
-  <link rel="stylesheet" href="/work/case-study.css?v=20261206-full-article" />
+  <link rel="stylesheet" href="/work/case-study.css?v=20261206-wide-article" />
   <link rel="stylesheet" href="/world-times.css?v=20261019-v17" />
   <link rel="stylesheet" href="/interface-controls.css?v=20261019-v26" />
   <link rel="stylesheet" href="/work/reading-toolbar.css?v=20261019-v25" />
@@ -235,7 +235,7 @@ const html = `<!doctype html>
   <script src="/story-glass.js?v=20261019-v22" defer></script>
   <link rel="stylesheet" href="/media-dialog.css?v=20261022-v1" />
   <link rel="stylesheet" href="/media-motion.css?v=20261206-media-viewer" />
-  <link rel="stylesheet" href="/portfolio-pages.css?v=20261206-full-article" />
+  <link rel="stylesheet" href="/portfolio-pages.css?v=20261206-wide-article" />
   <script type="module">
     const platform = navigator.userAgentData?.platform || navigator.platform;
     if (/^Mac/i.test(platform) && !navigator.maxTouchPoints) {

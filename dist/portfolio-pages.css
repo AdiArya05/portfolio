@@ -1213,11 +1213,11 @@ html:has(#story-reader:modal) { overflow: hidden; }
   .story-entry[data-story-reader-origin] .story-visual { opacity: 1; visibility: visible; transform: none; }
 }
 #story-reader {
-  --reader-inset: clamp(10px, 2.5vw, 32px);
+  --reader-inset: clamp(10px, 1.5vw, 24px);
   --work-corner-size: 16px;
   position: fixed;
   inset: 0;
-  width: min(calc(100% - 2 * var(--reader-inset)), 1200px);
+  width: calc(100% - 2 * var(--reader-inset));
   height: calc(100dvh - 2 * var(--reader-inset));
   max-width: none;
   max-height: none;

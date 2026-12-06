@@ -182,7 +182,8 @@ body.reading-page main,body.reading-page figure,body.reading-page .next-project-
 .story-embedded body.editorial-story { padding-top: 0; }
 .story-embedded body.editorial-story > :is(.reading-toolbar, .portfolio-introduction) { display: none; }
 .story-embedded body.editorial-story main#story {
-  width: min(760px, var(--portfolio-toolbar-width));
+  width: 100%;
   margin-top: clamp(64px, 7vw, 96px);
+  padding-inline: clamp(12px, 1.5vw, 24px);
 }
 .story-embedded article > .prose > p { max-width: 68ch; }
