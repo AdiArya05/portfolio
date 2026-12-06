@@ -191,13 +191,15 @@ const vaultBlueprint = await landscapeMotionTile('Vault Blueprint Film', '/media
 const [incomeSlider, catchLiveActivity, ...remainingFeed] = catalogFeed.filter((_, index) => index !== recoveryIndex);
 const liveBoard = remainingFeed.find(card => attribute(card, 'data-title') === 'Catch Live Board');
 const lead = (tile, priority = '') => tile.replace('loading="lazy"', `loading="eager" data-work-lead${priority}`);
-const workFeed = [lead(catchLiveActivity, ' fetchpriority="high"'), lead(daymarkWebsite), sanoWebsite,
-  wayAutoMockup, dot, modelPicker, vaultBlueprint, daymarkLogo, sano, liquidWaterSlider,
-  ...remainingFeed.filter(card => card !== liveBoard)];
-const sailorfyIndex = workFeed.findIndex(card => attribute(card, 'data-title') === 'Sailorfy');
-const sailorfy = workFeed[sailorfyIndex];
-workFeed.splice(sailorfyIndex, 1, sailorfy, liveBoard, klickyMockup, dotSplitScreen, liquidGlass, incomeSlider, chatHomeConcept, codexUsage, scrollControls, musicPlayer);
-workFeed.push(catalogFeed[recoveryIndex], ...restoredFeed);
+const sailorfy = remainingFeed.find(card => attribute(card, 'data-title') === 'Sailorfy');
+const [catchNearby, sojaOnboarding, sojaOverview, ...remainingRestored] = restoredFeed;
+const workFeed = [
+  lead(catchLiveActivity, ' fetchpriority="high"'), lead(daymarkWebsite), sanoWebsite,
+  wayAutoMockup, dot, vaultBlueprint, liquidWaterSlider, daymarkLogo, sailorfy, modelPicker, sano, liveBoard,
+  klickyMockup, dotSplitScreen, liquidGlass, incomeSlider, chatHomeConcept, catalogFeed[recoveryIndex],
+  codexUsage, scrollControls, sojaOnboarding, musicPlayer, catchNearby, sojaOverview,
+  ...remainingFeed.filter(card => card !== liveBoard && card !== sailorfy), ...remainingRestored,
+];
 
 const indexPath = path.join(dist, 'index.html');
 const index = await fs.readFile(indexPath, 'utf8');
@@ -230,12 +232,12 @@ const html = `<!doctype html>
   <script src="/interface-sounds.js?v=20261022-v28" defer></script>
   <script src="/world-times.js?v=20261201-spotify-history" defer></script>
   <script src="/work-availability.js?v=20261130-island-settle" defer></script>
-  <script src="/explorations/explorations.js?v=20261206-balanced-work-rows" defer></script>
+  <script src="/explorations/explorations.js?v=20261206-equal-work-columns" defer></script>
   <script src="/motion-gallery.js?v=20261201-retina-video" defer></script>
   <script src="/story-glass.js?v=20261019-v22" defer></script>
   <link rel="stylesheet" href="/media-dialog.css?v=20261022-v1" />
   <link rel="stylesheet" href="/media-motion.css?v=20261206-media-viewer" />
-  <link rel="stylesheet" href="/portfolio-pages.css?v=20261206-balanced-work-rows" />
+  <link rel="stylesheet" href="/portfolio-pages.css?v=20261206-equal-work-columns" />
   <script type="module">
     const platform = navigator.userAgentData?.platform || navigator.platform;
     if (/^Mac/i.test(platform) && !navigator.maxTouchPoints) {

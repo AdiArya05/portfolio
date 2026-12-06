@@ -8,36 +8,40 @@
     let previousWidth = 0;
     let previousColumns = 0;
     const layout = () => {
-      const width = Math.floor(collage.getBoundingClientRect().width);
+      const width = collage.getBoundingClientRect().width;
       const style = getComputedStyle(collage);
       const columns = Number.parseInt(style.getPropertyValue('--work-columns'), 10);
       const gap = Number.parseFloat(style.getPropertyValue('--work-gap'));
-      if (!width || !columns || !Number.isFinite(gap) ||
+      const unit = Number.parseFloat(style.getPropertyValue('--work-row-unit'));
+      if (!width || !columns || !Number.isFinite(gap) || !(unit > 0) ||
         (width === previousWidth && columns === previousColumns)) return;
       previousWidth = width;
       previousColumns = columns;
 
-      let index = 0;
-      while (index < tiles.length) {
-        const remaining = tiles.length - index;
-        // Share an otherwise lone final tile with the preceding row.
-        const count = remaining === columns + 1
-          ? (columns === 2 ? 3 : 2)
-          : Math.min(columns, remaining);
-        const row = tiles.slice(index, index + count);
-        const available = width - (count - 1) * gap;
-        const totalRatio = row.reduce((sum, tile) => sum + tile.ratio, 0);
-        let used = 0;
-        row.forEach(({element, ratio}, position) => {
-          const tileWidth = position === row.length - 1
-            ? available - used
-            : Math.round(available * ratio / totalRatio);
-          used += tileWidth;
-          element.style.setProperty('--work-tile-width', `${tileWidth}px`);
-        });
-        index += count;
+      const columnWidth = (width - (columns - 1) * gap) / columns;
+      const endRows = Array(columns).fill(1);
+      const place = ({element, ratio}, column, row) => {
+        const span = Math.ceil((columnWidth / ratio + gap) / unit);
+        element.style.setProperty('--work-column', column + 1);
+        element.style.setProperty('--work-row', row);
+        element.style.setProperty('--work-rows', span);
+        endRows[column] = row + span;
+      };
+
+      // Start the last group together, even when a new tile would otherwise sit on its own.
+      const lastGroupSize = Math.max(2, tiles.length % columns || columns);
+      const lastGroupStart = Math.max(0, tiles.length - lastGroupSize);
+      for (const tile of tiles.slice(0, lastGroupStart)) {
+        const row = Math.min(...endRows);
+        place(tile, endRows.indexOf(row), row);
       }
-      collage.classList.add('is-justified');
+      const lastColumns = endRows.map((_, index) => index)
+        .sort((a, b) => endRows[a] - endRows[b])
+        .slice(0, tiles.length - lastGroupStart)
+        .sort((a, b) => a - b);
+      const lastRow = Math.max(...lastColumns.map(column => endRows[column]));
+      tiles.slice(lastGroupStart).forEach((tile, index) => place(tile, lastColumns[index], lastRow));
+      collage.classList.add('is-masonry');
     };
     new ResizeObserver(() => requestAnimationFrame(layout)).observe(collage);
     layout();
