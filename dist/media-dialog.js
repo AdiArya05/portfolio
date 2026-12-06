@@ -23,9 +23,9 @@
       closing = false;
       dialog.classList.remove('is-closing');
     });
-    return {open(origin, onOpened, { expandImage = false } = {}) {
+    return {open(origin, onOpened, { expand = false } = {}) {
       if (dialog.open || closing) return;
-      motion = expandImage ? (expandedMotion ??= window.PortfolioMediaMotion.create(panel, expansion)) : standardMotion;
+      motion = expand ? (expandedMotion ??= window.PortfolioMediaMotion.create(panel, expansion)) : standardMotion;
       dialog.showModal();
       motion.open(origin, onOpened);
     },close};

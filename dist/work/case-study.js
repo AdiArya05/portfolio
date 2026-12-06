@@ -67,7 +67,7 @@
       enlarged.alt = image.alt;
       opener = button;
       window.PortfolioSounds?.play('image', 'open');
-      dialogMotion.open(image, undefined, { expandImage: macPreview });
+      dialogMotion.open(image, undefined, { expand: macPreview });
       root.classList.add('image-open');
     });
   });
