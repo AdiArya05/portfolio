@@ -1182,7 +1182,7 @@ body:has(dialog:modal) .scroll-blur { visibility: hidden; }
 
 /* A finite masonry layout; keep the original source order for navigation. */
 body:is(.portfolio-index, .explorations-view) main.explorations-page:has(> .work-collage) {
-  width: min(calc(100% - 2 * clamp(9px, 2vw, 28px)), 1680px);
+  width: var(--portfolio-toolbar-width);
 }
 .explorations-feed.work-collage {
   --work-columns: 2;
@@ -1204,7 +1204,4 @@ body:is(.portfolio-index, .explorations-view) main.explorations-page:has(> .work
 }
 @media (min-width: 700px) {
   .explorations-feed.work-collage { --work-columns: 3; --work-gap: 12px; }
-}
-@media (min-width: 1440px) {
-  .explorations-feed.work-collage { --work-columns: 4; }
 }

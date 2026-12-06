@@ -26,7 +26,7 @@ const projectDetails = (title, href, description = '') => {
     [/^WayAuto/, 'WayAuto', 'wayauto-icon-4k-7608a0c28ebf-384', 'App icon for an automatic driving log'],
     [/^Catch /, 'Catch', 'catch-blue-icon-4k-fd0defbc7a26-384', 'Singapore bus timings and Live Activities'],
     [/^Soja /, 'Soja', 'soja-orange-icon-4k-1126559fd61f-384', 'Sleep and recovery tools'],
-    [/^Vault /, 'Vault', 'vault-icon-8cb90d898584-384', title === 'Vault Blueprint Film' ? 'App icon blueprint film' : 'App icon mockup'],
+    [/^Vault /, 'Vault', 'vault-icon-8cb90d898584-384', 'App icon blueprint film'],
     [/^Klicky /, 'Klicky', 'klicky-icon-4k-9d1cf7e91eaa-384', 'App icon mockup'],
   ].find(([pattern]) => pattern.test(title));
   const [, name, icon, summary] = project || [];
@@ -158,11 +158,9 @@ const stillTile = async ([title, src, href, alt, srcset, aspectRatio, viewerVari
 };
 const extraFeed = await Promise.all(extraMedia.map(stillTile));
 const restoredFeed = await Promise.all(restoredMedia.map(stillTile));
-const [wayAutoMockup, daymarkIdentity, klickyMockup, vaultMockup] = await Promise.all([
+const [wayAutoMockup, klickyMockup] = await Promise.all([
   ['WayAuto Icon Mockup', '/media/wayauto-mockup-detail.webp', '/work/wayauto/', 'WayAuto’s white coupe app icon in a blue dock'],
-  ['Daymark Identity Mockup', '/media/daymark-identity-detail.webp', 'https://getdaymark.vercel.app/', 'Daymark landing page alongside its wordmark, palette and mark studies'],
   ['Klicky Icon Mockup', '/media/klicky-mockup-detail.webp', 'https://x.com/adiarya05/status/2121064745893810435', 'Klicky’s black K key on a green circuit board in a glass dock'],
-  ['Vault Icon Mockup', '/media/vault-mockup-detail.webp', null, 'Vault’s glowing green face on a black app icon in a glass dock'],
 ].map(stillTile));
 
 const recoveryIndex = phoneCards.findIndex(card => attribute(card, 'data-title') === 'Soja Recovery');
@@ -194,12 +192,12 @@ const [incomeSlider, catchLiveActivity, ...remainingFeed] = catalogFeed.filter((
 const liveBoard = remainingFeed.find(card => attribute(card, 'data-title') === 'Catch Live Board');
 const lead = (tile, priority = '') => tile.replace('loading="lazy"', `loading="eager" data-work-lead${priority}`);
 const workFeed = [lead(catchLiveActivity, ' fetchpriority="high"'), lead(daymarkWebsite), sanoWebsite,
-  wayAutoMockup, dot, modelPicker, vaultBlueprint, daymarkIdentity, daymarkLogo, sano, liquidWaterSlider,
+  wayAutoMockup, dot, modelPicker, vaultBlueprint, daymarkLogo, sano, liquidWaterSlider,
   ...remainingFeed.filter(card => card !== liveBoard)];
 const sailorfyIndex = workFeed.findIndex(card => attribute(card, 'data-title') === 'Sailorfy');
 const sailorfy = workFeed[sailorfyIndex];
 workFeed.splice(sailorfyIndex, 1, sailorfy, liveBoard, klickyMockup, dotSplitScreen, liquidGlass, incomeSlider, chatHomeConcept, codexUsage, scrollControls, musicPlayer);
-workFeed.push(vaultMockup, catalogFeed[recoveryIndex], ...restoredFeed);
+workFeed.push(catalogFeed[recoveryIndex], ...restoredFeed);
 
 const indexPath = path.join(dist, 'index.html');
 const index = await fs.readFile(indexPath, 'utf8');
@@ -237,7 +235,7 @@ const html = `<!doctype html>
   <script src="/story-glass.js?v=20261019-v22" defer></script>
   <link rel="stylesheet" href="/media-dialog.css?v=20261022-v1" />
   <link rel="stylesheet" href="/media-motion.css?v=20261206-media-viewer" />
-  <link rel="stylesheet" href="/portfolio-pages.css?v=20261206-media-viewer" />
+  <link rel="stylesheet" href="/portfolio-pages.css?v=20261206-work-grid" />
   <script type="module">
     const platform = navigator.userAgentData?.platform || navigator.platform;
     if (/^Mac/i.test(platform) && !navigator.maxTouchPoints) {

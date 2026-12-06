@@ -4,7 +4,7 @@ import path from 'node:path';
 import sharp from 'sharp';
 
 const previewWidths = [768, 1280, 1920];
-export const workImageSizes = '(max-width: 699px) 48vw, (max-width: 1439px) 32vw, (max-width: 1735px) 24vw, 411px';
+export const workImageSizes = '(max-width: 699px) calc(50vw - max(24px, 4vw) - 4.5px), (max-width: 1304px) calc((92vw - 24px) / 3), 392px';
 
 export function workMedia(dist) {
   const output = '/media/work-previews';

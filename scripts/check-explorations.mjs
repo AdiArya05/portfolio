@@ -38,7 +38,6 @@ assert.deepEqual(pieces.map(title), [
   'Dot In The Dynamic Island',
   'Model Picker',
   'Vault Blueprint Film',
-  'Daymark Identity Mockup',
   'Daymark Logo',
   'Sano',
   'Liquid Glass Water Slider',
@@ -52,7 +51,6 @@ assert.deepEqual(pieces.map(title), [
   'Codex Usage Menu Bar',
   'Scroll Controls',
   'Music Player',
-  'Vault Icon Mockup',
   'Soja Recovery',
   'Catch Nearby',
   'Soja Onboarding',
@@ -104,7 +102,6 @@ const destinations = {
   'Soja Welcome Screen': sojaSite,
   'Catch Nearby': catchApp,
   'WayAuto Icon Mockup': '/work/wayauto/',
-  'Daymark Identity Mockup': 'https://getdaymark.vercel.app/',
   'Klicky Icon Mockup': 'https://x.com/adiarya05/status/2121064745893810435',
 };
 for (const piece of pieces) {
