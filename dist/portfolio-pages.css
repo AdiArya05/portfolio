@@ -1275,6 +1275,10 @@ html:has(#story-reader:modal) { overflow: hidden; }
     backdrop-filter: blur(16px) saturate(150%);
     -webkit-backdrop-filter: blur(16px) saturate(150%);
   }
+  :is(#media-viewer > .viewer-close, #article-media-viewer.mac-article-viewer .lightbox-close) {
+    background: linear-gradient(155deg, #ffffffe0, #ffffff9c);
+    color: #161719;
+  }
   :is(#media-viewer > .viewer-close, #article-media-viewer.mac-article-viewer .lightbox-close, #story-reader .story-reader-close):focus-visible {
     outline: 2px solid var(--ink);
     outline-offset: -4px;
