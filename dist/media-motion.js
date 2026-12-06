@@ -204,7 +204,7 @@
       if (!rect.width || !rect.height || bounds.bottom <= 0 || bounds.top >= innerHeight) return null;
       const offsetX = mediaBox.left-base.left, offsetY = mediaBox.top-base.top;
       const sx = rect.width/mediaBox.width, sy = rect.height/mediaBox.height;
-      const frame = source.closest('.motion-stage') || source.closest('.card,.preview-open') || source;
+      const frame = source.closest('.motion-stage') || source.closest('.card,.preview-open') || (fitCover && source.closest('.image-button')) || source;
       const radius = cornerRadius(frame);
       const fillsFrame = rect.width >= bounds.width - .1 && rect.height >= bounds.height - .1;
       return {
@@ -224,7 +224,7 @@
       open(origin, done) {
         stop(); restoreSource();
         source = origin;
-        sourceLayer = source?.closest('.preview-open') || source;
+        sourceLayer = source?.closest('.preview-open') || (fitCover && source?.closest('.image-button')) || source;
         sourceVisibility = sourceLayer?.style.visibility || '';
         base = panel.getBoundingClientRect();
         const media = panel.querySelector('img:not([hidden]),video:not([hidden])') || panel;

@@ -116,3 +116,64 @@ body.reading-page main,body.reading-page figure,body.reading-page .next-project-
   .lightbox { padding:76px 16px max(24px,env(safe-area-inset-bottom)); }
   .lightbox-close { top:max(16px,env(safe-area-inset-top)); right:16px; }
 }
+
+
+.article-viewer-caption { display: none; }
+@media (min-width: 701px) and (pointer: fine) {
+  .lightbox.mac-article-viewer {
+    --article-viewer-inset: clamp(10px, 1.5vw, 24px);
+    width: min(var(--article-image-width), calc(100dvw - 2 * var(--article-viewer-inset)),
+      calc(max(84px, 100dvh - 2 * var(--article-viewer-inset) - 80px) * var(--article-image-ratio)));
+    height: fit-content;
+    max-height: calc(100dvh - 2 * var(--article-viewer-inset));
+    margin: auto;
+    padding: 0;
+    color: var(--ink);
+    overflow: auto;
+    scrollbar-width: none;
+  }
+  .lightbox.mac-article-viewer[open] { display: grid; gap: 12px; }
+  .lightbox.mac-article-viewer::backdrop {
+    background: #000a;
+    backdrop-filter: blur(4px);
+    -webkit-backdrop-filter: blur(4px);
+  }
+  .lightbox.mac-article-viewer img { --work-corner-size: 16px; width: 100%; max-height: none; border-radius: 16px; }
+  .lightbox.mac-article-viewer .article-viewer-caption {
+    display: block;
+    box-sizing: border-box;
+    width: 100%;
+    margin: 0;
+    padding: 12px;
+    border-radius: 14px;
+    background: var(--paper);
+    font-size: 14px;
+    line-height: 1.4;
+    overflow-wrap: anywhere;
+  }
+  #article-media-viewer.mac-article-viewer .lightbox-close {
+    position: absolute;
+    top: 12px;
+    right: 12px;
+    z-index: 2;
+    width: auto;
+    height: auto;
+    min-height: 36px;
+    padding: 0 13px;
+    border: 0;
+    border-radius: 999px;
+    background: #151515da;
+    box-shadow: none;
+    color: #fff;
+    backdrop-filter: none;
+  }
+  #article-media-viewer.mac-article-viewer .lightbox-close .dismiss-key {
+    padding: 0;
+    background: none;
+    -webkit-text-fill-color: currentColor;
+    font: 400 13px/1.2 var(--font-sans, system-ui);
+  }
+  #article-media-viewer.mac-article-viewer .lightbox-close:focus-visible { outline: 2px solid #fff; outline-offset: -4px; }
+  .lightbox.mac-article-viewer:has(.media-morphing) :is(.article-viewer-caption, .lightbox-close) { opacity: 0; }
+  .image-button[data-preview-return-focus]:focus { outline: none; }
+}

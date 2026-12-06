@@ -7,8 +7,15 @@
   const lightbox = document.querySelector('.lightbox');
   const enlarged = lightbox.querySelector('img');
   const phone = matchMedia('(max-width:700px)');
-  let opener;
-  const dialogMotion = window.PortfolioDialogMotion(lightbox, () => window.PortfolioSounds?.play('image', 'close'));
+  const platform = navigator.userAgentData?.platform || navigator.platform;
+  const isMac = /^Mac/i.test(platform) && !navigator.maxTouchPoints;
+  const macLayout = matchMedia('(min-width:701px) and (pointer:fine)');
+  const caption = lightbox.querySelector('.article-viewer-caption');
+  let opener, openedWithPointer;
+  const dialogMotion = window.PortfolioDialogMotion(lightbox, () => {
+    if (isMac) opener?.toggleAttribute('data-preview-return-focus', openedWithPointer);
+    window.PortfolioSounds?.play('image', 'close');
+  });
   phone.addEventListener('change', () => {
     if (phone.matches && lightbox.open) dialogMotion.close();
   });
@@ -23,13 +30,31 @@
     }
     phone.addEventListener('change', updateImage);
     updateImage();
-    button.addEventListener('click', () => {
+    if (isMac) {
+      const clearReturnFocus = () => button.removeAttribute('data-preview-return-focus');
+      button.addEventListener('keydown', clearReturnFocus);
+      button.addEventListener('blur', () => {
+        if (!lightbox.open) clearReturnFocus();
+      });
+    }
+    button.addEventListener('click', event => {
       if (lightbox.open) return;
       const image = button.querySelector('img');
       const width = Number(image.getAttribute('width')) || image.naturalWidth;
+      const height = Number(image.getAttribute('height')) || image.naturalHeight;
+      const macPreview = isMac && macLayout.matches && width > 0 && height > 0;
+      lightbox.classList.toggle('mac-article-viewer', macPreview);
       enlarged.width = width;
-      enlarged.style.width = `${width}px`;
-      enlarged.height = Number(image.getAttribute('height')) || image.naturalHeight;
+      enlarged.height = height;
+      enlarged.style.width = macPreview ? '' : `${width}px`;
+      if (macPreview) {
+        const ratio = image.naturalWidth ? image.naturalWidth / image.naturalHeight : width / height;
+        lightbox.style.setProperty('--article-image-width', `${width}px`);
+        lightbox.style.setProperty('--article-image-ratio', String(ratio));
+        caption.textContent = button.closest('figure')?.querySelector('figcaption')?.textContent.trim() || image.alt;
+        openedWithPointer = event.detail > 0;
+        button.toggleAttribute('data-preview-return-focus', openedWithPointer);
+      }
       const preview = image.currentSrc || image.src;
       enlarged.src = preview;
       if (preview !== image.src) {
@@ -42,7 +67,7 @@
       enlarged.alt = image.alt;
       opener = button;
       window.PortfolioSounds?.play('image', 'open');
-      dialogMotion.open(image);
+      dialogMotion.open(image, undefined, { expandImage: macPreview });
       root.classList.add('image-open');
     });
   });
@@ -53,5 +78,6 @@
     enlarged.removeAttribute('src');
     enlarged.alt = '';
     opener?.focus({ preventScroll: true });
+    lightbox.classList.remove('mac-article-viewer');
   });
 })();

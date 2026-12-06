@@ -5,22 +5,22 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
   <meta name="theme-color" content="#fafafa" />
   <link rel="icon" href="/media/aditya-arya-icon.png?v=20261206-portrait" />
-  <script src="/media-motion.js?v=20261105-spring" defer></script>
-  <script src="/media-dialog.js?v=20261130-phone-qa" defer></script>
+  <script src="/media-motion.js?v=20261206-viewer-polish" defer></script>
+  <script src="/media-dialog.js?v=20261206-viewer-polish" defer></script>
   <link rel="stylesheet" href="/typography.css?v=20261115-thin-cursor" />
-  <link rel="stylesheet" href="/work/case-study.css?v=20261130-phone-qa" />
+  <link rel="stylesheet" href="/work/case-study.css?v=20261206-viewer-polish" />
   <link rel="stylesheet" href="/world-times.css?v=20261019-v17" />
   <script src="/media-sounds.js?v=20261021-v28" defer></script>
   <script src="/interface-sounds.js?v=20261022-v28" defer></script>
   <script src="/world-times.js?v=20261201-spotify-history" defer></script>
   <script src="/work-availability.js?v=20261130-island-settle" defer></script>
   <script src="/story-glass.js?v=20261019-v17" defer></script>
-  <script src="/work/case-study.js?v=20261130-phone-qa" defer></script>
+  <script src="/work/case-study.js?v=20261206-viewer-polish" defer></script>
   <link rel="stylesheet" href="/interface-controls.css?v=20261019-v26" />
   <link rel="stylesheet" href="/work/reading-toolbar.css?v=20261019-v25" />
   <link rel="stylesheet" href="/media-dialog.css?v=20261022-v1" />
   <link rel="stylesheet" href="/media-motion.css?v=20261105-escape" />
-  <link rel="stylesheet" href="/portfolio-pages.css?v=20261201-spotify-idle" />
+  <link rel="stylesheet" href="/portfolio-pages.css?v=20261206-viewer-polish" />
   <script type="module">
     const platform = navigator.userAgentData?.platform || navigator.platform;
     if (/^Mac/i.test(platform) && !navigator.maxTouchPoints) {
@@ -136,6 +136,6 @@
     <footer class="site-footer"><a data-liquid-glass href="/"><svg class="glass-symbol" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10.5" fill="currentColor"/><path d="M17 12H7m4-4-4 4 4 4" fill="none" stroke="white" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Back to home</span></a>
       <a class="project-destination" data-liquid-glass href="https://wayauto.app/" target="_blank" rel="noreferrer"><svg class="glass-symbol" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10.5" fill="currentColor"/><path d="M8.5 15.5l7-7m-5.5 0h5.5V14" fill="none" stroke="white" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg><span>View WayAuto</span></a></footer>
 </main>
-<dialog class="lightbox" aria-label="Enlarged project image"><button class="lightbox-close" type="button" aria-label="Close enlarged image" autofocus><span class="dismiss-key" aria-hidden="true">Esc to cancel</span><span class="dismiss-icon" aria-hidden="true">×</span></button><img alt="" /></dialog>
+<dialog id="article-media-viewer" class="lightbox" aria-label="Enlarged project image"><button class="lightbox-close" type="button" aria-label="Close enlarged image" autofocus><span class="dismiss-key" aria-hidden="true">Esc to cancel</span><span class="dismiss-icon" aria-hidden="true">×</span></button><img alt="" /><p class="article-viewer-caption"></p></dialog>
 </body>
 </html>

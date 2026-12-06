@@ -4,9 +4,10 @@
     let closing = false;
     const panel = dialog.classList.contains('lightbox') ? dialog.querySelector('img') : dialog;
     const workPreview = dialog.id === 'media-viewer';
-    const motion = window.PortfolioMediaMotion.create(panel, workPreview
-      ? { openDuration: 280, closeDuration: 220, fitCover: true }
-      : undefined);
+    const expansion = { openDuration: 280, closeDuration: 220, fitCover: true };
+    const standardMotion = window.PortfolioMediaMotion.create(panel, workPreview ? expansion : undefined);
+    let expandedMotion;
+    let motion = standardMotion;
     const close = (event) => {
       if (!dialog.open || closing) return;
       closing = true;
@@ -22,8 +23,9 @@
       closing = false;
       dialog.classList.remove('is-closing');
     });
-    return {open(origin, onOpened) {
+    return {open(origin, onOpened, { expandImage = false } = {}) {
       if (dialog.open || closing) return;
+      motion = expandImage ? (expandedMotion ??= window.PortfolioMediaMotion.create(panel, expansion)) : standardMotion;
       dialog.showModal();
       motion.open(origin, onOpened);
     },close};

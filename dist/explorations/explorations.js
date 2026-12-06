@@ -34,7 +34,7 @@
   const action = viewer.querySelector('.viewer-action');
   const previews = [...collage.querySelectorAll('.preview-open')];
   let opener, priorFocus;
-  let keyboardDismissal = false;
+  let openedWithPointer = false;
   let previewRequest = 0;
   let playbackFrame = 0;
   function stopPreview() {
@@ -42,9 +42,8 @@
     cancelAnimationFrame(playbackFrame);
     video.pause();
   }
-  const dialogMotion = window.PortfolioDialogMotion(viewer, event => {
-    keyboardDismissal = event?.type === 'cancel' || (event?.type === 'click' && event.detail === 0);
-    opener?.toggleAttribute('data-preview-return-focus', !keyboardDismissal);
+  const dialogMotion = window.PortfolioDialogMotion(viewer, () => {
+    opener?.toggleAttribute('data-preview-return-focus', openedWithPointer);
     stopPreview();
     sound('close');
   });
@@ -71,9 +70,11 @@
 
   previews.forEach(button => {
     const clearReturnFocus = () => button.removeAttribute('data-preview-return-focus');
-    button.addEventListener('blur', clearReturnFocus);
+    button.addEventListener('blur', () => {
+      if (!viewer.open) clearReturnFocus();
+    });
     button.addEventListener('keydown', clearReturnFocus);
-    button.addEventListener('click', () => {
+    button.addEventListener('click', event => {
       if (viewer.open) return;
       const piece = button.closest('.exploration');
       const media = piece.querySelector('.card-media');
@@ -81,7 +82,8 @@
       showDetails(piece, media);
       opener = button;
       priorFocus = document.activeElement;
-      keyboardDismissal = false;
+      openedWithPointer = event.detail > 0;
+      button.toggleAttribute('data-preview-return-focus', openedWithPointer);
       const request = ++previewRequest;
       const isCurrent = () => request === previewRequest && viewer.open;
       const width = (motion ? media.videoWidth : media.naturalWidth) || Number(media.getAttribute('width'));
@@ -169,7 +171,7 @@
     // Native dialog focus may already have been restored or moved by the user.
     const restoreFocus = active !== opener && (active === priorFocus || active === document.body || viewer.contains(active));
     if (opener) {
-      opener.toggleAttribute('data-preview-return-focus', !keyboardDismissal && (active === opener || restoreFocus));
+      opener.toggleAttribute('data-preview-return-focus', openedWithPointer && (active === opener || restoreFocus));
       if (restoreFocus) opener.focus({preventScroll:true});
     }
   });

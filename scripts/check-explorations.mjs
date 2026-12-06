@@ -20,14 +20,14 @@ const icons = iconFigures(read('icons/index.html'));
 assert.deepEqual(iconFigures(read('index.html')), icons, 'Keep the Icons tab and page in sync');
 const iconFiles = icons.map(figure => figure.match(/<img src="([^"]+)"/)?.[1]);
 assert.deepEqual(iconFiles, [
-  '/media/catch-blue-icon-4k.webp',
-  '/media/wayauto-icon-4k.webp',
   '/media/vault-icon.png',
+  '/media/wayauto-icon-4k.webp',
+  '/media/waypoint-icon-light-4k.webp',
   '/media/klicky-icon-4k.webp',
   '/media/soja-orange-icon-4k.webp',
   '/media/catch-painted-blue-icon-4k.webp',
   '/media/catch-painted-orange-icon-4k.webp',
-  '/media/waypoint-icon-light-4k.webp',
+  '/media/catch-blue-icon-4k.webp',
 ]);
 for (const icon of iconFiles) assert(fs.existsSync(path.join(dist, icon)), 'Missing icon ' + icon);
 assert.deepEqual(pieces.map(title), [

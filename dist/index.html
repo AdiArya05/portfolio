@@ -1598,7 +1598,7 @@
 
     <link rel="stylesheet" href="/design-selection.css?v=20261104-timed" />
     <script src="/design-selection.js?v=20261105-designing" defer></script>
-  <link rel="stylesheet" href="/portfolio-pages.css?v=20261206-work-grid" />
+  <link rel="stylesheet" href="/portfolio-pages.css?v=20261206-viewer-polish" />
   <script type="module">
     const platform = navigator.userAgentData?.platform || navigator.platform;
     if (/^Mac/i.test(platform) && !navigator.maxTouchPoints) {
@@ -1609,15 +1609,15 @@
   <script src="/back-to-top.js?v=3" defer></script>
   <script src="/portfolio-nav.js?v=20261117-name-visibility" defer></script>
   <script src="/fluid-buttons.js?v=5" defer></script>
-  <link rel="stylesheet" href="/explorations/explorations.css?v=20261206-media-viewer" />
+  <link rel="stylesheet" href="/explorations/explorations.css?v=20261206-viewer-polish" />
   <link rel="stylesheet" href="/media-dialog.css?v=20261022-v1" />
-  <script src="/media-dialog.js?v=20261130-phone-qa" defer></script>
+  <script src="/media-dialog.js?v=20261206-viewer-polish" defer></script>
   <script src="/portfolio-tabs.js?v=15" defer></script>
   <link rel="stylesheet" href="/motion-gallery.css?v=20261022-v8" />
   <script src="/motion-gallery.js?v=20261201-retina-video" defer></script>
   <link rel="stylesheet" href="/media-motion.css?v=20261206-media-viewer" />
-  <script src="/media-motion.js?v=20261129-work-spring-handoff" defer></script>
-  <script src="/explorations/explorations.js?v=20261206-media-viewer" defer></script>
+  <script src="/media-motion.js?v=20261206-viewer-polish" defer></script>
+  <script src="/explorations/explorations.js?v=20261206-viewer-polish" defer></script>
   <script src="/story-glass.js?v=20261019-v22" defer></script>
   <script src="/scroll-blur.js?v=20261121" defer></script>
   <title>Aditya Arya</title>
@@ -1885,7 +1885,7 @@
       </div>
       <a class="viewer-action" hidden><span></span><span aria-hidden="true">→</span></a>
     </section>
-    <button class="viewer-close" type="button" aria-label="Close project preview"><span aria-hidden="true">×</span> Close</button>
+    <button class="viewer-close" type="button" aria-label="Close project preview"><span class="viewer-touch-label" aria-hidden="true">×&nbsp; Close</span><span class="viewer-key-label" aria-hidden="true">Esc to cancel</span></button>
   </dialog>
     <main data-portfolio-panel="stories" aria-label="Explorations" hidden class="stories-index" aria-label="Explorations">
     <div class="story-list">
@@ -1906,8 +1906,6 @@
   </main>
     <main data-portfolio-panel="icons" aria-label="Icons" hidden class="stories-index icons-index">
     <div class="work-icon-grid">
-      <figure class="work-icon"><div><a class="icon-store-link" href="https://apps.apple.com/sg/app/catch-sg-buses/id6777373130" aria-label="Catch SG Buses on the App Store"><img src="/media/catch-blue-icon-4k.webp" alt="Catch SG Buses app icon" decoding="async" loading="lazy" srcset="/media/work-previews/catch-blue-icon-4k-fd0defbc7a26-384.webp 384w, /media/work-previews/catch-blue-icon-4k-fd0defbc7a26-640.webp 640w, /media/work-previews/catch-blue-icon-4k-fd0defbc7a26-896.webp 896w, /media/catch-blue-icon-4k.webp 4096w" sizes="(max-width: 1320px) 33vw, 390px"></a></div><figcaption class="catalog-caption"><a class="catalog-title" href="https://apps.apple.com/sg/app/catch-sg-buses/id6777373130">Catch SG Buses</a><time datetime="2026">2026</time></figcaption></figure>
-      <figure class="work-icon"><div><img src="/media/wayauto-icon-4k.webp" width="4096" height="4096" alt="WayAuto app icon with a white coupe viewed from above on a blue route" decoding="async" loading="lazy" srcset="/media/work-previews/wayauto-icon-4k-7608a0c28ebf-384.webp 384w, /media/work-previews/wayauto-icon-4k-7608a0c28ebf-640.webp 640w, /media/work-previews/wayauto-icon-4k-7608a0c28ebf-896.webp 896w, /media/wayauto-icon-4k.webp 4096w" sizes="(max-width: 1320px) 33vw, 390px"></div><figcaption class="catalog-caption"><a class="catalog-title" href="/work/wayauto/">WayAuto</a><time datetime="2026">2026</time></figcaption></figure>
       <figure class="work-icon">
         <div>
           <picture>
@@ -1917,11 +1915,13 @@
         </div>
         <figcaption class="catalog-caption"><a class="catalog-title" href="/media/vault-icon.png">Vault</a><time datetime="2026">2026</time></figcaption>
       </figure>
+      <figure class="work-icon"><div><img src="/media/wayauto-icon-4k.webp" width="4096" height="4096" alt="WayAuto app icon with a white coupe viewed from above on a blue route" decoding="async" loading="lazy" srcset="/media/work-previews/wayauto-icon-4k-7608a0c28ebf-384.webp 384w, /media/work-previews/wayauto-icon-4k-7608a0c28ebf-640.webp 640w, /media/work-previews/wayauto-icon-4k-7608a0c28ebf-896.webp 896w, /media/wayauto-icon-4k.webp 4096w" sizes="(max-width: 1320px) 33vw, 390px"></div><figcaption class="catalog-caption"><a class="catalog-title" href="/work/wayauto/">WayAuto</a><time datetime="2026">2026</time></figcaption></figure>
+      <figure class="work-icon"><div><img src="/media/waypoint-icon-light-4k.webp" alt="Waypoint app icon" decoding="async" loading="lazy" srcset="/media/work-previews/waypoint-icon-light-4k-603953987283-384.webp 384w, /media/work-previews/waypoint-icon-light-4k-603953987283-640.webp 640w, /media/work-previews/waypoint-icon-light-4k-603953987283-896.webp 896w, /media/work-previews/waypoint-icon-light-4k-603953987283-1280.webp 1280w" sizes="(max-width: 1320px) 33vw, 390px"></div><figcaption class="catalog-caption"><a class="catalog-title" href="https://github.com/AdiArya05/waypoint-prototype">Waypoint</a><time datetime="2026">2026</time></figcaption></figure>
       <figure class="work-icon"><div><img src="/media/klicky-icon-4k.webp" class="klicky-icon" alt="Klicky app icon with a black K key on a green circuit board" width="4096" height="4096" decoding="async" loading="lazy" srcset="/media/work-previews/klicky-icon-4k-9d1cf7e91eaa-384.webp 384w, /media/work-previews/klicky-icon-4k-9d1cf7e91eaa-640.webp 640w, /media/work-previews/klicky-icon-4k-9d1cf7e91eaa-896.webp 896w, /media/work-previews/klicky-icon-4k-9d1cf7e91eaa-1280.webp 1280w" sizes="(max-width: 1320px) 37vw, 455px"></div><figcaption class="catalog-caption"><a class="catalog-title" href="https://x.com/adiarya05/status/2121064745893810435?a=9BqP8yB8RfbKhaidoSo&amp;s=20">Klicky</a><time datetime="2026">2026</time></figcaption></figure>
       <figure class="work-icon"><div><img src="/media/soja-orange-icon-4k.webp" alt="Orange Soja app icon" decoding="async" loading="lazy" srcset="/media/work-previews/soja-orange-icon-4k-1126559fd61f-384.webp 384w, /media/work-previews/soja-orange-icon-4k-1126559fd61f-640.webp 640w, /media/work-previews/soja-orange-icon-4k-1126559fd61f-896.webp 896w, /media/soja-orange-icon-4k.webp 4096w" sizes="(max-width: 1320px) 33vw, 390px"></div><figcaption class="catalog-caption"><a class="catalog-title" href="/work/soja/">Soja · Orange</a><time datetime="2026">2026</time></figcaption></figure>
       <figure class="work-icon"><div><a class="icon-store-link" href="https://apps.apple.com/sg/app/catch-sg-buses/id6777373130" aria-label="Catch SG Buses on the App Store"><img src="/media/catch-painted-blue-icon-4k.webp" alt="Painted blue Catch app icon" decoding="async" loading="lazy" srcset="/media/work-previews/catch-painted-blue-icon-4k-befed6a94df2-384.webp 384w, /media/work-previews/catch-painted-blue-icon-4k-befed6a94df2-640.webp 640w, /media/work-previews/catch-painted-blue-icon-4k-befed6a94df2-896.webp 896w, /media/work-previews/catch-painted-blue-icon-4k-befed6a94df2-1280.webp 1280w" sizes="(max-width: 1320px) 33vw, 390px"></a></div><figcaption class="catalog-caption"><a class="catalog-title" href="https://apps.apple.com/sg/app/catch-sg-buses/id6777373130">Catch · Painted Blue</a><time datetime="2026">2026</time></figcaption></figure>
       <figure class="work-icon"><div><a class="icon-store-link" href="https://apps.apple.com/sg/app/catch-sg-buses/id6777373130" aria-label="Catch SG Buses on the App Store"><img src="/media/catch-painted-orange-icon-4k.webp" alt="Painted orange Catch app icon" decoding="async" loading="lazy" srcset="/media/work-previews/catch-painted-orange-icon-4k-08acf825b4bc-384.webp 384w, /media/work-previews/catch-painted-orange-icon-4k-08acf825b4bc-640.webp 640w, /media/work-previews/catch-painted-orange-icon-4k-08acf825b4bc-896.webp 896w, /media/work-previews/catch-painted-orange-icon-4k-08acf825b4bc-1280.webp 1280w" sizes="(max-width: 1320px) 33vw, 390px"></a></div><figcaption class="catalog-caption"><a class="catalog-title" href="https://apps.apple.com/sg/app/catch-sg-buses/id6777373130">Catch · Painted Orange</a><time datetime="2026">2026</time></figcaption></figure>
-      <figure class="work-icon"><div><img src="/media/waypoint-icon-light-4k.webp" alt="Waypoint app icon" decoding="async" loading="lazy" srcset="/media/work-previews/waypoint-icon-light-4k-603953987283-384.webp 384w, /media/work-previews/waypoint-icon-light-4k-603953987283-640.webp 640w, /media/work-previews/waypoint-icon-light-4k-603953987283-896.webp 896w, /media/work-previews/waypoint-icon-light-4k-603953987283-1280.webp 1280w" sizes="(max-width: 1320px) 33vw, 390px"></div><figcaption class="catalog-caption"><a class="catalog-title" href="https://github.com/AdiArya05/waypoint-prototype">Waypoint</a><time datetime="2026">2026</time></figcaption></figure>
+      <figure class="work-icon"><div><a class="icon-store-link" href="https://apps.apple.com/sg/app/catch-sg-buses/id6777373130" aria-label="Catch SG Buses on the App Store"><img src="/media/catch-blue-icon-4k.webp" alt="Catch SG Buses app icon" decoding="async" loading="lazy" srcset="/media/work-previews/catch-blue-icon-4k-fd0defbc7a26-384.webp 384w, /media/work-previews/catch-blue-icon-4k-fd0defbc7a26-640.webp 640w, /media/work-previews/catch-blue-icon-4k-fd0defbc7a26-896.webp 896w, /media/catch-blue-icon-4k.webp 4096w" sizes="(max-width: 1320px) 33vw, 390px"></a></div><figcaption class="catalog-caption"><a class="catalog-title" href="https://apps.apple.com/sg/app/catch-sg-buses/id6777373130">Catch SG Buses</a><time datetime="2026">2026</time></figcaption></figure>
     </div>
     <section class="work-contact" aria-label="Get in touch">
       <p>That's the work. If you made it this far, let's talk.</p>

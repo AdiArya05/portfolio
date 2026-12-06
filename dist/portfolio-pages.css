@@ -98,7 +98,7 @@ body.portfolio-index .story {
   }
 }
 .explorations-feed :is(.preview-open, .catalog-media-link):focus-visible,
-.explorations-feed .motion-stage:has(.preview-open:focus-visible:not([data-preview-return-focus])) { outline: 2px solid #005fd1; outline-offset: 4px; }
+.explorations-feed .motion-stage:has(.preview-open:focus-visible:not([data-preview-return-focus])) { outline: 2px solid var(--ink); outline-offset: 4px; }
 .explorations-feed [data-preview-return-focus]:focus { outline: none; }
 .explorations-feed .catalog-media-link { display: block; overflow: hidden; }
 .explorations-feed .motion-toggle { opacity: 1; }
