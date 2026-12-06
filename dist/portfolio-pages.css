@@ -1182,12 +1182,12 @@ body:has(dialog:modal) .scroll-blur { visibility: hidden; }
 
 /* A finite masonry layout; keep the original source order for navigation. */
 body:is(.portfolio-index, .explorations-view) main.explorations-page:has(> .work-collage) {
-  width: min(calc(100% - 2 * clamp(16px, 4vw, 52px)), 1240px);
+  width: min(calc(100% - 2 * clamp(9px, 2vw, 28px)), 1680px);
 }
 .explorations-feed.work-collage {
   --work-columns: 2;
   --work-row-unit: 4px;
-  --work-gap: 12px;
+  --work-gap: 9px;
   grid-template-columns: repeat(var(--work-columns), minmax(0, 1fr));
   align-items: start;
   gap: var(--work-gap);
@@ -1198,25 +1198,13 @@ body:is(.portfolio-index, .explorations-view) main.explorations-page:has(> .work
   grid-auto-flow: dense;
 }
 .work-collage.is-masonry > .exploration { grid-row-end: span var(--work-rows, 1); }
-.work-collage .catalog-caption {
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: 4px 8px;
-  padding: 6px 1px 1px;
-  font-size: 13px;
-  line-height: 1.35;
-}
-.work-collage .catalog-title { min-width: 0; overflow-wrap: anywhere; }
-.work-collage .catalog-caption time { flex: none; margin: 0; font-size: 11px; }
 .work-collage .motion-toggle { width: 38px; height: 38px; }
 @media (max-width: 699px) {
-  .work-collage .catalog-caption time { display: none; }
   .work-collage .motion-toggle { width: 44px; height: 44px; }
 }
 @media (min-width: 700px) {
-  .explorations-feed.work-collage { --work-columns: 3; --work-gap: 16px; }
+  .explorations-feed.work-collage { --work-columns: 3; --work-gap: 12px; }
 }
-@media (min-width: 1100px) {
+@media (min-width: 1440px) {
   .explorations-feed.work-collage { --work-columns: 4; }
 }

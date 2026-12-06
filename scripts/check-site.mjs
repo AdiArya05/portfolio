@@ -82,7 +82,7 @@ assert(html.includes('<html lang="en">'));
 assert(html.includes(`<link rel="canonical" href="${origin}/"`));
 assert(/name="description"\s+content="[^"]+"/.test(html));
 assert(!/content="[^"]*\bnoindex\b/.test(html));
-assert(work.includes('aria-label="Media preview"'));
+assert(work.includes('aria-labelledby="work-viewer-title"'));
 assert(work.includes('id="modal-video"'));
 assert(html.includes('href="https://drive.google.com/file/d/16-1kgD510pvwfmND5SYUP0pWbivKd8OM/view?usp=sharing"'), 'Keep the public-facing Maritime Fusion destination');
 assert(!html.includes('href="https://github.com/Rajsuthan/maritime-fusion"'), 'Do not restore the private repository destination');

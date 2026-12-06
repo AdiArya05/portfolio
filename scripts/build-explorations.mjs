@@ -21,14 +21,22 @@ const portfolioRepo = 'https://github.com/AdiArya05/portfolio';
 const portfolioSource = `${portfolioRepo}/blob/main/dist`;
 const catchApp = 'https://apps.apple.com/sg/app/catch-sg-buses/id6777373130';
 const sojaSite = 'https://soja.framer.website/';
-const caption = (title, href) => {
-  let control = `<span class="catalog-title">${title}</span>`;
-  if (href) {
-    control = `<a class="catalog-title" href="${href}" target="_blank" rel="noopener">${title}</a>`;
-  } else if (href !== null) {
-    control = `<button class="catalog-title preview-label" type="button" aria-haspopup="dialog">${title}</button>`;
-  }
-  return `<div class="catalog-caption">${control}<time datetime="2026">2026</time></div>`;
+const projectDetails = (title, href, description = '') => {
+  const project = [
+    [/^WayAuto/, 'WayAuto', 'wayauto-icon-4k-7608a0c28ebf-384', 'App icon for an automatic driving log'],
+    [/^Catch /, 'Catch', 'catch-blue-icon-4k-fd0defbc7a26-384', 'Singapore bus timings and Live Activities'],
+    [/^Soja /, 'Soja', 'soja-orange-icon-4k-1126559fd61f-384', 'Sleep and recovery tools'],
+    [/^Vault /, 'Vault', 'vault-icon-8cb90d898584-384', title === 'Vault Blueprint Film' ? 'App icon blueprint film' : 'App icon mockup'],
+    [/^Klicky /, 'Klicky', 'klicky-icon-4k-9d1cf7e91eaa-384', 'App icon mockup'],
+  ].find(([pattern]) => pattern.test(title));
+  const [, name, icon, summary] = project || [];
+  const action = href?.startsWith('/work/') ? 'Case study' : href?.startsWith('https://x.com/') ? 'View post' : 'View project';
+  return [
+    `data-viewer-title="${name || title}"`,
+    `data-viewer-description="${description || summary || ''}"`,
+    icon && `data-viewer-icon="/media/work-previews/${icon}.webp"`,
+    href && `data-viewer-link="${href}" data-viewer-action="${action}"`,
+  ].filter(Boolean).join(' ');
 };
 const dotTitle = 'Dot In The Dynamic Island';
 const dotPoster = '/media/dot-iphone-assistant.webp';
@@ -53,12 +61,11 @@ const motionTile = async (title, attributes, video, href = '', sharedTile) => {
   const [desktop, phone] = await Promise.all([responsive(poster), responsive(phonePoster)]);
   const previewVideo = video.replace('<video ', `<video data-phone-src="${phoneSource}"${desktopTile}${autoplayOnOpen} `)
     .replace(' poster="', ' data-poster="');
-  return `<article class="exploration" ${attributes} style="--work-ratio:${desktop.width}/${desktop.height}">
+  return `<article class="exploration" ${attributes} ${projectDetails(title, href, attribute(attributes, 'data-description'))} style="--work-ratio:${desktop.width}/${desktop.height}">
         <div class="motion-stage">
           <button class="preview-open" type="button" aria-haspopup="dialog" aria-label="Open ${title} preview">${previewVideo}<picture><source media="(max-width: 700px)" srcset="${phone.srcset || phonePoster}" sizes="${workImageSizes}"><img class="motion-poster" src="${poster}" width="${desktop.width}" height="${desktop.height}"${responsiveAttrs(desktop.srcset)} alt="" loading="lazy" decoding="async" /></picture></button>
           <button class="motion-toggle" type="button" aria-label="Play ${attribute(video, 'data-name')} preview" data-playing="false"><svg class="motion-play" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 5.5c0-1.1 1.2-1.8 2.15-1.23l11 6.5a1.43 1.43 0 0 1 0 2.46l-11 6.5C8.2 20.3 7 19.6 7 18.5v-13Z" fill="currentColor" /></svg><svg class="motion-pause" viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 4h2.25c.83 0 1.5.67 1.5 1.5v13c0 .83-.67 1.5-1.5 1.5H6.5c-.83 0-1.5-.67-1.5-1.5v-13c0-.83.67-1.5 1.5-1.5Zm8.75 0h2.25c.83 0 1.5.67 1.5 1.5v13c0 .83-.67 1.5-1.5 1.5h-2.25c-.83 0-1.5-.67-1.5-1.5v-13c0-.83.67-1.5 1.5-1.5Z" fill="currentColor" /></svg></button>
         </div>
-        ${caption(title, href)}
       </article>`;
 };
 const catalogFeed = await Promise.all(phoneCards.map(async card => {
@@ -76,9 +83,8 @@ const catalogFeed = await Promise.all(phoneCards.map(async card => {
   }
   let image = card.match(/<img class="card-media"[^>]+>/)[0].replaceAll('="media/', '="/media/');
   image = image.replace(/>$/, `${responsiveAttrs((await responsive(attribute(image, 'src'))).srcset)}>`);
-  return `<article class="exploration" ${attributes} style="--work-ratio:${attribute(image, 'width')}/${attribute(image, 'height')}">
+  return `<article class="exploration" ${attributes} ${projectDetails(title, href, description)} style="--work-ratio:${attribute(image, 'width')}/${attribute(image, 'height')}">
         <button class="preview-open" type="button" aria-haspopup="dialog" aria-label="Open ${title} preview">${image}</button>
-        ${caption(title, href)}
       </article>`;
 }));
 
@@ -146,9 +152,8 @@ const stillTile = async ([title, src, href, alt, srcset, aspectRatio, viewerVari
   }
   const image = `<img class="card-media" src="${src}" width="${width}" height="${height}" alt="${alt}" loading="lazy" decoding="async"${responsiveAttrs(srcset || generated)}${viewer}>`;
   const frame = aspectRatio ? ` style="aspect-ratio:${aspectRatio}"` : '';
-  return `<article class="exploration" data-title="${title}" style="--work-ratio:${width}/${height}">
+  return `<article class="exploration" data-title="${title}" ${projectDetails(title, href)} style="--work-ratio:${width}/${height}">
     <button class="preview-open" type="button" aria-haspopup="dialog" aria-label="Open ${title} preview"${frame}>${image}</button>
-    ${caption(title, href)}
   </article>`;
 };
 const extraFeed = await Promise.all(extraMedia.map(stillTile));
@@ -222,17 +227,17 @@ const html = `<!doctype html>
   <link rel="stylesheet" href="/world-times.css?v=20261019-v17" />
   <link rel="stylesheet" href="/interface-controls.css?v=20261019-v26" />
   <link rel="stylesheet" href="/work/reading-toolbar.css?v=20261019-v25" />
-  <link rel="stylesheet" href="/explorations/explorations.css?v=20261130-full-resolution" />
+  <link rel="stylesheet" href="/explorations/explorations.css?v=20261206-media-viewer" />
   <script src="/media-sounds.js?v=20261021-v28" defer></script>
   <script src="/interface-sounds.js?v=20261022-v28" defer></script>
   <script src="/world-times.js?v=20261201-spotify-history" defer></script>
   <script src="/work-availability.js?v=20261130-island-settle" defer></script>
-  <script src="/explorations/explorations.js?v=20261206-work-collage" defer></script>
+  <script src="/explorations/explorations.js?v=20261206-media-viewer" defer></script>
   <script src="/motion-gallery.js?v=20261201-retina-video" defer></script>
   <script src="/story-glass.js?v=20261019-v22" defer></script>
   <link rel="stylesheet" href="/media-dialog.css?v=20261022-v1" />
-  <link rel="stylesheet" href="/media-motion.css?v=20261129-work-spring-handoff" />
-  <link rel="stylesheet" href="/portfolio-pages.css?v=20261206-work-collage" />
+  <link rel="stylesheet" href="/media-motion.css?v=20261206-media-viewer" />
+  <link rel="stylesheet" href="/portfolio-pages.css?v=20261206-media-viewer" />
   <script type="module">
     const platform = navigator.userAgentData?.platform || navigator.platform;
     if (/^Mac/i.test(platform) && !navigator.maxTouchPoints) {
@@ -266,10 +271,21 @@ ${mobileIdentity}
     </section>
     <footer class="explorations-footer"><a class="back-link" data-liquid-glass href="/"><svg class="glass-symbol" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10.5" fill="currentColor"/><path d="M17 12H7m4-4-4 4 4 4" fill="none" stroke="white" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Back to home</span></a></footer>
   </main>
-  <dialog id="media-viewer" aria-label="Media preview">
-    <div class="viewer-stage"><img id="modal-image" alt="" hidden /><video id="modal-video" muted loop playsinline disablepictureinpicture hidden aria-label="Animation playback"></video></div>
-    <button class="modal-close" data-liquid-glass type="button" aria-label="Close project preview"><span class="dismiss-key" aria-hidden="true">Esc to cancel</span><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" /></svg></button>
-    <button class="viewer-original" type="button" hidden>Load 8K</button>
+  <dialog id="media-viewer" aria-labelledby="work-viewer-title" autofocus>
+    <div class="viewer-stage">
+      <img id="modal-image" alt="" hidden />
+      <video id="modal-video" muted loop playsinline disablepictureinpicture hidden aria-label="Animation playback"></video>
+      <button class="viewer-original" type="button" hidden>Load 8K</button>
+    </div>
+    <section class="modal-details viewer-details">
+      <img class="viewer-icon" alt="" width="36" height="36" hidden />
+      <div class="viewer-copy">
+        <h2 id="work-viewer-title"></h2>
+        <p class="viewer-description" hidden></p>
+      </div>
+      <a class="viewer-action" hidden><span></span><span aria-hidden="true">→</span></a>
+    </section>
+    <button class="viewer-close" type="button" aria-label="Close project preview"><span aria-hidden="true">×</span> Close</button>
   </dialog>
 </body>
 </html>

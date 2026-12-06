@@ -14,7 +14,11 @@
       });
       collage.classList.add('is-masonry');
     };
-    const observer = new ResizeObserver(layout);
+    let layoutFrame = 0;
+    const observer = new ResizeObserver(() => {
+      cancelAnimationFrame(layoutFrame);
+      layoutFrame = requestAnimationFrame(layout);
+    });
     observer.observe(collage);
     tiles.forEach(tile => observer.observe(tile));
     layout();
@@ -24,16 +28,11 @@
   const image = viewer.querySelector('.viewer-stage img');
   const video = viewer.querySelector('.viewer-stage video');
   const original = viewer.querySelector('.viewer-original');
-  const phone = matchMedia('(max-width:700px)');
-  const previews = [...document.querySelectorAll('.preview-open, .preview-label')];
-  function updatePhonePreviews() {
-    for (const button of previews) {
-      button.disabled = phone.matches;
-      if (phone.matches) button.removeAttribute('aria-haspopup');
-      else button.setAttribute('aria-haspopup', 'dialog');
-    }
-    if (phone.matches && viewer.open) dialogMotion.close();
-  }
+  const heading = viewer.querySelector('#work-viewer-title');
+  const description = viewer.querySelector('.viewer-description');
+  const icon = viewer.querySelector('.viewer-icon');
+  const action = viewer.querySelector('.viewer-action');
+  const previews = [...collage.querySelectorAll('.preview-open')];
   let opener, priorFocus;
   let keyboardDismissal = false;
   let previewRequest = 0;
@@ -53,17 +52,33 @@
     window.PortfolioSounds?.play('image', direction);
   }
 
-  phone.addEventListener('change', updatePhonePreviews);
-  updatePhonePreviews();
+  function showDetails(piece, media) {
+    const { title, viewerTitle, viewerDescription, viewerIcon, viewerLink, viewerAction } = piece.dataset;
+    heading.textContent = viewerTitle || title;
+    description.textContent = viewerDescription || media.alt || '';
+    description.hidden = !description.textContent;
+    icon.hidden = !viewerIcon;
+    if (viewerIcon) icon.src = viewerIcon;
+    else icon.removeAttribute('src');
+    action.hidden = !viewerLink;
+    if (viewerLink) {
+      action.href = viewerLink;
+      action.querySelector('span').textContent = viewerAction;
+      action.target = action.origin === location.origin ? '_self' : '_blank';
+      action.rel = 'noopener';
+    } else action.removeAttribute('href');
+  }
+
   previews.forEach(button => {
     const clearReturnFocus = () => button.removeAttribute('data-preview-return-focus');
     button.addEventListener('blur', clearReturnFocus);
     button.addEventListener('keydown', clearReturnFocus);
     button.addEventListener('click', () => {
-      if (phone.matches || viewer.open) return;
+      if (viewer.open) return;
       const piece = button.closest('.exploration');
       const media = piece.querySelector('.card-media');
       const motion = media.tagName === 'VIDEO';
+      showDetails(piece, media);
       opener = button;
       priorFocus = document.activeElement;
       keyboardDismissal = false;
@@ -71,7 +86,7 @@
       const isCurrent = () => request === previewRequest && viewer.open;
       const width = (motion ? media.videoWidth : media.naturalWidth) || Number(media.getAttribute('width'));
       const height = (motion ? media.videoHeight : media.naturalHeight) || Number(media.getAttribute('height'));
-      viewer.querySelector('.viewer-stage').style.setProperty('--viewer-ratio', width && height ? String(width / height) : '4/3');
+      viewer.style.setProperty('--viewer-ratio', width && height ? String(width / height) : '1.333333');
       image.hidden = motion;
       video.hidden = !motion;
       original.hidden = true;
@@ -138,7 +153,7 @@
       sound('open');
     });
   });
-  viewer.querySelector('.modal-close').addEventListener('click', dialogMotion.close);
+  viewer.querySelector('.viewer-close').addEventListener('click', dialogMotion.close);
   viewer.addEventListener('click', event => { if (event.target === viewer) {
     const box = viewer.getBoundingClientRect();
     if (event.clientX < box.left || event.clientX > box.right || event.clientY < box.top || event.clientY > box.bottom) dialogMotion.close(event);

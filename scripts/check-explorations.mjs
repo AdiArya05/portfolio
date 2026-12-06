@@ -77,7 +77,6 @@ for (const source of modelPosterSources) {
 }
 assert(modelPicker.includes('loading="lazy"') && !modelPicker.includes(' poster='), 'Only the responsive poster should load on the tile');
 assert.equal(title(cards[1]),'Income slider','Keep the separate desktop reel order');
-assert(pieces.every(piece => piece.includes('class="catalog-title') && piece.includes('<time datetime=')), 'Each Work tile has a preview title and year');
 assert(pieces.slice(0, 2).every(piece => piece.includes('loading="eager" data-work-lead')), 'Load the first visible images immediately');
 assert(read('index.html').match(/loading="lazy" data-work-lead/g)?.length === 2, 'Defer both Work images until the home tab opens');
 const portfolioRepo = 'https://github.com/AdiArya05/portfolio';
@@ -110,15 +109,11 @@ const destinations = {
 };
 for (const piece of pieces) {
   const name = title(piece);
-  if (['Sano', 'Vault Blueprint Film', 'Vault Icon Mockup'].includes(name)) {
-    assert(piece.includes(`<div class="catalog-caption"><span class="catalog-title">${name}</span><time`), `Use a plain caption for ${name}`);
-  } else if (name === 'Income Slider') {
-    assert(piece.includes('<button class="catalog-title preview-label"'));
-  } else {
-    const link = piece.match(/<a class="catalog-title" href="([^"]+)"/)?.[1];
-    assert.equal(link, destinations[name], `Wrong title link for ${name}`);
-    assert(link, `Missing title link for ${name}`);
-  }
+  const link = piece.match(/data-viewer-link="([^"]+)"/)?.[1];
+  assert.equal(link, destinations[name], `Wrong viewer destination for ${name}`);
+  const icon = piece.match(/data-viewer-icon="([^"]+)"/)?.[1];
+  if (icon) assert(fs.existsSync(path.join(dist, icon)), `Missing viewer icon for ${name}`);
+  assert(piece.includes('data-viewer-title="') && !piece.includes('catalog-caption'), `Show details only after opening ${name}`);
   assert(piece.includes('<button class="preview-open"') && piece.includes('aria-haspopup="dialog"'), `Keep the media preview for ${name}`);
   if (name === 'Codex Usage Menu Bar') assert(!piece.includes('Download for Mac'));
 }
@@ -128,7 +123,7 @@ assert(page.includes('/typography.css') && page.includes('/work/reading-toolbar.
 assert(page.includes('/interface-sounds.js') && page.includes('/world-times.js'));
 const footer = page.match(/<footer class="explorations-footer"[^>]*>.*?<\/footer>/s)?.[0];
 assert(footer?.includes('Back to home') && !footer.includes('Back to top') && page.includes('/back-to-top.js'));
-assert(page.includes('<dialog') && page.includes('aria-label="Media preview"'));
+assert(page.includes('<dialog') && page.includes('aria-labelledby="work-viewer-title"') && page.includes('class="modal-details viewer-details"'));
 const desktopTiles = [...page.matchAll(/data-tile-src="([^"]+)"/g)];
 assert.equal(desktopTiles.length, 8, 'Each recording has a lighter desktop preview');
 for (const [, src] of desktopTiles) assert(fs.existsSync(path.join(dist, src)), 'Missing preview ' + src);
