@@ -1,26 +1,45 @@
 (() => {
   const collage = document.querySelector('.work-collage');
   if (collage && window.ResizeObserver) {
-    const tiles = [...collage.querySelectorAll('.exploration')];
-    const layout = () => {
-      if (!collage.clientWidth) return;
-      const style = getComputedStyle(collage);
-      const unit = Number.parseFloat(style.getPropertyValue('--work-row-unit'));
-      const gap = Number.parseFloat(style.getPropertyValue('--work-gap'));
-      const spans = tiles.map(tile => Math.ceil((tile.getBoundingClientRect().height + gap) / unit));
-      tiles.forEach((tile, index) => {
-        const span = String(spans[index]);
-        if (tile.style.getPropertyValue('--work-rows') !== span) tile.style.setProperty('--work-rows', span);
-      });
-      collage.classList.add('is-masonry');
-    };
-    let layoutFrame = 0;
-    const observer = new ResizeObserver(() => {
-      cancelAnimationFrame(layoutFrame);
-      layoutFrame = requestAnimationFrame(layout);
+    const tiles = [...collage.querySelectorAll('.exploration')].map(element => {
+      const [width, height] = element.style.getPropertyValue('--work-ratio').split('/').map(Number);
+      return {element, ratio: width / height || 4 / 3};
     });
-    observer.observe(collage);
-    tiles.forEach(tile => observer.observe(tile));
+    let previousWidth = 0;
+    let previousColumns = 0;
+    const layout = () => {
+      const width = Math.floor(collage.getBoundingClientRect().width);
+      const style = getComputedStyle(collage);
+      const columns = Number.parseInt(style.getPropertyValue('--work-columns'), 10);
+      const gap = Number.parseFloat(style.getPropertyValue('--work-gap'));
+      if (!width || !columns || !Number.isFinite(gap) ||
+        (width === previousWidth && columns === previousColumns)) return;
+      previousWidth = width;
+      previousColumns = columns;
+
+      let index = 0;
+      while (index < tiles.length) {
+        const remaining = tiles.length - index;
+        // Share an otherwise lone final tile with the preceding row.
+        const count = remaining === columns + 1
+          ? (columns === 2 ? 3 : 2)
+          : Math.min(columns, remaining);
+        const row = tiles.slice(index, index + count);
+        const available = width - (count - 1) * gap;
+        const totalRatio = row.reduce((sum, tile) => sum + tile.ratio, 0);
+        let used = 0;
+        row.forEach(({element, ratio}, position) => {
+          const tileWidth = position === row.length - 1
+            ? available - used
+            : Math.round(available * ratio / totalRatio);
+          used += tileWidth;
+          element.style.setProperty('--work-tile-width', `${tileWidth}px`);
+        });
+        index += count;
+      }
+      collage.classList.add('is-justified');
+    };
+    new ResizeObserver(() => requestAnimationFrame(layout)).observe(collage);
     layout();
   }
 

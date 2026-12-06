@@ -139,7 +139,6 @@ const restoredMedia = [
   ['Catch Nearby', '/media/catch-map-4k.webp', catchApp, 'Catch nearby bus stops map on an iPhone'],
   ['Soja Onboarding', '/media/soja-welcome-framed-4k.webp', sojaSite, 'Soja onboarding on an iPhone with an amber background and Apple sign-in'],
   ['Soja Recovery Overview', '/work/soja/media/final-overview.webp', sojaSite, 'Soja’s daily recovery timeline with scheduled wake-up, bright light and first meal times'],
-  ['Soja Welcome Screen', '/work/soja/media/final-welcome.webp', sojaSite, 'Soja’s welcome screen with the sleep tagline and sign-in options'],
 ];
 const stillTile = async ([title, src, href, alt, srcset, aspectRatio, viewerVariants]) => {
   const {width, height, srcset: generated} = srcset
@@ -231,12 +230,12 @@ const html = `<!doctype html>
   <script src="/interface-sounds.js?v=20261022-v28" defer></script>
   <script src="/world-times.js?v=20261201-spotify-history" defer></script>
   <script src="/work-availability.js?v=20261130-island-settle" defer></script>
-  <script src="/explorations/explorations.js?v=20261206-catch-viewer" defer></script>
+  <script src="/explorations/explorations.js?v=20261206-balanced-work-rows" defer></script>
   <script src="/motion-gallery.js?v=20261201-retina-video" defer></script>
   <script src="/story-glass.js?v=20261019-v22" defer></script>
   <link rel="stylesheet" href="/media-dialog.css?v=20261022-v1" />
   <link rel="stylesheet" href="/media-motion.css?v=20261206-media-viewer" />
-  <link rel="stylesheet" href="/portfolio-pages.css?v=20261206-article-page" />
+  <link rel="stylesheet" href="/portfolio-pages.css?v=20261206-balanced-work-rows" />
   <script type="module">
     const platform = navigator.userAgentData?.platform || navigator.platform;
     if (/^Mac/i.test(platform) && !navigator.maxTouchPoints) {

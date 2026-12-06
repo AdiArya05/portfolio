@@ -1180,24 +1180,19 @@ body:has(dialog:modal) .scroll-blur { visibility: hidden; }
   .tool.has-preview.preview-below::before { top: 100%; bottom: auto; }
 }
 
-/* A finite masonry layout; keep the original source order for navigation. */
+/* Keep every tile proportional and fill each row in source order. */
 body:is(.portfolio-index, .explorations-view) main.explorations-page:has(> .work-collage) {
   width: var(--portfolio-toolbar-width);
 }
 .explorations-feed.work-collage {
   --work-columns: 2;
-  --work-row-unit: 4px;
   --work-gap: 9px;
   grid-template-columns: repeat(var(--work-columns), minmax(0, 1fr));
   align-items: start;
   gap: var(--work-gap);
 }
-.work-collage.is-masonry {
-  grid-auto-rows: var(--work-row-unit);
-  row-gap: 0;
-  grid-auto-flow: dense;
-}
-.work-collage.is-masonry > .exploration { grid-row-end: span var(--work-rows, 1); }
+.work-collage.is-justified { display: flex; flex-wrap: wrap; }
+.work-collage.is-justified > .exploration { flex: 0 0 var(--work-tile-width); }
 .work-collage .motion-toggle { width: 38px; height: 38px; }
 @media (max-width: 699px) {
   .work-collage .motion-toggle { width: 44px; height: 44px; }

@@ -55,7 +55,6 @@ assert.deepEqual(pieces.map(title), [
   'Catch Nearby',
   'Soja Onboarding',
   'Soja Recovery Overview',
-  'Soja Welcome Screen',
 ]);
 const homeWork = read('index.html').match(/<main data-portfolio-panel="work"[\s\S]*?<\/main>/)?.[0];
 assert.deepEqual([...homeWork.matchAll(/<article class="exploration"[^>]*data-title="([^"]+)"/g)]
@@ -99,7 +98,6 @@ const destinations = {
   'Soja Onboarding': sojaSite,
   'Soja Recovery': sojaSite,
   'Soja Recovery Overview': sojaSite,
-  'Soja Welcome Screen': sojaSite,
   'Catch Nearby': catchApp,
   'WayAuto Icon Mockup': '/work/wayauto/',
   'Klicky Icon Mockup': 'https://x.com/adiarya05/status/2121064745893810435',
