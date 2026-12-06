@@ -34,13 +34,17 @@ assert.deepEqual(pieces.map(title), [
   'Catch Live Activity',
   'Daymark Website',
   'Sano Website',
+  'WayAuto Icon Mockup',
   'Dot In The Dynamic Island',
   'Model Picker',
+  'Vault Blueprint Film',
+  'Daymark Identity Mockup',
   'Daymark Logo',
   'Sano',
   'Liquid Glass Water Slider',
   'Sailorfy',
   'Catch Live Board',
+  'Klicky Icon Mockup',
   'Split Screen on iPhone',
   'Liquid Glass Button Interaction',
   'Income Slider',
@@ -48,12 +52,17 @@ assert.deepEqual(pieces.map(title), [
   'Codex Usage Menu Bar',
   'Scroll Controls',
   'Music Player',
+  'Vault Icon Mockup',
   'Soja Recovery',
   'Catch Nearby',
   'Soja Onboarding',
   'Soja Recovery Overview',
   'Soja Welcome Screen',
 ]);
+const homeWork = read('index.html').match(/<main data-portfolio-panel="work"[\s\S]*?<\/main>/)?.[0];
+assert.deepEqual([...homeWork.matchAll(/<article class="exploration"[^>]*data-title="([^"]+)"/g)]
+  .map(([, name]) => name), pieces.map(title), 'Keep the finite Work catalog identical on both routes');
+assert(pieces.every(piece => /--work-ratio:\d+\/\d+/.test(piece)), 'Every tile reserves its own aspect ratio');
 const dot = pieces.find(piece => title(piece) === 'Dot In The Dynamic Island');
 assert(dot.includes('width="3840" height="2880"') && dot.includes('/media/dot-iphone-assistant-4k.mp4'));
 const modelPicker = pieces.find(piece => title(piece) === 'Model Picker');
@@ -95,10 +104,13 @@ const destinations = {
   'Soja Recovery Overview': sojaSite,
   'Soja Welcome Screen': sojaSite,
   'Catch Nearby': catchApp,
+  'WayAuto Icon Mockup': '/work/wayauto/',
+  'Daymark Identity Mockup': 'https://getdaymark.vercel.app/',
+  'Klicky Icon Mockup': 'https://x.com/adiarya05/status/2121064745893810435',
 };
 for (const piece of pieces) {
   const name = title(piece);
-  if (name === 'Sano') {
+  if (['Sano', 'Vault Blueprint Film', 'Vault Icon Mockup'].includes(name)) {
     assert(piece.includes(`<div class="catalog-caption"><span class="catalog-title">${name}</span><time`), `Use a plain caption for ${name}`);
   } else if (name === 'Income Slider') {
     assert(piece.includes('<button class="catalog-title preview-label"'));
@@ -118,7 +130,7 @@ const footer = page.match(/<footer class="explorations-footer"[^>]*>.*?<\/footer
 assert(footer?.includes('Back to home') && !footer.includes('Back to top') && page.includes('/back-to-top.js'));
 assert(page.includes('<dialog') && page.includes('aria-label="Media preview"'));
 const desktopTiles = [...page.matchAll(/data-tile-src="([^"]+)"/g)];
-assert.equal(desktopTiles.length, 7, 'Each recording has a lighter desktop preview');
+assert.equal(desktopTiles.length, 8, 'Each recording has a lighter desktop preview');
 for (const [, src] of desktopTiles) assert(fs.existsSync(path.join(dist, src)), 'Missing preview ' + src);
 const previewVideo = page.match(/<video id="modal-video"[^>]*>/)?.[0];
 assert(previewVideo && !/\scontrols(?:[\s=>])/.test(previewVideo), 'Work preview playback controls belong on the gallery tile');

@@ -102,13 +102,15 @@ body.portfolio-index .story {
 .explorations-feed [data-preview-return-focus]:focus { outline: none; }
 .explorations-feed .catalog-media-link { display: block; overflow: hidden; }
 .explorations-feed .motion-toggle { opacity: 1; }
-/* Work uses shared tile proportions so portrait and landscape media can sit together. */
-:is(.explorations-view, .explorations-page) .explorations-feed :is(.preview-open, .catalog-media-link) {
-  aspect-ratio: 4 / 3;
+/* Fit the full image or poster within its own proportions. */
+.explorations-feed.work-collage :is(.preview-open, .catalog-media-link, .motion-stage) {
+  aspect-ratio: var(--work-ratio, 4 / 3);
   position: relative;
   background: #eff0f2;
+  border-radius: 10px;
 }
-:is(.explorations-view, .explorations-page) .explorations-feed .card-media {
+.work-collage .motion-stage .preview-open { aspect-ratio: auto; }
+.work-collage :is(.card-media, .motion-poster) {
   position: absolute;
   inset: 0;
   width: 100%;
@@ -117,33 +119,6 @@ body.portfolio-index .story {
   border: 0;
   border-radius: 0;
 }
-.explorations-page .explorations-feed .exploration[data-title="Sano"] .preview-open { background: transparent; }
-.explorations-feed .exploration[data-title="Scroll Controls"] .preview-open { background: #efeff1; }
-:is(.explorations-view, .explorations-page) .explorations-feed .motion-stage { aspect-ratio: 4 / 3; }
-@media (min-width: 601px) {
-  .explorations-page .explorations-feed .exploration[data-title="Catch Live Activity"] .preview-open {
-    aspect-ratio: 16 / 9;
-  }
-  .explorations-page .explorations-feed .exploration[data-title="Catch Live Activity"] .card-media {
-    object-fit: cover;
-  }
-  .explorations-page .explorations-feed [data-title="Dot In The Dynamic Island"] .motion-stage {
-    aspect-ratio: 16 / 9;
-  }
-  .explorations-page .explorations-feed [data-title="Dot In The Dynamic Island"] :is(.motion-poster, video) {
-    object-fit: cover;
-    object-position: center top;
-  }
-  .explorations-page .explorations-feed [data-title="Model Picker"] :is(.motion-poster, video) {
-    object-fit: cover;
-  }
-}
-@media (max-width: 600px) {
-  .explorations-page .explorations-feed [data-title="Model Picker"] .motion-stage {
-    aspect-ratio: 16 / 9;
-  }
-}
-:is(.explorations-view, .explorations-page) .motion-stage .preview-open { background: #e4e4e4; }
 
 .icons-index .work-icon-grid { margin-top: 24px; }
 .work-icon-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(16px, 3vw, 32px); }
@@ -1196,10 +1171,6 @@ body:has(dialog:modal) .scroll-blur { visibility: hidden; }
 .work-icon .icon-store-link { display: grid; place-items: center; width: 100%; height: 100%; border-radius: inherit; }
 .work-icon .icon-store-link:focus-visible { outline: 2px solid currentColor; outline-offset: 4px; }
 
-/* Blend the edges of the full widescreen render into the shared 4:3 tile. */
-.exploration[data-title="Liquid Glass Water Slider"] :is(.motion-poster, .motion-stage video) {
-  mask-image: linear-gradient(transparent 13%, #000 24%, #000 76%, transparent 87%);
-}
 .social-profile-card.is-visible, .github-activity-card.is-visible { pointer-events: auto; }
 @media (min-width: 701px) and (hover: hover) and (pointer: fine) {
   .tool:is(:hover, :focus-visible) .tool-preview { pointer-events: auto; }
@@ -1207,4 +1178,45 @@ body:has(dialog:modal) .scroll-blur { visibility: hidden; }
   .tool.has-preview:is(:hover, :focus-visible)::before { pointer-events: auto; }
   .tool.preview-below .tool-preview { top: calc(100% + 18px); bottom: auto; transform-origin: 50% 0; }
   .tool.has-preview.preview-below::before { top: 100%; bottom: auto; }
+}
+
+/* A finite masonry layout; keep the original source order for navigation. */
+body:is(.portfolio-index, .explorations-view) main.explorations-page:has(> .work-collage) {
+  width: min(calc(100% - 2 * clamp(16px, 4vw, 52px)), 1240px);
+}
+.explorations-feed.work-collage {
+  --work-columns: 2;
+  --work-row-unit: 4px;
+  --work-gap: 12px;
+  grid-template-columns: repeat(var(--work-columns), minmax(0, 1fr));
+  align-items: start;
+  gap: var(--work-gap);
+}
+.work-collage.is-masonry {
+  grid-auto-rows: var(--work-row-unit);
+  row-gap: 0;
+  grid-auto-flow: dense;
+}
+.work-collage.is-masonry > .exploration { grid-row-end: span var(--work-rows, 1); }
+.work-collage .catalog-caption {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 4px 8px;
+  padding: 6px 1px 1px;
+  font-size: 13px;
+  line-height: 1.35;
+}
+.work-collage .catalog-title { min-width: 0; overflow-wrap: anywhere; }
+.work-collage .catalog-caption time { flex: none; margin: 0; font-size: 11px; }
+.work-collage .motion-toggle { width: 38px; height: 38px; }
+@media (max-width: 699px) {
+  .work-collage .catalog-caption time { display: none; }
+  .work-collage .motion-toggle { width: 44px; height: 44px; }
+}
+@media (min-width: 700px) {
+  .explorations-feed.work-collage { --work-columns: 3; --work-gap: 16px; }
+}
+@media (min-width: 1100px) {
+  .explorations-feed.work-collage { --work-columns: 4; }
 }

@@ -41,18 +41,19 @@ const desktopVideoTiles = new Map([
   ['/media/model-picker-4k60.mp4', 'model-picker-4k60-e1e804dbac39-1536.mp4'],
   ['/media/spotify-player-motion.mp4', 'spotify-player-motion-50bfcfe4c3e8-1536.mp4'],
 ]);
-const motionTile = async (title, attributes, video, href = '') => {
+const motionTile = async (title, attributes, video, href = '', sharedTile) => {
   const original = attribute(video, 'data-src').split('?')[0];
   const tile = desktopVideoTiles.get(original);
-  const desktopTile = tile ? ` data-tile-src="/media/work-previews/${tile}"` : '';
-  const phoneSource = original.replace(/\.mp4$/, '-phone.mp4');
-  const phonePoster = phoneSource.replace(/\.mp4$/, '-poster.webp');
-  const autoplayOnOpen = title === dotTitle ? ' data-play-on-open' : '';
+  const tileSource = sharedTile || (tile && `/media/work-previews/${tile}`);
+  const desktopTile = tileSource ? ` data-tile-src="${tileSource}"` : '';
+  const phoneSource = sharedTile || original.replace(/\.mp4$/, '-phone.mp4');
   const poster = attribute(video, 'poster');
+  const phonePoster = sharedTile ? poster : phoneSource.replace(/\.mp4$/, '-poster.webp');
+  const autoplayOnOpen = title === dotTitle ? ' data-play-on-open' : '';
   const [desktop, phone] = await Promise.all([responsive(poster), responsive(phonePoster)]);
   const previewVideo = video.replace('<video ', `<video data-phone-src="${phoneSource}"${desktopTile}${autoplayOnOpen} `)
     .replace(' poster="', ' data-poster="');
-  return `<article class="exploration" ${attributes}>
+  return `<article class="exploration" ${attributes} style="--work-ratio:${desktop.width}/${desktop.height}">
         <div class="motion-stage">
           <button class="preview-open" type="button" aria-haspopup="dialog" aria-label="Open ${title} preview">${previewVideo}<picture><source media="(max-width: 700px)" srcset="${phone.srcset || phonePoster}" sizes="${workImageSizes}"><img class="motion-poster" src="${poster}" width="${desktop.width}" height="${desktop.height}"${responsiveAttrs(desktop.srcset)} alt="" loading="lazy" decoding="async" /></picture></button>
           <button class="motion-toggle" type="button" aria-label="Play ${attribute(video, 'data-name')} preview" data-playing="false"><svg class="motion-play" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 5.5c0-1.1 1.2-1.8 2.15-1.23l11 6.5a1.43 1.43 0 0 1 0 2.46l-11 6.5C8.2 20.3 7 19.6 7 18.5v-13Z" fill="currentColor" /></svg><svg class="motion-pause" viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 4h2.25c.83 0 1.5.67 1.5 1.5v13c0 .83-.67 1.5-1.5 1.5H6.5c-.83 0-1.5-.67-1.5-1.5v-13c0-.83.67-1.5 1.5-1.5Zm8.75 0h2.25c.83 0 1.5.67 1.5 1.5v13c0 .83-.67 1.5-1.5 1.5h-2.25c-.83 0-1.5-.67-1.5-1.5v-13c0-.83.67-1.5 1.5-1.5Z" fill="currentColor" /></svg></button>
@@ -75,7 +76,7 @@ const catalogFeed = await Promise.all(phoneCards.map(async card => {
   }
   let image = card.match(/<img class="card-media"[^>]+>/)[0].replaceAll('="media/', '="/media/');
   image = image.replace(/>$/, `${responsiveAttrs((await responsive(attribute(image, 'src'))).srcset)}>`);
-  return `<article class="exploration" ${attributes}>
+  return `<article class="exploration" ${attributes} style="--work-ratio:${attribute(image, 'width')}/${attribute(image, 'height')}">
         <button class="preview-open" type="button" aria-haspopup="dialog" aria-label="Open ${title} preview">${image}</button>
         ${caption(title, href)}
       </article>`;
@@ -145,20 +146,26 @@ const stillTile = async ([title, src, href, alt, srcset, aspectRatio, viewerVari
   }
   const image = `<img class="card-media" src="${src}" width="${width}" height="${height}" alt="${alt}" loading="lazy" decoding="async"${responsiveAttrs(srcset || generated)}${viewer}>`;
   const frame = aspectRatio ? ` style="aspect-ratio:${aspectRatio}"` : '';
-  return `<article class="exploration" data-title="${title}">
+  return `<article class="exploration" data-title="${title}" style="--work-ratio:${width}/${height}">
     <button class="preview-open" type="button" aria-haspopup="dialog" aria-label="Open ${title} preview"${frame}>${image}</button>
     ${caption(title, href)}
   </article>`;
 };
 const extraFeed = await Promise.all(extraMedia.map(stillTile));
 const restoredFeed = await Promise.all(restoredMedia.map(stillTile));
+const [wayAutoMockup, daymarkIdentity, klickyMockup, vaultMockup] = await Promise.all([
+  ['WayAuto Icon Mockup', '/media/wayauto-mockup-detail.webp', '/work/wayauto/', 'WayAuto’s white coupe app icon in a blue dock'],
+  ['Daymark Identity Mockup', '/media/daymark-identity-detail.webp', 'https://getdaymark.vercel.app/', 'Daymark landing page alongside its wordmark, palette and mark studies'],
+  ['Klicky Icon Mockup', '/media/klicky-mockup-detail.webp', 'https://x.com/adiarya05/status/2121064745893810435', 'Klicky’s black K key on a green circuit board in a glass dock'],
+  ['Vault Icon Mockup', '/media/vault-mockup-detail.webp', null, 'Vault’s glowing green face on a black app icon in a glass dock'],
+].map(stillTile));
 
 const recoveryIndex = phoneCards.findIndex(card => attribute(card, 'data-title') === 'Soja Recovery');
 const [sano, sanoWebsite, daymarkWebsite, daymarkLogo, chatHomeConcept, scrollControls, codexUsage] = extraFeed;
-const landscapeMotionTile = (title, poster, source, href, width = 3840, height = 2880) => {
+const landscapeMotionTile = (title, poster, source, href, width = 3840, height = 2880, sharedTile) => {
   const compatibility = title === 'Liquid Glass Water Slider' ? ' data-fallback-src="/media/liquid-glass-water-slider-updated-4k60.mp4" data-codec="hvc1"' : '';
   const video = `<video${compatibility} class="card-media" width="${width}" height="${height}" poster="${poster}" data-src="${source}" data-name="${title}" preload="none" muted loop playsinline disablepictureinpicture tabindex="-1" aria-hidden="true"></video>`;
-  return motionTile(title, `data-title="${title}"`, video, href);
+  return motionTile(title, `data-title="${title}"`, video, href, sharedTile);
 };
 const dot = await landscapeMotionTile(dotTitle, dotPoster, '/media/dot-iphone-assistant-4k.mp4', 'https://x.com/adiarya05/status/2119647006507598210');
 const modelPicker = await landscapeMotionTile('Model Picker', '/media/model-picker-poster-4k.webp', '/media/model-picker-4k60.mp4', 'https://model-orbit.vercel.app/', 3840, 2160);
@@ -176,14 +183,18 @@ const musicPlayer = await landscapeMotionTile(
   '/media/spotify-player-motion.mp4?v=4k-stream',
   `${portfolioSource}/world-times.js`,
 );
+const vaultBlueprint = await landscapeMotionTile('Vault Blueprint Film', '/media/vault-blueprint-film-detail.webp',
+  '/media/vault-blueprint-8s.mp4', null, 1600, 1199, '/media/vault-blueprint-tile.mp4');
 const [incomeSlider, catchLiveActivity, ...remainingFeed] = catalogFeed.filter((_, index) => index !== recoveryIndex);
 const liveBoard = remainingFeed.find(card => attribute(card, 'data-title') === 'Catch Live Board');
 const lead = (tile, priority = '') => tile.replace('loading="lazy"', `loading="eager" data-work-lead${priority}`);
-const workFeed = [lead(catchLiveActivity, ' fetchpriority="high"'), lead(daymarkWebsite), sanoWebsite, dot, modelPicker, daymarkLogo, sano, liquidWaterSlider, ...remainingFeed.filter(card => card !== liveBoard)];
+const workFeed = [lead(catchLiveActivity, ' fetchpriority="high"'), lead(daymarkWebsite), sanoWebsite,
+  wayAutoMockup, dot, modelPicker, vaultBlueprint, daymarkIdentity, daymarkLogo, sano, liquidWaterSlider,
+  ...remainingFeed.filter(card => card !== liveBoard)];
 const sailorfyIndex = workFeed.findIndex(card => attribute(card, 'data-title') === 'Sailorfy');
 const sailorfy = workFeed[sailorfyIndex];
-workFeed.splice(sailorfyIndex, 1, sailorfy, liveBoard, dotSplitScreen, liquidGlass, incomeSlider, chatHomeConcept, codexUsage, scrollControls, musicPlayer);
-workFeed.push(catalogFeed[recoveryIndex], ...restoredFeed);
+workFeed.splice(sailorfyIndex, 1, sailorfy, liveBoard, klickyMockup, dotSplitScreen, liquidGlass, incomeSlider, chatHomeConcept, codexUsage, scrollControls, musicPlayer);
+workFeed.push(vaultMockup, catalogFeed[recoveryIndex], ...restoredFeed);
 
 const indexPath = path.join(dist, 'index.html');
 const index = await fs.readFile(indexPath, 'utf8');
@@ -216,12 +227,12 @@ const html = `<!doctype html>
   <script src="/interface-sounds.js?v=20261022-v28" defer></script>
   <script src="/world-times.js?v=20261201-spotify-history" defer></script>
   <script src="/work-availability.js?v=20261130-island-settle" defer></script>
-  <script src="/explorations/explorations.js?v=20261130-responsive-media" defer></script>
+  <script src="/explorations/explorations.js?v=20261206-work-collage" defer></script>
   <script src="/motion-gallery.js?v=20261201-retina-video" defer></script>
   <script src="/story-glass.js?v=20261019-v22" defer></script>
   <link rel="stylesheet" href="/media-dialog.css?v=20261022-v1" />
   <link rel="stylesheet" href="/media-motion.css?v=20261129-work-spring-handoff" />
-  <link rel="stylesheet" href="/portfolio-pages.css?v=20261204-work-order" />
+  <link rel="stylesheet" href="/portfolio-pages.css?v=20261206-work-collage" />
   <script type="module">
     const platform = navigator.userAgentData?.platform || navigator.platform;
     if (/^Mac/i.test(platform) && !navigator.maxTouchPoints) {
@@ -241,7 +252,7 @@ ${mobileIdentity}
     <header class="explorations-header">
       <h1>Work</h1>
     </header>
-    <section class="explorations-feed" aria-label="Interfaces, websites and motion studies">
+    <section class="explorations-feed work-collage" aria-label="Selected work">
       ${workFeed.join('\n      ')}
     </section>
     <section class="work-contact" aria-label="Get in touch">

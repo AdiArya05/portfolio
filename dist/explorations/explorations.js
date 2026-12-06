@@ -1,4 +1,25 @@
 (() => {
+  const collage = document.querySelector('.work-collage');
+  if (collage && window.ResizeObserver) {
+    const tiles = [...collage.querySelectorAll('.exploration')];
+    const layout = () => {
+      if (!collage.clientWidth) return;
+      const style = getComputedStyle(collage);
+      const unit = Number.parseFloat(style.getPropertyValue('--work-row-unit'));
+      const gap = Number.parseFloat(style.getPropertyValue('--work-gap'));
+      const spans = tiles.map(tile => Math.ceil((tile.getBoundingClientRect().height + gap) / unit));
+      tiles.forEach((tile, index) => {
+        const span = String(spans[index]);
+        if (tile.style.getPropertyValue('--work-rows') !== span) tile.style.setProperty('--work-rows', span);
+      });
+      collage.classList.add('is-masonry');
+    };
+    const observer = new ResizeObserver(layout);
+    observer.observe(collage);
+    tiles.forEach(tile => observer.observe(tile));
+    layout();
+  }
+
   const viewer = document.querySelector('#media-viewer');
   const image = viewer.querySelector('.viewer-stage img');
   const video = viewer.querySelector('.viewer-stage video');
