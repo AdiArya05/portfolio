@@ -30,12 +30,13 @@ const projectDetails = (title, href, description = '') => {
     [/^Klicky /, 'Klicky', 'klicky-icon-4k-9d1cf7e91eaa-384', 'App icon mockup'],
   ].find(([pattern]) => pattern.test(title));
   const [, name, icon, summary] = project || [];
-  const action = href?.startsWith('/work/') ? 'Case study' : href?.startsWith('https://x.com/') ? 'View post' : 'View project';
+  const action = href === catchApp ? 'App Store' : href?.startsWith('/work/') ? 'Case study' : href?.startsWith('https://x.com/') ? 'View post' : 'View project';
   return [
     `data-viewer-title="${name || title}"`,
     `data-viewer-description="${description || summary || ''}"`,
     icon && `data-viewer-icon="/media/work-previews/${icon}.webp"`,
     href && `data-viewer-link="${href}" data-viewer-action="${action}"`,
+    href === catchApp && `data-viewer-case-study="/work/catch/"`,
   ].filter(Boolean).join(' ');
 };
 const dotTitle = 'Dot In The Dynamic Island';
@@ -225,12 +226,12 @@ const html = `<!doctype html>
   <link rel="stylesheet" href="/world-times.css?v=20261019-v17" />
   <link rel="stylesheet" href="/interface-controls.css?v=20261019-v26" />
   <link rel="stylesheet" href="/work/reading-toolbar.css?v=20261019-v25" />
-  <link rel="stylesheet" href="/explorations/explorations.css?v=20261206-viewer-polish" />
+  <link rel="stylesheet" href="/explorations/explorations.css?v=20261206-catch-viewer" />
   <script src="/media-sounds.js?v=20261021-v28" defer></script>
   <script src="/interface-sounds.js?v=20261022-v28" defer></script>
   <script src="/world-times.js?v=20261201-spotify-history" defer></script>
   <script src="/work-availability.js?v=20261130-island-settle" defer></script>
-  <script src="/explorations/explorations.js?v=20261206-viewer-polish" defer></script>
+  <script src="/explorations/explorations.js?v=20261206-catch-viewer" defer></script>
   <script src="/motion-gallery.js?v=20261201-retina-video" defer></script>
   <script src="/story-glass.js?v=20261019-v22" defer></script>
   <link rel="stylesheet" href="/media-dialog.css?v=20261022-v1" />
@@ -281,7 +282,10 @@ ${identity}
         <h2 id="work-viewer-title"></h2>
         <p class="viewer-description" hidden></p>
       </div>
-      <a class="viewer-action" hidden><span></span><span aria-hidden="true">→</span></a>
+      <div class="viewer-actions" hidden>
+        <a class="viewer-action" hidden><span></span><span aria-hidden="true">→</span></a>
+        <a class="viewer-action viewer-case-study" hidden>Case study <span aria-hidden="true">→</span></a>
+      </div>
     </section>
     <button class="viewer-close" type="button" aria-label="Close project preview"><span class="viewer-touch-label" aria-hidden="true">×&nbsp; Close</span><span class="viewer-key-label" aria-hidden="true">Esc to cancel</span></button>
   </dialog>

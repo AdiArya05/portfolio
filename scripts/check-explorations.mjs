@@ -108,6 +108,9 @@ for (const piece of pieces) {
   const name = title(piece);
   const link = piece.match(/data-viewer-link="([^"]+)"/)?.[1];
   assert.equal(link, destinations[name], `Wrong viewer destination for ${name}`);
+  const caseStudy = piece.match(/data-viewer-case-study="([^"]+)"/)?.[1];
+  assert.equal(caseStudy, link === catchApp ? '/work/catch/' : undefined, `Wrong second viewer destination for ${name}`);
+  if (caseStudy) assert(piece.includes('data-viewer-action="App Store"'));
   const icon = piece.match(/data-viewer-icon="([^"]+)"/)?.[1];
   if (icon) assert(fs.existsSync(path.join(dist, icon)), `Missing viewer icon for ${name}`);
   assert(piece.includes('data-viewer-title="') && !piece.includes('catalog-caption'), `Show details only after opening ${name}`);

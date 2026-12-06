@@ -31,7 +31,9 @@
   const heading = viewer.querySelector('#work-viewer-title');
   const description = viewer.querySelector('.viewer-description');
   const icon = viewer.querySelector('.viewer-icon');
-  const action = viewer.querySelector('.viewer-action');
+  const actions = viewer.querySelector('.viewer-actions');
+  const action = actions.querySelector('.viewer-action');
+  const caseStudy = actions.querySelector('.viewer-case-study');
   const previews = [...collage.querySelectorAll('.preview-open')];
   let opener, priorFocus;
   let openedWithPointer = false;
@@ -52,13 +54,17 @@
   }
 
   function showDetails(piece, media) {
-    const { title, viewerTitle, viewerDescription, viewerIcon, viewerLink, viewerAction } = piece.dataset;
+    const { title, viewerTitle, viewerDescription, viewerIcon, viewerLink, viewerAction, viewerCaseStudy } = piece.dataset;
     heading.textContent = viewerTitle || title;
     description.textContent = viewerDescription || media.alt || '';
     description.hidden = !description.textContent;
     icon.hidden = !viewerIcon;
     if (viewerIcon) icon.src = viewerIcon;
     else icon.removeAttribute('src');
+    actions.hidden = !viewerLink && !viewerCaseStudy;
+    caseStudy.hidden = !viewerCaseStudy;
+    if (viewerCaseStudy) caseStudy.href = viewerCaseStudy;
+    else caseStudy.removeAttribute('href');
     action.hidden = !viewerLink;
     if (viewerLink) {
       action.href = viewerLink;
