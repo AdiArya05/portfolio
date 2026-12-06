@@ -178,12 +178,9 @@ body.reading-page main,body.reading-page figure,body.reading-page .next-project-
   .image-button[data-preview-return-focus]:focus { outline: none; }
 }
 
-.story-embedded { overscroll-behavior: contain; }
-.story-embedded body.editorial-story { padding-top: 0; }
-.story-embedded body.editorial-story > :is(.reading-toolbar, .portfolio-introduction) { display: none; }
-.story-embedded body.editorial-story main#story {
-  width: 100%;
-  margin-top: clamp(64px, 7vw, 96px);
-  padding-inline: clamp(12px, 1.5vw, 24px);
+@media (min-width: 701px) and (pointer: fine) {
+  .mac-article-page body.editorial-story main#story {
+    width: min(760px, var(--portfolio-toolbar-width));
+  }
+  .mac-article-page article > .prose > p { max-width: 68ch; }
 }
-.story-embedded article > .prose > p { max-width: 68ch; }

@@ -9,6 +9,7 @@
   const phone = matchMedia('(max-width:700px)');
   const platform = navigator.userAgentData?.platform || navigator.platform;
   const isMac = /^Mac/i.test(platform) && !navigator.maxTouchPoints;
+  if (isMac) root.classList.add('mac-article-page');
   const macLayout = matchMedia('(min-width:701px) and (pointer:fine)');
   const caption = lightbox.querySelector('.article-viewer-caption');
   let opener, openedWithPointer;
