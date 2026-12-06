@@ -21,6 +21,8 @@ const portfolioRepo = 'https://github.com/AdiArya05/portfolio';
 const portfolioSource = `${portfolioRepo}/blob/main/dist`;
 const catchApp = 'https://apps.apple.com/sg/app/catch-sg-buses/id6777373130';
 const sojaSite = 'https://soja.framer.website/';
+const sanoSite = 'https://sano-refresh.vercel.app/';
+const vaultIcon = '/media/vault-icon.png';
 const projectDetails = (title, href, description = '') => {
   const project = [
     [/^WayAuto/, 'WayAuto', 'wayauto-icon-4k-7608a0c28ebf-384', 'App icon for an automatic driving log'],
@@ -30,7 +32,17 @@ const projectDetails = (title, href, description = '') => {
     [/^Klicky /, 'Klicky', 'klicky-icon-4k-9d1cf7e91eaa-384', 'App icon mockup'],
   ].find(([pattern]) => pattern.test(title));
   const [, name, icon, summary] = project || [];
-  const action = href === catchApp ? 'App Store' : href?.startsWith('/work/') ? 'Case study' : href?.startsWith('https://x.com/') ? 'View post' : 'View project';
+  const action = [
+    [href === catchApp, 'App Store'],
+    [href === vaultIcon, 'View icon'],
+    [href?.startsWith('/work/'), 'Case study'],
+    [href?.endsWith('.mp4'), 'View video'],
+    [href?.startsWith('/media/'), 'View image'],
+    [href?.startsWith('https://x.com/'), 'View post'],
+    [href?.startsWith(portfolioSource), 'Source code'],
+    [href?.startsWith('https://github.com/'), 'View repo'],
+    [['Model Picker', 'Liquid Glass Water Slider'].includes(title), 'Try demo'],
+  ].find(([matches]) => matches)?.[1] || 'Visit site';
   return [
     `data-viewer-title="${name || title}"`,
     `data-viewer-description="${description || summary || ''}"`,
@@ -80,7 +92,7 @@ const catalogFeed = await Promise.all(phoneCards.map(async card => {
   const attributes = `data-title="${title}" data-description="${description}" data-destination="${destination}" data-action="${label}"${route ? ` data-case-study="${route}"` : ''}`;
   if (card.includes('data-motion=')) {
     const video = card.match(/<video[^>]+><\/video>/)[0];
-    return motionTile(title, attributes, video, href);
+    return motionTile(title, attributes, video, href || attribute(video, 'data-src'));
   }
   let image = card.match(/<img class="card-media"[^>]+>/)[0].replaceAll('="media/', '="/media/');
   image = image.replace(/>$/, `${responsiveAttrs((await responsive(attribute(image, 'src'))).srcset)}>`);
@@ -96,14 +108,14 @@ const extraMedia = [
   [
     'Sano',
     sanoImage,
-    null,
+    sanoSite,
     'White Sano wordmark over a painted sunset framed by a stone arcade',
     '/media/sano-4x3-768.webp 768w, /media/sano-4x3-1280.webp 1280w, /media/sano-4x3-1920.webp 1920w',
   ],
   [
     'Sano Website',
     sanoWebsiteImage,
-    'https://sano-refresh.vercel.app/',
+    sanoSite,
     'Sano website hero with a Golden Gate Bridge illustration and white typography',
     '/media/sano-web-design-hero-768.webp 768w, /media/sano-web-design-hero-1280.webp 1280w, /media/sano-web-design-hero-1920.webp 1920w',
     '16/9',
@@ -131,7 +143,7 @@ const extraMedia = [
     'ChatGPT home interface concept with a blue gradient, translucent controls, and Ready when you are on a neutral gray background',
     '/media/chatgpt-home-concept-960.webp 960w, /media/chatgpt-home-concept-1920.webp 1920w, /media/chatgpt-home-concept-3840.webp 3840w',
   ],
-  ['Scroll Controls', '/media/scroll-controls.webp', `${portfolioSource}/media/scroll-controls.webp`, 'Orange Back to top and clear glass Scroll down buttons on a gray background'],
+  ['Scroll Controls', '/media/scroll-controls.webp', '/media/scroll-controls.webp', 'Orange Back to top and clear glass Scroll down buttons on a gray background'],
   ['Codex Usage Menu Bar', '/media/codex-usage-menu-bar.webp', 'https://github.com/AdiArya05/codex-usage-menu-bar', 'Codex Usage in the macOS menu bar, showing weekly usage and reset credits in a glass popover'],
 ];
 // Earlier Work pieces, in their own group so the current lineup keeps its order.
@@ -187,15 +199,15 @@ const musicPlayer = await landscapeMotionTile(
   `${portfolioSource}/world-times.js`,
 );
 const vaultBlueprint = await landscapeMotionTile('Vault Blueprint Film', '/media/vault-blueprint-film-detail.webp',
-  '/media/vault-blueprint-8s.mp4', null, 1600, 1199, '/media/vault-blueprint-tile.mp4');
+  '/media/vault-blueprint-8s.mp4', vaultIcon, 1600, 1199, '/media/vault-blueprint-tile.mp4');
 const [incomeSlider, catchLiveActivity, ...remainingFeed] = catalogFeed.filter((_, index) => index !== recoveryIndex);
 const liveBoard = remainingFeed.find(card => attribute(card, 'data-title') === 'Catch Live Board');
 const lead = (tile, priority = '') => tile.replace('loading="lazy"', `loading="eager" data-work-lead${priority}`);
 const sailorfy = remainingFeed.find(card => attribute(card, 'data-title') === 'Sailorfy');
 const [catchNearby, sojaOnboarding, sojaOverview, ...remainingRestored] = restoredFeed;
 const workFeed = [
-  lead(catchLiveActivity, ' fetchpriority="high"'), lead(daymarkWebsite), sanoWebsite,
-  wayAutoMockup, dot, vaultBlueprint, liquidWaterSlider, daymarkLogo, sailorfy, modelPicker, sano, liveBoard,
+  lead(catchLiveActivity, ' fetchpriority="high"'), lead(daymarkWebsite), dot,
+  wayAutoMockup, sanoWebsite, vaultBlueprint, liquidWaterSlider, daymarkLogo, sailorfy, modelPicker, liveBoard, sano,
   klickyMockup, dotSplitScreen, liquidGlass, incomeSlider, chatHomeConcept, catalogFeed[recoveryIndex],
   codexUsage, scrollControls, sojaOnboarding, musicPlayer, catchNearby, sojaOverview,
   ...remainingFeed.filter(card => card !== liveBoard && card !== sailorfy), ...remainingRestored,
@@ -232,7 +244,7 @@ const html = `<!doctype html>
   <script src="/interface-sounds.js?v=20261022-v28" defer></script>
   <script src="/world-times.js?v=20261201-spotify-history" defer></script>
   <script src="/work-availability.js?v=20261130-island-settle" defer></script>
-  <script src="/explorations/explorations.js?v=20261206-equal-work-columns" defer></script>
+  <script src="/explorations/explorations.js?v=20261206-work-spacing" defer></script>
   <script src="/motion-gallery.js?v=20261201-retina-video" defer></script>
   <script src="/story-glass.js?v=20261019-v22" defer></script>
   <link rel="stylesheet" href="/media-dialog.css?v=20261022-v1" />

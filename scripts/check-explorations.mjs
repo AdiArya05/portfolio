@@ -33,16 +33,16 @@ for (const icon of iconFiles) assert(fs.existsSync(path.join(dist, icon)), 'Miss
 assert.deepEqual(pieces.map(title), [
   'Catch Live Activity',
   'Daymark Website',
-  'Sano Website',
-  'WayAuto Icon Mockup',
   'Dot In The Dynamic Island',
+  'WayAuto Icon Mockup',
+  'Sano Website',
   'Vault Blueprint Film',
   'Liquid Glass Water Slider',
   'Daymark Logo',
   'Sailorfy',
   'Model Picker',
-  'Sano',
   'Catch Live Board',
+  'Sano',
   'Klicky Icon Mockup',
   'Split Screen on iPhone',
   'Liquid Glass Button Interaction',
@@ -90,11 +90,14 @@ const destinations = {
   'Daymark Website': 'https://getdaymark.vercel.app/',
   'Daymark Logo': 'https://x.com/adiarya05/status/2128430388255289823?a=qupiLCkihwxuGMHyOXI&amp;s=20',
   'Sano Website': 'https://sano-refresh.vercel.app/',
+  'Sano': 'https://sano-refresh.vercel.app/',
+  'Vault Blueprint Film': '/media/vault-icon.png',
+  'Income Slider': '/media/income-slider-portfolio-gray-4k.mp4',
   'Codex Usage Menu Bar': 'https://github.com/AdiArya05/codex-usage-menu-bar',
   'Music Player': `${portfolioRepo}/blob/main/dist/world-times.js`,
   'Sailorfy': 'https://sailorfy.framer.website/',
   'Catch Live Board': catchApp,
-  'Scroll Controls': `${portfolioRepo}/blob/main/dist/media/scroll-controls.webp`,
+  'Scroll Controls': '/media/scroll-controls.webp',
   'Soja Onboarding': sojaSite,
   'Soja Recovery': sojaSite,
   'Soja Recovery Overview': sojaSite,
@@ -106,6 +109,7 @@ for (const piece of pieces) {
   const name = title(piece);
   const link = piece.match(/data-viewer-link="([^"]+)"/)?.[1];
   assert.equal(link, destinations[name], `Wrong viewer destination for ${name}`);
+  if (link?.startsWith('/media/')) assert(fs.existsSync(path.join(dist, link)), `Missing linked media for ${name}`);
   const caseStudy = piece.match(/data-viewer-case-study="([^"]+)"/)?.[1];
   assert.equal(caseStudy, link === catchApp ? '/work/catch/' : undefined, `Wrong second viewer destination for ${name}`);
   if (caseStudy) assert(piece.includes('data-viewer-action="App Store"'));

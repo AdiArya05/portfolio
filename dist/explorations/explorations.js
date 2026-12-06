@@ -28,7 +28,8 @@
         endRows[column] = row + span;
       };
 
-      // Start the last group together, even when a new tile would otherwise sit on its own.
+      // Pack the columns continuously, keeping enough overlap between the last tiles
+      // to avoid an isolated tile when the item count changes.
       const lastGroupSize = Math.max(2, tiles.length % columns || columns);
       const lastGroupStart = Math.max(0, tiles.length - lastGroupSize);
       for (const tile of tiles.slice(0, lastGroupStart)) {
@@ -37,10 +38,15 @@
       }
       const lastColumns = endRows.map((_, index) => index)
         .sort((a, b) => endRows[a] - endRows[b])
-        .slice(0, tiles.length - lastGroupStart)
-        .sort((a, b) => a - b);
-      const lastRow = Math.max(...lastColumns.map(column => endRows[column]));
-      tiles.slice(lastGroupStart).forEach((tile, index) => place(tile, lastColumns[index], lastRow));
+        .slice(0, tiles.length - lastGroupStart);
+      const lastGroup = tiles.slice(lastGroupStart);
+      const shortestTile = Math.min(...lastGroup.map(tile => columnWidth / tile.ratio));
+      const stagger = Math.floor(shortestTile / (2 * unit));
+      const earliestRow = endRows[lastColumns.at(-1)] - stagger;
+      lastGroup.forEach((tile, index) => {
+        const column = lastColumns[index];
+        place(tile, column, Math.max(endRows[column], earliestRow));
+      });
       collage.classList.add('is-masonry');
     };
     new ResizeObserver(() => requestAnimationFrame(layout)).observe(collage);
