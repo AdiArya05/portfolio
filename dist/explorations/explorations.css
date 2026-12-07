@@ -26,6 +26,9 @@ body.explorations-view main.explorations-page { width:min(calc(100% - max(20px,e
 .motion-toggle svg { width:14px; height:14px; }
 .motion-toggle .motion-pause,.motion-toggle[data-playing="true"] .motion-play { display:none; }
 .motion-toggle[data-playing="true"] .motion-pause { display:block; }
+@media (pointer: coarse) and (max-width: 700px), (pointer: coarse) and (max-height: 500px) {
+  .work-collage .motion-toggle { display: none; }
+}
 .work-contact { margin-top:clamp(44px,8vw,72px); color:var(--ink); font-size:clamp(16px,3vw,22px); line-height:1.45; }
 .work-contact p { margin:0 0 12px; }
 .work-contact-actions { display:flex; flex-wrap:wrap; gap:10px; margin-top:24px; }
