@@ -82,3 +82,89 @@
 @media (max-width: 319px) {
   .rainbow-footer-copy { grid-template-columns: 1fr; row-gap: 8px; }
 }
+
+@media (pointer: fine) {
+  html.is-mac .rainbow-footer {
+    min-height: max(clamp(440px, 78svh, 740px), 44vw);
+    background:
+      linear-gradient(to bottom, var(--paper), transparent) top / 100% 72px no-repeat,
+      url('/media/singapore-footer-skyline.webp') center bottom / 100% auto no-repeat,
+      #fdf9ef;
+  }
+  html.is-mac .rainbow-bands { display: none; }
+  html.is-mac .rainbow-footer-copy { color: #445163; }
+}
+
+@media (max-width: 700px) and (pointer: fine) {
+  html.is-mac .rainbow-footer { min-height: max(275px, 54svh); }
+}
+
+.footer-reveal-surface.is-revealing {
+  overflow-anchor: none;
+  transform: translate3d(0, calc(-1 * var(--footer-pull)), 0);
+}
+
+.footer-reveal-surface.is-revealing .rainbow-footer:focus {
+  outline: none;
+}
+
+.portfolio-index .back-to-top {
+  translate: 0 calc(-1 * var(--footer-pull, 0px));
+}
+
+.footer-character-panel {
+  --footer-reveal-height: clamp(190px, 30svh, 285px);
+  position: fixed;
+  z-index: 0;
+  inset: auto 0 0;
+  height: var(--footer-reveal-height);
+  overflow: hidden;
+  clip-path: inset(calc(100% - var(--footer-pull, 0px)) 0 0);
+  background: color-mix(in srgb, var(--paper) 96%, #aeb1bc);
+  color: var(--ink);
+  pointer-events: none;
+}
+
+.footer-character-scene {
+  box-sizing: border-box;
+  display: flex;
+  height: 100%;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(20px, 4.5vw, 64px);
+  padding-inline: clamp(16px, 8vw, 72px);
+  opacity: var(--footer-scene-opacity, 0);
+  transform:
+    translateY(calc((100% - var(--footer-pull, 0px)) / 2))
+    scale(var(--footer-scene-scale, .68));
+}
+
+.footer-character-art {
+  flex: none;
+  width: min(clamp(132px, 14vw, 184px), calc(var(--footer-reveal-height) * .76));
+  height: auto;
+  aspect-ratio: 1;
+  border-radius: clamp(16px, 2vw, 24px);
+  object-fit: cover;
+  box-shadow: 0 0 0 1px #14141415, 0 8px 26px #13131314;
+  transform-origin: 50% 76%;
+}
+
+.footer-character-line {
+  inline-size: 16ch;
+  min-inline-size: 0;
+  margin: 0;
+  font: 460 clamp(18px, 2.2vw, 31px)/1.25 var(--font-sans);
+  letter-spacing: -.01em;
+  text-wrap: balance;
+}
+
+@media (max-width: 700px) {
+  .footer-character-panel { --footer-reveal-height: clamp(155px, 27svh, 221px); }
+  .footer-character-scene { gap: clamp(14px, 5vw, 26px); padding-inline: var(--portfolio-gutter, 22px); }
+  .footer-character-art {
+    width: min(clamp(92px, 30vw, 128px), calc(var(--footer-reveal-height) * .76));
+    border-radius: 16px;
+  }
+  .footer-character-line { font-size: clamp(16px, 4.4vw, 21px); }
+}

@@ -452,7 +452,7 @@ body.portfolio-index .story {
 }
 @media (min-width: 701px) {
   html.is-mac .portfolio-index .portfolio-content:has([data-portfolio-panel="index"]:not([hidden])) {
-    --portfolio-copy-size: clamp(22px, max(2vw, min(2.22vw, 3.8svh)), 34px);
+    --portfolio-copy-size: calc(.9 * clamp(22px, max(2vw, min(2.22vw, 3.8svh)), 34px));
   }
   html.is-mac .portfolio-index .portfolio-content:has([data-portfolio-panel="index"]:not([hidden])) .portfolio-introduction {
     margin-block-start: clamp(30px, calc(11svh - 34px), 48px);

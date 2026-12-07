@@ -1597,11 +1597,11 @@
     <link rel="stylesheet" href="/interface-controls.css?v=20261019-v26" />
 
 
-    <link rel="stylesheet" href="/footer-layout.css?v=visitor-type" />
+    <link rel="stylesheet" href="/footer-layout.css?v=singapore-footer-release" />
 
     <link rel="stylesheet" href="/design-selection.css?v=20261104-timed" />
     <script src="/design-selection.js?v=20261105-designing" defer></script>
-  <link rel="stylesheet" href="/portfolio-pages.css?v=20261207-mac-index-type" />
+  <link rel="stylesheet" href="/portfolio-pages.css?v=20261207-mac-type-scale" />
   <script type="module">
     if (document.documentElement.classList.contains('is-mac')) {
       import('/portrait-motion.mjs?v=20261206-mac-release');
@@ -1647,6 +1647,7 @@
 </script>
 </head>
   <body class="portfolio-index">
+    <div class="footer-reveal-surface">
     <div class="portfolio-content">
     <header class="index-toolbar">
       <nav class="portfolio-nav" aria-label="Portfolio"><span class="nav-glass" aria-hidden="true"></span><a href="/" data-portfolio-tab="index" aria-current="page">Index</a><a href="/work/" data-portfolio-tab="work">Work</a><a href="/stories/" data-portfolio-tab="stories">Explorations</a><a href="/icons/" data-portfolio-tab="icons">Icons</a></nav>
@@ -1666,6 +1667,7 @@
     <script src="/work-availability.js?v=20261130-island-settle" defer></script>
 
     <script src="/footer-discovery.js?v=scroll-state" defer></script>
+    <script src="/footer-reveal.js?v=smooth-footer-release" defer></script>
     <div class="motion-header-shield" aria-hidden="true"></div>
     <!-- portfolio-identity:start -->
     <div class="portfolio-introduction">
@@ -1947,6 +1949,13 @@
         <!-- portfolio-visitors:end -->
       </div>
     </footer>
+    </div>
+    <div class="footer-character-panel" aria-hidden="true" hidden>
+      <div class="footer-character-scene">
+        <img class="footer-character-art" alt="" width="640" height="640" decoding="async" />
+        <p class="footer-character-line"></p>
+      </div>
+    </div>
 
     <a class="social-profile-card linkedin-profile-card" id="linkedin-profile-card" popover="manual" href="https://www.linkedin.com/in/aditya-arya1/" target="_blank" rel="noreferrer" tabindex="-1" aria-label="Visit LinkedIn">
       <span class="linkedin-cover"><img loading="lazy" decoding="async" src="/media/linkedin-cover-preview.webp" srcset="/media/linkedin-cover-preview.webp 1024w, /media/linkedin-cover-4k.webp 3840w" sizes="340px" width="3840" height="957" alt="" /></span>
