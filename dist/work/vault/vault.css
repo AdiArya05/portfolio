@@ -1,0 +1,79 @@
+.vault-story .image-button,
+.vault-loop,
+.vault-loop-still {
+  border-radius: 10px;
+}
+
+.vault-section :is(figure, .vault-pair) {
+  margin-top: 24px;
+}
+
+.vault-section :is(figure, .vault-pair) + p {
+  margin-top: 26px;
+}
+
+.vault-loop,
+.vault-loop-still {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 4 / 3;
+  background: #0a0a09;
+}
+
+.vault-reference,
+.vault-reference + .vault-loop-still {
+  background: #ebeceb;
+}
+
+.vault-loop-still {
+  display: none;
+}
+
+.vault-pair {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 20px 16px;
+}
+
+.vault-three {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.vault-pair figure {
+  margin: 0;
+  min-width: 0;
+}
+
+.vault-pair img {
+  height: auto;
+}
+
+.vault-hex {
+  white-space: nowrap;
+}
+
+.vault-story > figure :is(.vault-blueprint, .vault-loop-still) {
+  border-radius: clamp(18px, 4vw, 28px);
+}
+
+.vault-pair figcaption {
+  margin-top: 6px;
+  font-size: 12px;
+}
+
+@media (max-width: 560px) {
+  .vault-pair {
+    gap: 16px 12px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .vault-loop {
+    display: none;
+  }
+
+  .vault-loop-still {
+    display: block;
+  }
+}

@@ -80,6 +80,14 @@ const pages = [
     image: '/media/wayauto-article-preview.jpg', imageAlt: 'Designing the WayAuto icon by Aditya Arya, with the icon and iPhone mockup',
     imageWidth: 1200, imageHeight: 630,
   },
+  {
+    route: '/work/vault', file: 'work/vault/index.html', type: 'Article',
+    title: 'Crafting the Vault icon — Aditya Arya',
+    headline: 'Crafting the Vault icon',
+    description: 'How Aditya Arya turned the feeling of unlocking with Face ID into a layered app icon for Vault.',
+    image: '/media/vault-article-preview.jpg', imageAlt: 'The finished Vault icon in jade on satin black',
+    imageWidth: 1200, imageHeight: 630,
+  },
 ];
 const escape = value => value.replaceAll('&', '&amp;').replaceAll('"', '&quot;');
 
