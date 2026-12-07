@@ -3,6 +3,7 @@ import fs from 'node:fs';
 import vm from 'node:vm';
 
 const events = new Map();
+const phone = { matches:false };
 const reduced = { matches:false, addEventListener:(_, fn) => events.set('reduced',fn) };
 const navigator = { connection:{saveData:false} };
 const makeVideo = (name, work = false) => {
@@ -29,7 +30,7 @@ const window = {devicePixelRatio:2,addEventListener:(name,fn) => events.set(name
 const document = { hidden:false, querySelectorAll:() => videos, addEventListener:(name,fn) => events.set(name,fn) };
 let observe;
 vm.runInNewContext(fs.readFileSync(new URL('../dist/motion-gallery.js',import.meta.url),'utf8'), {
-  document,navigator,matchMedia:() => reduced,
+  document,navigator,matchMedia:query => query.includes('max-width') ? phone : reduced,
   window,
   IntersectionObserver:class { constructor(fn) { observe=fn; } observe(){} unobserve(){} },
 });
@@ -70,4 +71,12 @@ videos[1].toggle();
 assert(!videos[1].paused, 'Reduced motion still allows intentional playback');
 visibility(videos[1],false);
 assert(videos[1].paused);
-console.log('PASS: video visibility, lazy loading, modal pause, explicit controls, loop copies, hidden tabs and reduced motion.');
+phone.matches = true;
+reduced.matches = false;
+const workVideo = videos[2];
+workVideo.dataset.phoneSrc = '/media/income-phone.mp4';
+events.get('portfolio-work-leave')();
+delete workVideo.src;
+visibility(workVideo,true);
+assert(!workVideo.paused && workVideo.src === workVideo.dataset.phoneSrc, 'Visible phone tiles autoplay without a scroll event');
+console.log('PASS: video visibility, lazy loading, modal pause, explicit controls, loop copies, hidden tabs, reduced motion and phone autoplay.');

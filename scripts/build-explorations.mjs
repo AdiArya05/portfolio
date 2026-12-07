@@ -70,9 +70,8 @@ const motionTile = async (title, attributes, video, href = '', sharedTile) => {
   const phoneSource = sharedTile || original.replace(/\.mp4$/, '-phone.mp4');
   const poster = attribute(video, 'poster');
   const phonePoster = sharedTile ? poster : phoneSource.replace(/\.mp4$/, '-poster.webp');
-  const autoplayOnOpen = title === dotTitle ? ' data-play-on-open' : '';
   const [desktop, phone] = await Promise.all([responsive(poster), responsive(phonePoster)]);
-  const previewVideo = video.replace('<video ', `<video data-phone-src="${phoneSource}"${desktopTile}${autoplayOnOpen} `)
+  const previewVideo = video.replace('<video ', `<video data-phone-src="${phoneSource}"${desktopTile} `)
     .replace(' poster="', ' data-poster="');
   return `<article class="exploration" ${attributes} ${projectDetails(title, href, attribute(attributes, 'data-description'))} style="--work-ratio:${desktop.width}/${desktop.height}">
         <div class="motion-stage">
@@ -245,7 +244,7 @@ const html = `<!doctype html>
   <script src="/world-times.js?v=20261201-spotify-history" defer></script>
   <script src="/work-availability.js?v=20261130-island-settle" defer></script>
   <script src="/explorations/explorations.js?v=20261207-preview-frame" defer></script>
-  <script src="/motion-gallery.js?v=20261201-retina-video" defer></script>
+  <script src="/motion-gallery.js?v=20261207-phone-autoplay" defer></script>
   <script src="/story-glass.js?v=20261019-v22" defer></script>
   <link rel="stylesheet" href="/media-dialog.css?v=20261022-v1" />
   <link rel="stylesheet" href="/media-motion.css?v=20261206-media-viewer" />
