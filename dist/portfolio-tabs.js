@@ -4,7 +4,6 @@
   const panels = new Map([...document.querySelectorAll('[data-portfolio-panel]')]
     .map(panel => [panel.dataset.portfolioPanel, panel]));
   const footer = document.querySelector('#singapore-footer');
-  const footerButton = document.querySelector('#footer-discover');
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
   let current = 'index';
   let entrance;
@@ -66,7 +65,7 @@
     if (current === 'work') window.dispatchEvent(new Event('portfolio-work-leave'));
     const panel = panels.get(name);
     panel.hidden = false;
-    footer.hidden = footerButton.hidden = name !== 'index';
+    footer.hidden = name !== 'index';
     current = name;
     fitIndex();
     for (const link of links) {

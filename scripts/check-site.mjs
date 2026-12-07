@@ -111,28 +111,24 @@ const discovery = fs.readFileSync(path.join(dist, 'footer-discovery.js'), 'utf8'
 assert(!discovery.includes('preventDefault') && !/addEventListener\(['"](?:wheel|pointerdown)/.test(discovery),
   'Footer discovery must not intercept scrolling or require a hold gesture');
 assert(!html.includes('progress-ring') && !html.includes('--pull'), 'Do not restore the hold-progress ring');
-assert(html.includes('Scroll down'));
+assert(!html.includes('id="footer-discover"'), 'Keep the homepage free of the Scroll down button');
 assert(!discovery.includes('portfolio-footer-reveal') && !html.includes('playFooterRevealSound'),
   'Footer scrolling must remain silent');
 assert(html.includes('class="rainbow-bands" aria-hidden="true"'));
 // Exercise the real discovery controller with deterministic scroll events.
 const handlers = new Map();
-const buttonHandlers = new Map();
 const classes = new Set();
 const toggles = {toggle(name, enabled) { enabled ? classes.add(name) : classes.delete(name); }, add(name) {classes.add(name);}, remove(name) {classes.delete(name);}};
-const scrollCalls = [];
-const footerFocusCalls = [];
 const signals = [];
 const timers = new Map();
 let nextTimer = 0;
 let footerVisibility;
 const controller = {
-  document: {documentElement:{classList:toggles},querySelector: selector => selector === '#footer-discover' ? {classList:toggles,addEventListener:(name,fn)=>buttonHandlers.set(name,fn)} : {scrollIntoView:options=>scrollCalls.push(options),focus:options=>footerFocusCalls.push(options)}},
-  matchMedia: query => ({matches:!query.includes('reduced-motion'),addEventListener(){}}),
+  document: {documentElement:{classList:toggles},querySelector:()=>({})},
   window:{IntersectionObserver:true,addEventListener:(name,fn)=>handlers.set(name,fn),dispatchEvent:event=>signals.push(event.type)},
   IntersectionObserver:class { constructor(callback) { footerVisibility=callback; } observe() {} },
   setTimeout:fn=>{timers.set(++nextTimer,fn);return nextTimer;},clearTimeout:id=>timers.delete(id),
-  Event,scrollY:0,innerHeight:900
+  Event
 };
 vm.runInNewContext(discovery,controller);
 footerVisibility([{isIntersecting:true,intersectionRatio:0}]);
@@ -141,9 +137,7 @@ footerVisibility([{isIntersecting:true,intersectionRatio:.5}]);
 assert(classes.has('is-footer-visible'),'Soften the reel boundary while the footer is visible');
 footerVisibility([{isIntersecting:false,intersectionRatio:0}]);
 assert(!classes.has('is-footer-visible'),'Restore the original reel when returning to the top');
-buttonHandlers.get('click')({ detail: 0 });
-assert.equal(footerFocusCalls[0].preventScroll, true, 'Keyboard scroll should move focus to the footer without skipping the scroll');
-assert.equal(scrollCalls[0].behavior,'smooth');
+handlers.get('scroll')();
 assert(classes.has('is-page-scrolling'));
 handlers.get('scroll')();
 assert.equal(signals.filter(name=>name==='portfolio-scroll-start').length,1,'Start scroll work only once per gesture');

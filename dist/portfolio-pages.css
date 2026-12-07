@@ -281,7 +281,6 @@ button.catalog-title { padding: 0; border: 0; background: none; cursor: pointer;
 
 body.portfolio-index .shell { display: block; }
 .portfolio-index .gallery-wrap[hidden],
-.portfolio-index .footer-discover[hidden],
 .portfolio-index .closing[hidden] { display: none; }
 body.portfolio-index .story {
   min-height: min(74svh, 820px);
@@ -296,7 +295,6 @@ body.portfolio-index .story {
   text-decoration: none;
 }
 .portfolio-index .intro .marker-highlight::after { opacity: .78; }
-.portfolio-index .footer-discover { left: 50%; }
 .portfolio-index .github-activity-card {
   position: fixed;
   inset: auto;
@@ -634,7 +632,6 @@ html[data-theme="dark"] .page-scroll-button:hover { background:#35352f; }
 }
 body:has(dialog:modal) .back-to-top { visibility: hidden; }
 .back-to-top .down-arrow { transform: rotate(180deg); }
-@media (max-width: 700px) { .footer-discover { display: none; } }
 @media (prefers-reduced-motion: reduce) { .page-scroll-button { transition: none; } }
 
 
