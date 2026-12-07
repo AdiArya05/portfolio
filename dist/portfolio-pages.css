@@ -450,6 +450,32 @@ body.portfolio-index .story {
   margin-inline: auto;
   padding: clamp(22px, 3vw, 42px) 0 56px;
 }
+@media (min-width: 701px) {
+  html.is-mac .portfolio-index .portfolio-content:has([data-portfolio-panel="index"]:not([hidden])) {
+    --portfolio-copy-size: clamp(22px, max(2vw, min(2.22vw, 3.8svh)), 34px);
+  }
+  html.is-mac .portfolio-index .portfolio-content:has([data-portfolio-panel="index"]:not([hidden])) .portfolio-introduction {
+    margin-block-start: clamp(30px, calc(11svh - 34px), 48px);
+  }
+  html.is-mac body.portfolio-index .story {
+    padding-block-start: clamp(24px, calc(8svh - 22px), 50px);
+  }
+  html.is-mac .portfolio-index .story-inner { width: min(100%, clamp(850px, 72vw, 1040px)); }
+  html.is-mac .portfolio-index .intro {
+    --intro-paragraph-gap: .98em;
+    line-height: 1.62;
+  }
+}
+@media (min-width: 701px) and (max-height: 740px) {
+  html.is-mac .portfolio-index .portfolio-content:has([data-portfolio-panel="index"]:not([hidden])) .portfolio-introduction {
+    margin-block-start: clamp(16px, calc(14svh - 68px), 36px);
+  }
+  html.is-mac body.portfolio-index .story { padding-block: 24px; }
+  html.is-mac .portfolio-index .intro {
+    --intro-paragraph-gap: .85em;
+    line-height: 1.53;
+  }
+}
 body.portfolio-index :is(main.explorations-page, .stories-index),
 body.explorations-index .stories-index {
   width: var(--portfolio-content-width);

@@ -3,6 +3,10 @@
   <head>
     <meta charset="UTF-8" />
     <script>
+      const portfolioPlatform = navigator.userAgentData?.platform || navigator.platform;
+      if (/^Mac/i.test(portfolioPlatform) && !navigator.maxTouchPoints) {
+        document.documentElement.classList.add('is-mac');
+      }
       const initialPanel = location.hash.slice(1);
       if (['work', 'stories', 'icons'].includes(initialPanel)) {
         document.documentElement.dataset.initialPanel = initialPanel;
@@ -1597,10 +1601,9 @@
 
     <link rel="stylesheet" href="/design-selection.css?v=20261104-timed" />
     <script src="/design-selection.js?v=20261105-designing" defer></script>
-  <link rel="stylesheet" href="/portfolio-pages.css?v=20261206-equal-work-columns" />
+  <link rel="stylesheet" href="/portfolio-pages.css?v=20261207-mac-index-type" />
   <script type="module">
-    const platform = navigator.userAgentData?.platform || navigator.platform;
-    if (/^Mac/i.test(platform) && !navigator.maxTouchPoints) {
+    if (document.documentElement.classList.contains('is-mac')) {
       import('/portrait-motion.mjs?v=20261206-mac-release');
     }
   </script>
