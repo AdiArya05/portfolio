@@ -180,11 +180,21 @@ button.catalog-title { padding: 0; border: 0; background: none; cursor: pointer;
 .story-entry:focus-visible { outline: 2px solid #005fd1; outline-offset: -2px; }
 .story-visual { display: none; width: 100%; height: auto; border-radius: 22px; }
 .story-visual-vault { aspect-ratio: 4 / 3; overflow: hidden; }
+.story-visual-vault::before {
+  content: '';
+  position: absolute;
+  inset: 0 90% 0 0;
+  /* Match the wallpaper at the left edge while keeping Vault centered. */
+  background:
+    linear-gradient(90deg, transparent, #193e6833),
+    url('/work/vault/media/hover-dock-original.webp') left center / 4000% 120% no-repeat;
+  transform: scaleX(-1);
+}
 .story-visual-vault img {
   display: block;
   position: absolute;
-  inset: 0;
-  width: 100%;
+  inset: 0 0 0 auto;
+  width: 90%;
   height: 100%;
   object-fit: cover;
 }
