@@ -152,7 +152,6 @@ for (const piece of pieces) {
       }
     }
     if (['Daymark Logo', 'Daymark Website'].includes(title(piece))) {
-      assert(image.includes('data-full-resolution'), 'Keep the Daymark 8K original available in the viewer');
       const viewerCandidates = image.match(/data-viewer-srcset="([^"]+)"/)[1];
       assert(viewerCandidates.includes('2560w') && viewerCandidates.includes('3840w'));
     }

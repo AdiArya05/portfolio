@@ -160,7 +160,7 @@ const stillTile = async ([title, src, href, alt, srcset, aspectRatio, viewerVari
   if (width === 7680) {
     const larger = viewerVariants ?? (await responsive(src, [2560, 3840])).variants;
     const candidates = [srcset.split(', ').at(-1), ...larger].join(', ');
-    viewer = ` data-viewer-srcset="${candidates}" data-full-resolution`;
+    viewer = ` data-viewer-srcset="${candidates}"`;
   }
   const image = `<img class="card-media" src="${src}" width="${width}" height="${height}" alt="${alt}" loading="lazy" decoding="async"${responsiveAttrs(srcset || generated)}${viewer}>`;
   const frame = aspectRatio ? ` style="aspect-ratio:${aspectRatio}"` : '';
@@ -239,12 +239,12 @@ const html = `<!doctype html>
   <link rel="stylesheet" href="/world-times.css?v=20261019-v17" />
   <link rel="stylesheet" href="/interface-controls.css?v=20261019-v26" />
   <link rel="stylesheet" href="/work/reading-toolbar.css?v=20261019-v25" />
-  <link rel="stylesheet" href="/explorations/explorations.css?v=20261206-catch-viewer" />
+  <link rel="stylesheet" href="/explorations/explorations.css?v=20261207-preview-frame" />
   <script src="/media-sounds.js?v=20261021-v28" defer></script>
   <script src="/interface-sounds.js?v=20261022-v28" defer></script>
   <script src="/world-times.js?v=20261201-spotify-history" defer></script>
   <script src="/work-availability.js?v=20261130-island-settle" defer></script>
-  <script src="/explorations/explorations.js?v=20261206-work-spacing" defer></script>
+  <script src="/explorations/explorations.js?v=20261207-preview-frame" defer></script>
   <script src="/motion-gallery.js?v=20261201-retina-video" defer></script>
   <script src="/story-glass.js?v=20261019-v22" defer></script>
   <link rel="stylesheet" href="/media-dialog.css?v=20261022-v1" />
@@ -287,7 +287,6 @@ ${identity}
     <div class="viewer-stage">
       <img id="modal-image" alt="" hidden />
       <video id="modal-video" muted loop playsinline disablepictureinpicture hidden aria-label="Animation playback"></video>
-      <button class="viewer-original" type="button" hidden>Load 8K</button>
     </div>
     <section class="modal-details viewer-details">
       <img class="viewer-icon" alt="" width="36" height="36" hidden />

@@ -56,7 +56,6 @@
   const viewer = document.querySelector('#media-viewer');
   const image = viewer.querySelector('.viewer-stage img');
   const video = viewer.querySelector('.viewer-stage video');
-  const original = viewer.querySelector('.viewer-original');
   const heading = viewer.querySelector('#work-viewer-title');
   const description = viewer.querySelector('.viewer-description');
   const icon = viewer.querySelector('.viewer-icon');
@@ -121,13 +120,11 @@
       button.toggleAttribute('data-preview-return-focus', openedWithPointer);
       const request = ++previewRequest;
       const isCurrent = () => request === previewRequest && viewer.open;
-      const width = (motion ? media.videoWidth : media.naturalWidth) || Number(media.getAttribute('width'));
-      const height = (motion ? media.videoHeight : media.naturalHeight) || Number(media.getAttribute('height'));
+      const width = (motion && media.videoWidth) || Number(media.getAttribute('width')) || media.naturalWidth;
+      const height = (motion && media.videoHeight) || Number(media.getAttribute('height')) || media.naturalHeight;
       viewer.style.setProperty('--viewer-ratio', width && height ? String(width / height) : '1.333333');
       image.hidden = motion;
       video.hidden = !motion;
-      original.hidden = true;
-      original.onclick = null;
       let onOpened;
       if (motion) {
         window.PortfolioMotionVideo.prepare(video, media, {captureFrame:false});
@@ -141,42 +138,15 @@
         onOpened = () => {
           if (!isCurrent()) return;
           const neededWidth = Math.ceil(image.parentElement.clientWidth * devicePixelRatio);
-          const candidate = media.dataset.viewerSrcset?.split(', ')
-            .map(value => value.split(' '))
-            .find(([, descriptor]) => parseInt(descriptor, 10) >= neededWidth);
+          const candidates = media.dataset.viewerSrcset?.split(', ').map(value => value.split(' ')) ?? [];
+          const candidate = candidates.find(([, descriptor]) => parseInt(descriptor, 10) >= neededWidth) ?? candidates.at(-1);
           const displaySource = candidate ? new URL(candidate[0], fullSource).href : fullSource;
-          const load = async src => {
-            const next = new Image();
-            next.src = src;
-            await next.decode();
-            return next.src;
-          };
-
           if (displaySource !== preview) {
-            load(displaySource).then(src => {
-              if (isCurrent() && image.src === preview) image.src = src;
+            const next = new Image();
+            next.src = displaySource;
+            next.decode().then(() => {
+              if (isCurrent() && image.src === preview) image.src = next.src;
             }).catch(() => {});
-          }
-          if (media.hasAttribute('data-full-resolution') && displaySource !== fullSource) {
-            original.textContent = 'Load 8K';
-            original.disabled = false;
-            original.hidden = false;
-            original.onclick = async () => {
-              original.textContent = 'Loading 8K…';
-              original.disabled = true;
-              try {
-                const src = await load(fullSource);
-                if (isCurrent()) {
-                  image.src = src;
-                  original.textContent = '8K loaded';
-                }
-              } catch {
-                if (isCurrent()) {
-                  original.textContent = 'Retry 8K';
-                  original.disabled = false;
-                }
-              }
-            };
           }
         };
       }
@@ -197,8 +167,6 @@
   } });
   viewer.addEventListener('close', () => {
     stopPreview();
-    original.hidden = true;
-    original.onclick = null;
     image.removeAttribute('src');
     image.alt = '';
     window.dispatchEvent(new CustomEvent('portfolio-media-state',{detail:{open:false}}));
