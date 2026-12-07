@@ -7,7 +7,10 @@
 
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
   function updateVisibility() {
-    button.classList.toggle('is-hidden', scrollY <= Math.min(innerHeight * 0.4, 250));
+    const scroller = document.scrollingElement;
+    const scrollRange = scroller.scrollHeight - scroller.clientHeight;
+    const threshold = Math.min(innerHeight * 0.4, 250, Math.max(0, scrollRange - 24));
+    button.classList.toggle('is-hidden', scrollRange <= 2 || scrollY <= threshold);
   }
 
   button.addEventListener('click', (event) => {
