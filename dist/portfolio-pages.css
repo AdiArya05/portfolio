@@ -1210,8 +1210,8 @@ body:has(dialog:modal) .scroll-blur { visibility: hidden; }
   .scroll-blur { display: none; }
 }
 
-.work-icon .icon-store-link { display: grid; place-items: center; width: 100%; height: 100%; border-radius: inherit; }
-.work-icon .icon-store-link:focus-visible { outline: 2px solid currentColor; outline-offset: 4px; }
+.work-icon > div > a { display: grid; place-items: center; width: 100%; height: 100%; border-radius: inherit; }
+.work-icon > div > a:focus-visible { outline: 2px solid currentColor; outline-offset: 4px; }
 
 .social-profile-card.is-visible, .github-activity-card.is-visible { pointer-events: auto; }
 @media (min-width: 701px) and (hover: hover) and (pointer: fine) {
