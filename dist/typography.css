@@ -10,7 +10,10 @@ html { scrollbar-gutter: stable; font-feature-settings: normal; font-variation-s
     --portfolio-cursor: url("/media/portfolio-canvas-cursor.svg?v=thin") 4 4, url("/media/portfolio-canvas-cursor-25.png?v=thin") 4 4;
     cursor: var(--portfolio-cursor), auto;
   }
-  :is(a[href], summary, button:not(:disabled)) {
+  :is(a[href], [role="link"]) {
+    cursor: pointer;
+  }
+  :is(summary, button:not(:disabled)) {
     cursor: var(--portfolio-cursor), pointer !important;
   }
   :is(input, textarea, [contenteditable="true"]) { cursor: text; }

@@ -233,7 +233,7 @@ const html = `<!doctype html>
   <link rel="canonical" href="https://adiarya.com/work" />
   <script src="/media-motion.js?v=20261206-viewer-polish" defer></script>
   <script src="/media-dialog.js?v=20261206-full-article" defer></script>
-  <link rel="stylesheet" href="/typography.css?v=20261115-thin-cursor" />
+  <link rel="stylesheet" href="/typography.css?v=20261212-link-cursor" />
   <link rel="stylesheet" href="/work/case-study.css?v=20261206-article-page" />
   <link rel="stylesheet" href="/world-times.css?v=20261019-v17" />
   <link rel="stylesheet" href="/interface-controls.css?v=20261019-v26" />
