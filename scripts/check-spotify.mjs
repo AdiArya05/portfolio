@@ -11,6 +11,12 @@ const originalNow = Date.now;
 const originalFetch = globalThis.fetch;
 Date.now = () => now;
 let samples = 0;
+let historyRequests = 0;
+let historyLimited = false;
+const paused = (timestamp, progress_ms, is_private_session = false) => Response.json({
+  is_playing: false, timestamp, progress_ms, device: { is_private_session },
+  item: { name: 'Paused song', type: 'track', artists: [{ name: 'Another artist' }] }
+});
 let playbackStateAttempts = 0;
 const upstream = [
   Response.json({
@@ -37,8 +43,13 @@ globalThis.fetch = async url => {
     playbackStateAttempts++;
     return new Response(null, { status: 403 });
   }
-  if (url === 'https://api.spotify.com/v1/me/player/recently-played?limit=1') {
-    return Response.json({ items: [{ track: {
+  if (url === 'https://api.spotify.com/v1/me/player/recently-played?limit=5&before=' + now) {
+    historyRequests++;
+    if (historyLimited) return new Response(null, { status: 429, headers: { 'Retry-After': '90' } });
+    return Response.json({ items: [{
+      played_at: new Date(now - 50000).toISOString(),
+      track: { name: 'Older song', artists: [{ name: 'Other artist' }] }
+    }, { played_at: new Date(now - 5000).toISOString(), track: {
       name: 'Most recent song',
       artists: [{ name: 'Test artist' }],
       duration_ms: 180000,
@@ -87,13 +98,39 @@ try {
   assert.equal(playbackStateAttempts, 1, 'An unavailable optional playback endpoint is tried only once');
 
 
-  const recent = await request(lastPlayedHandler);
+  const [recent, duplicate] = await Promise.all([request(lastPlayedHandler), request(lastPlayedHandler)]);
+  assert.equal(historyRequests, 1);
+  assert.deepEqual(duplicate.body, recent.body);
+  assert.equal(samples, 3, 'Reuse current playback sample when checking history');
   assert.equal(recent.code, 200);
   assert.deepEqual(recent.body, { track: { name: 'Most recent song', artist: 'Test artist' } },
     'History returns the most recent track and text details only');
+
+  now += 10000;
+  upstream.push(paused(now - 1000, 45000));
+  assert.deepEqual((await request(lastPlayedHandler)).body.track, { name: 'Paused song', artist: 'Another artist' });
+  assert.deepEqual((await request()).body, { track: null }, 'Paused metadata stays out of live playback');
+  for (const value of [paused(now, 35000), paused(now + 20000, 0), paused(now + 30000, 9000, true)]) {
+    now += 10000;
+    upstream.push(value);
+    assert.deepEqual((await request(lastPlayedHandler)).body, recent.body, 'Ignore older, unstarted or private tracks');
+  }
+
+  now += 10000;
+  historyLimited = true;
+  upstream.push(new Response(null, { status: 204 }));
+  const retry = await request(lastPlayedHandler);
+  assert.equal(retry.code, 429);
+  assert.equal(retry.headers['Retry-After'], '90');
+  historyLimited = false;
+  now += 89000;
+  assert.equal((await request(lastPlayedHandler)).code, 429);
+  now += 1000;
+  upstream.push(new Response(null, { status: 204 }));
+  assert.deepEqual((await request(lastPlayedHandler)).body, recent.body);
 } finally {
   Date.now = originalNow;
   globalThis.fetch = originalFetch;
 }
 
-console.log('PASS: shared Spotify playback samples, Retry-After cooldown and automatic recovery.');
+console.log('PASS: shared Spotify samples, history order, paused and private playback, and cooldown recovery.');
